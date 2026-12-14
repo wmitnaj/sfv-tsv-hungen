@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SFV TSV Hungen – Sportförderverein | Entwurf Bauteil-Shop &amp; Interner Bereich</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* SFV TSV Hungen – Basis: Entwurf 3 „Bauteil-Shop“
+   Klubgrün #0b6b3a, Orange #ff5a1f, Archivo Variable Font
+   Neuaufbau für den eigenständigen Sportförderverein (SFV) inkl. Spenden-API, News, Team & Interner Bereich */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c120e);--ink:light-dark(#0f1712,#eef3ef);--mut:light-dark(#57635b,#9fada4);--soft:light-dark(#f3f6f4,#151d18);--edge:light-dark(#e1e7e3,#26312a);--g:#0b6b3a;--g2:#09572f;--acc:#ff5a1f;--ok:#159a56;--warn:#d97706}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800;font-stretch:72%;letter-spacing:-.01em;line-height:1.03;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,74px)}h2{font-size:clamp(30px,3.8vw,46px)}h3{font-size:22px;line-height:1.12}
+p{margin:0}a{color:inherit}
+.band{padding-block:clamp(44px,6.5vw,92px);padding-inline:max(5vw,20px)}
+.in{max-width:1240px;margin:auto}
+.draft{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:7px 16px}
+.draft a{color:#7fd3a5;font-weight:700;margin-left:8px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--edge);transition:box-shadow .3s}
+header.scrolled{box-shadow:0 6px 24px -12px rgba(0,0,0,.25)}
+.hd{max-width:1240px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px max(5vw,20px);min-height:72px;position:relative}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-stretch:72%;font-size:22px;line-height:1}
+.brand small{display:block;font-size:11px;font-weight:600;font-stretch:100%;color:var(--mut);margin-top:2px;letter-spacing:.02em}
+nav{display:flex;gap:2px;margin-left:auto;align-items:center}
+nav a{text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 13px;border-radius:999px;color:var(--mut);transition:color .2s,background .2s,transform .2s;white-space:nowrap}
+nav a:hover,nav a.on{color:var(--ink);background:var(--soft)}
+nav a:not(.cart):hover{transform:translateY(-1px)}
+nav a.intern-link{display:inline-flex;align-items:center;gap:6px}
+nav a.intern-link .dot{width:7px;height:7px;border-radius:50%;background:var(--mut)}
+nav a.intern-link.logged .dot{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+nav a.cart,nav a.cart:hover{background:var(--acc);color:#fff;display:flex;gap:8px;align-items:center;margin-left:8px;padding:9px 16px}
+.cart b{background:#fff;color:var(--acc);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12.5px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;font:700 15.5px Archivo,sans-serif;cursor:pointer;text-decoration:none;background:var(--acc);color:#fff;position:relative;overflow:hidden;isolation:isolate;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,background .2s}
+.btn:hover{background:#e84a12;box-shadow:0 10px 24px -8px rgba(0,0,0,.35)}
+.btn:active{transform:scale(.96)!important}
+.btn.green{background:var(--g);color:#fff}.btn.green:hover{background:var(--g2)}
+.btn.line{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.line:hover{background:rgba(255,255,255,.1)}
+.btn.soft{background:var(--soft);color:var(--ink);border:1px solid var(--edge);box-shadow:none}.btn.soft:hover{background:var(--edge)}
+.btn.sm{min-height:38px;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s;z-index:-1;pointer-events:none}
+.btn:hover::after{transform:translateX(120%)}
+.btn .rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none;z-index:-1}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.btn .arr{display:inline-block;transition:transform .25s}
+.btn:hover .arr{transform:translateX(4px)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.menu{display:none;margin-left:auto;background:none;border:1px solid var(--edge);border-radius:999px;width:44px;height:44px;color:var(--ink);cursor:pointer;place-items:center}
+section.page{display:none}section.page.on{display:block}
+section.page.on.enter{animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* Hero */
+.hero{background:var(--g);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 120px,rgba(0,0,0,.06) 120px 240px)}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:44px;align-items:center}
+.pill-live{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:18px;color:#e6f7ed}
+.pill-live i{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;box-shadow:0 0 0 0 #4ade80;animation:pulseG 2s infinite}
+@keyframes pulseG{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 9px transparent}}
+.hero p.lead{font-size:18.5px;color:#cfe7d9;margin:20px 0 28px;max-width:48ch}
+.board{background:#fff;color:#0f1712;border-radius:24px;padding:26px;box-shadow:0 30px 60px rgba(0,0,0,.18);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.board:hover{transform:translateY(-5px) rotate(-.35deg)}
+.board svg{display:block;width:100%;height:auto}
+.sync-note{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#57635b;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.sync-note b{color:var(--g)}
+.score{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.score b{font-weight:800;font-stretch:72%;font-size:clamp(38px,4.8vw,56px);line-height:1;white-space:nowrap}
+.score span{color:#57635b;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:#e6ece8;overflow:hidden;margin:14px 0 18px}
+.bar i{display:block;height:100%;background:var(--g);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid #e6ece8;padding-top:16px}
+.trio b{display:block;font-weight:800;font-stretch:72%;font-size:26px;line-height:1.1}
+.trio span{font-size:13px;color:#57635b}
+
+/* Ticker */
+.ticker{overflow:hidden;white-space:nowrap;border-block:1px solid var(--edge);background:var(--bg);padding:13px 0;font-size:14.5px;position:relative}
+.ticker::before,.ticker::after{content:"";position:absolute;top:0;bottom:0;width:72px;z-index:1;pointer-events:none}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}.ticker::after{right:0;background:linear-gradient(-90deg,var(--bg),transparent)}
+.ticker .tr{display:inline-flex;gap:46px;animation:tick 42s linear infinite;padding-left:46px}
+.ticker:hover .tr{animation-play-state:paused}
+.ticker span{display:inline-flex;align-items:center;gap:9px}
+.ticker span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 var(--acc);animation:pulseO 2s infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+@keyframes pulseO{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+
+/* Section heads & Cards */
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:30px}
+.head p{color:var(--mut);max-width:60ch;margin-top:10px;font-size:16.5px}
+.link{font-weight:700;text-decoration:none;color:var(--g);display:inline-block;transition:transform .2s}
+.link:hover{transform:translateX(4px)}
+
+/* Shop & Items */
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:16px}
+.item{border:1px solid var(--edge);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px;background:var(--bg);transition:border-color .2s,transform .3s,box-shadow .3s}
+.item:hover{border-color:var(--g)}
+.item .ic{background:var(--soft);border-radius:14px;height:112px;display:grid;place-items:center;margin-bottom:12px}
+.item .ic svg{width:78px;height:78px;transition:transform .4s}
+.item:hover .ic svg{transform:scale(1.06)}
+.item h3{font-size:20px}
+.item .pr{font-weight:800;font-stretch:72%;font-size:28px;margin-top:4px}
+.stock{font-size:13px;color:var(--mut)}
+.stock i{display:block;height:4px;border-radius:2px;background:var(--edge);margin:8px 0 3px;overflow:hidden}
+.stock i b{display:block;height:100%;background:var(--g)}
+.qty{display:flex;align-items:center;gap:10px;margin-top:14px}
+.qty button{width:42px;height:42px;border-radius:50%;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 20px Archivo,sans-serif;cursor:pointer;transition:transform .18s,border-color .2s,background .2s}
+.qty button:hover{border-color:var(--ink);transform:scale(1.08)}
+.qty span{min-width:2ch;text-align:center;font-weight:700;font-size:18px}
+.qty .add{flex:1;width:auto;border-radius:999px;background:var(--ink);color:var(--bg);border:0;font-size:14.5px}
+.qty .add:hover{background:var(--acc);color:#fff;transform:scale(1.02)}
+
+.shop{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
+.basket{border-radius:24px;background:var(--soft);padding:24px;position:sticky;top:90px;border:1px solid var(--edge)}
+.basket ul{list-style:none;padding:0;margin:12px 0 0}
+.basket li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--edge);font-size:14.5px}
+.basket li b{white-space:nowrap}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px}
+.sum b{font-weight:800;font-stretch:72%;font-size:34px}
+label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;font:15.5px Archivo,sans-serif;padding:11px 13px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 13.5px Archivo,sans-serif;cursor:pointer;transition:transform .18s,background .2s}
+.chips button:hover{transform:translateY(-1px)}
+.chips button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+
+/* Plaque */
+.plq{border-radius:14px;padding:18px;text-align:center;margin:16px 0;position:relative;overflow:hidden}
+.plq .tier{font-size:12.5px;font-weight:700}
+.plq .nm{font-weight:800;font-stretch:72%;font-size:26px;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
+.plq .ds{font-size:12.5px}
+.t0{background:var(--bg);color:var(--mut);border:1px dashed var(--edge)}
+.t1{background:linear-gradient(135deg,#d9a272,#9a6236);color:#2a1606}
+.t2{background:linear-gradient(135deg,#f2f4f6,#a9b1b9);color:#1c2228}
+.t3{background:linear-gradient(135deg,#f3d47c,#b88a1e);color:#2a1d03}
+.plq.t1::after,.plq.t2::after,.plq.t3::after{content:"";position:absolute;inset:-30%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.5) 50%,transparent 58%);transform:translateX(-90%);animation:brass 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes brass{0%,50%{transform:translateX(-90%)}100%{transform:translateX(90%)}}
+.flip{animation:flip .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes flip{from{transform:perspective(600px) rotateY(75deg) scale(.92);opacity:.3}}
+.note{font-size:12.5px;color:var(--mut);margin-top:10px}
+.thanks{background:var(--g);color:#fff;border-radius:14px;padding:15px;margin-top:14px;font-size:14.5px}
+
+/* Campaigns Grid (wiederkehrende Aktionen) */
+.campaigns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.camp-card{background:var(--bg);border:1px solid var(--edge);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.camp-badge{display:inline-block;width:fit-content;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--g)}
+.camp-badge.soon{background:#fff3ed;color:var(--acc)}
+.camp-badge.done{background:#e6f6ec;color:var(--g)}
+.camp-card p{color:var(--mut);font-size:14.5px}
+.camp-meta{margin-top:auto;padding-top:10px;font-size:13.5px;font-weight:700;display:flex;justify-content:space-between}
+
+/* Tables */
+.tblwrap{overflow-x:auto;border-radius:18px;border:1px solid var(--edge)}
+table{width:100%;border-collapse:collapse;background:var(--bg)}
+th{background:var(--g);color:#fff;text-align:left;font-size:13.5px;font-weight:600;padding:13px 15px}
+td{padding:13px 15px;border-top:1px solid var(--edge);font-size:14.5px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:color-mix(in srgb,var(--g) 6%,transparent)}
+.pl{font-weight:800;font-stretch:72%;font-size:21px;width:52px}
+.mbar{height:8px;border-radius:4px;background:var(--edge);min-width:80px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--g)}
+tr.me td{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.wall .plq{margin:0}
+
+/* News */
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.news article{background:var(--soft);border-radius:20px;overflow:hidden;border:1px solid var(--edge)}
+.news .top{height:112px;background:var(--g);display:grid;place-items:center}
+.news .top svg{width:96px;opacity:.9}
+.news .tx{padding:18px 20px 22px}
+.news .d{font-size:12.5px;color:var(--mut)}.news .k{font-size:12.5px;font-weight:700;color:var(--acc);margin-right:10px}
+.news h3{margin:8px 0 8px;font-size:22px}.news p{color:var(--mut);font-size:14.5px}
+
+/* Team & Contact */
+.team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.person{background:var(--soft);border:1px solid var(--edge);border-radius:20px;padding:20px;text-align:center}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-stretch:72%;font-size:22px;display:grid;place-items:center;margin:0 auto 12px}
+.person .role{color:var(--acc);font-size:13px;font-weight:700;margin:4px 0 8px}
+.person p{font-size:13.5px;color:var(--mut)}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start}
+.card{border:1px solid var(--edge);border-radius:22px;padding:26px;background:var(--bg)}
+
+/* Internal Area */
+.intern-cta{background:linear-gradient(135deg,#0f1712 0%,#143322 100%);color:#fff;border-radius:24px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.intern-cta p{color:#c5d8cc;max-width:56ch;margin-top:8px}
+.auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.demo-box{background:var(--soft);border:1.5px dashed var(--g);border-radius:16px;padding:16px;margin-top:16px}
+.demo-box strong{display:block;font-size:13.5px;color:var(--g);margin-bottom:8px}
+.demo-btns{display:flex;flex-wrap:wrap;gap:8px}
+.intern-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;background:var(--soft);border:1px solid var(--edge);border-radius:18px;padding:16px 20px;margin-bottom:24px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.tab{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--mut);font:700 14.5px Archivo,sans-serif;cursor:pointer}
+.tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.event-card{border:1px solid var(--edge);border-radius:20px;padding:22px;background:var(--bg);margin-bottom:18px}
+.event-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
+.event-meta{font-size:13.5px;color:var(--g);font-weight:700}
+.shift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.shift{background:var(--soft);border:1px solid var(--edge);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.shift-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.shift-slots{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--edge)}
+.shift-slots.full{background:#e6f6ec;color:var(--g);border-color:#b8e3c7}
+.helpers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.helper-chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--edge)}
+.helper-chip.me{background:var(--g);color:#fff;border-color:var(--g)}
+.badge-vis{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-block}
+.vis-public{background:#e6f6ec;color:#0b6b3a}
+.vis-internal{background:#fff3ed;color:#c2410c}
+.vis-anon{background:var(--soft);color:var(--mut)}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.pending-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+
+footer{background:#0b110d;color:#b9c5bd}
+footer .in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+footer strong{color:#fff;display:block;margin-bottom:10px}
+footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#fff}
+.legal{border-top:1px solid #1f2a23;padding-top:18px;font-size:13px;grid-column:1/-1}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);background:#111;color:#fff;padding:13px 22px;border-radius:999px;font-size:14.5px;z-index:99;opacity:0;transition:transform .4s cubic-bezier(.2,1.2,.3,1),opacity .25s;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bump{40%{transform:scale(1.4)}}
+.cf{position:fixed;top:-12px;width:9px;height:14px;z-index:98;pointer-events:none;animation:fall var(--t) cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+.wave{animation:wave 3.5s linear infinite}.wave.w2{animation-duration:5s;animation-direction:reverse}
+@keyframes wave{to{transform:translateX(260px)}}
+
+@media(max-width:1020px){.hero .in,.shop,.auth-grid,.admin-grid{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(max-width:600px){.news,.campaigns,.team-grid{grid-template-columns:minmax(0,1fr)}.board{padding:18px}.trio b{font-size:21px}th,td{padding:10px 8px;font-size:13.5px}.hide{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="draft">SFV TSV Hungen · Interaktiver Entwurf (Basis: Entwurf 3 „Bauteil-Shop“) · Demo-Daten, keine echten Zahlungen</div>
+
+<header><div class="hd">
+  <a class="brand" href="#start">
+    <svg width="42" height="44" viewBox="0 0 42 44" aria-hidden="true">
+      <path d="M21 1l19 6v14c0 11-8.5 18-19 22C10.5 39 2 32 2 21V7z" fill="#0b6b3a"/>
+      <path d="M9 26l12-9 12 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <rect x="15" y="25" width="12" height="9" fill="#ff5a1f" rx="1"/>
+    </svg>
+    <span>SFV TSV Hungen<small>Sportförderverein des TSV 1848 Hungen</small></span>
+  </a>
+  <button class="menu" id="menu" aria-label="Menü" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <nav id="nav">
+    <a href="#start">Start</a>
+    <a href="#shop">Spendenaktionen</a>
+    <a href="#aktuelles">Aktuelles</a>
+    <a href="#verein">Über uns &amp; Kontakt</a>
+    <a href="#intern" class="intern-link" id="navIntern"><span class="dot"></span><span id="navInternLabel">Intern</span></a>
+    <a class="cart" href="#shop">Bauteil-Shop <b id="cc">0</b></a>
+  </nav>
+</div></header>
+
+<main>
+<!-- ==================== START ==================== -->
+<section class="page" id="p-start">
+  <div class="band hero"><div class="in">
+    <div>
+      <div class="pill-live"><i></i> Aktuelle Hauptaktion · Sportförderverein TSV Hungen</div>
+      <h1>Gemeinsam bauen: unser neues Vereinsheim</h1>
+      <p class="lead">Der Sportförderverein (SFV) sammelt für die Projekte unseres TSV 1848 Hungen. Stifte jetzt Bauteile vom Ziegel bis zur Theke, punkte für deine Abteilung und sichere dir deine Plakette an der Spenderwand.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn" href="#shop">Zum Bauteil-Shop <span class="arr">→</span></a>
+        <a class="btn line" href="#tabelle">Abteilungstabelle</a>
+      </div>
+    </div>
+    <div class="board" aria-label="Spendenstand">
+      <div class="sync-note"><span><b>● Live-Stand</b> via twingle / betterplace API</span><span>inkl. Offline-Spenden</span></div>
+      <svg id="house" viewBox="0 0 610 250" role="img" aria-label="Das Vereinsheim füllt sich mit dem Spendenstand"></svg>
+      <div class="score"><b id="raised"></b><span id="goal"></span></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="trio">
+        <div><b id="donors"></b><span>Spenden eingegangen</span></div>
+        <div><b id="parts"></b><span>Bauteile gestiftet</span></div>
+        <div><b id="lead"></b><span>führt die Tabelle</span></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="ticker" aria-label="Neueste öffentliche Spenden"><div class="tr" id="tickerTrack"></div></div>
+
+  <div class="band"><div class="in">
+    <div class="head">
+      <div><h2>Beliebt im Bauteil-Shop</h2><p>Wähle deine Bauteile aus – beim Abschluss geht es direkt weiter zur sicheren Zahlung über unseren externen Spendenpartner (inkl. Spendenquittung).</p></div>
+      <a class="link" href="#shop">Alle Bauteile ansehen →</a>
+    </div>
+    <div class="items" id="teaser"></div>
+  </div></div>
+
+  <div class="band" style="background:var(--soft)"><div class="in">
+    <div class="head">
+      <div><h2>Weitere &amp; künftige Förderaktionen</h2><p>Der SFV unterstützt das ganze Jahr über Projekte im TSV – vom Großprojekt Vereinsheim bis zu Trikots und Trainingsgeräten.</p></div>
+      <a class="link" href="#shop">Zur Aktionsübersicht →</a>
+    </div>
+    <div class="campaigns" id="campGrid"></div>
+  </div></div>
+
+  <div class="band"><div class="in">
+    <div class="head"><h2>Aktuelles vom Förderverein</h2><a class="link" href="#aktuelles">Alle Meldungen →</a></div>
+    <div class="news" id="newsS"></div>
+  </div></div>
+
+  <div class="band" style="padding-top:0"><div class="in">
+    <div class="intern-cta">
+      <div>
+        <span style="font-size:13px;font-weight:700;color:#7fd3a5;text-transform:uppercase;letter-spacing:.08em">Für Mitglieder &amp; Helfer des SFV</span>
+        <h2 style="margin-top:6px;font-size:clamp(26px,3.2vw,38px)">Arbeitseinsätze planen &amp; Spenderlisten einsehen</h2>
+        <p>Im geschützten internen Bereich können sich registrierte SFV-Mitglieder für Event-Schichten (z. B. Brunnenfest, Bauplatz, Oktoberfest) eintragen und die vollständige Spenderübersicht mit Namen einsehen.</p>
+      </div>
+      <a class="btn" href="#intern">Zum internen Bereich <span class="arr">→</span></a>
+    </div>
+  </div></div>
+</section>
+
+<!-- ==================== SPENDENAKTIONEN & SHOP ==================== -->
+<section class="page" id="p-shop">
+  <div class="band" style="padding-bottom:28px"><div class="in head" style="margin:0">
+    <div>
+      <span style="font-size:13px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em">Aktuelle Hauptaktion · Sportförderverein</span>
+      <h1 style="margin-top:4px">Bauteil-Shop: Neues Vereinsheim</h1>
+      <p>Stelle dein Paket zusammen. Ab 250 € gibt es eine silberne, ab 1.000 € eine goldene Plakette. Die Zahlung läuft sicher über <b>twingle.de / betterplace.org</b>.</p>
+    </div>
+  </div></div>
+
+  <div class="band" style="padding-top:0"><div class="in shop">
+    <div class="items" id="items"></div>
+    <aside class="basket" aria-live="polite">
+      <h3 style="font-size:26px">Dein Spendenkorb</h3>
+      <ul id="lines"></ul>
+      <div class="sum"><span>Gesamtbetrag</span><b id="sum">0 €</b></div>
+
+      <label for="nm">Name (für Plakette / interne Liste)</label>
+      <input id="nm" type="text" placeholder="z. B. Familie Muster">
+
+      <label>Ich unterstütze Abteilung</label>
+      <div class="chips" id="team"></div>
+
+      <label for="vis">Sichtbarkeit (DSGVO)</label>
+      <select id="vis">
+        <option value="public">Öffentlich auf Spenderwand &amp; im internen Bereich</option>
+        <option value="internal">Nur intern im SFV-Mitgliederbereich (nicht öffentlich)</option>
+        <option value="anonymous">Komplett anonym</option>
+      </select>
+
+      <div class="plq t0" id="plq"><div class="tier" id="tier"></div><div class="nm" id="pn"></div><div class="ds" id="pd"></div></div>
+
+      <button class="btn" id="pay" style="width:100%" disabled>Weiter zur Spende (API-Demo) →</button>
+      <p class="note">Im Live-Betrieb öffnet sich hier das externe Spendenformular (PayPal, SEPA, Überweisung) mit vorbelegtem Betrag &amp; Spendenquittung.</p>
+      <div id="thx"></div>
+    </aside>
+  </div></div>
+
+  <div class="band" id="tabelle" style="background:var(--soft)"><div class="in">
+    <div class="head"><div><h2>Abteilungstabelle</h2><p>Live-Auswertung aller zugeordneten Spenden (inkl. interner &amp; anonymer Beiträge). Welche Abteilung bewegt am meisten?</p></div></div>
+    <div class="tblwrap"><table><thead><tr><th>Pl.</th><th>Abteilung</th><th class="n">Bauteile</th><th class="n">Betrag</th><th class="hide" style="width:28%">Anteil</th></tr></thead><tbody id="tab"></tbody></table></div>
+  </div></div>
+
+  <div class="band"><div class="in">
+    <div class="head">
+      <div><h2>Öffentliche Spenderwand</h2><p>Hier erscheinen ausschließlich Spender, die einer öffentlichen Nennung zugestimmt haben. Alle weiteren Namen sind nur im <a href="#intern" class="link">internen Bereich</a> sichtbar.</p></div>
+    </div>
+    <div class="wall" id="wall"></div>
+  </div></div>
+</section>
+
+<!-- ==================== AKTUELLES ==================== -->
+<section class="page" id="p-aktuelles">
+  <div class="band"><div class="in">
+    <div class="head"><div><h1>Aktuelles &amp; Förderveranstaltungen</h1><p>Neuigkeiten rund um den Bau des Vereinsheims, anstehende Feste und abgeschlossene Förderungen des SFV.</p></div></div>
+    <div class="news" id="newsL"></div>
+  </div></div>
+</section>
+
+<!-- ==================== ÜBER UNS & KONTAKT ==================== -->
+<section class="page" id="p-verein">
+  <div class="band hero"><div class="in">
+    <div>
+      <div class="pill-live"><i></i> Gemeinnützig · 100 % für den Sport in Hungen</div>
+      <h1>Der Sportförderverein hinter dem TSV</h1>
+      <p class="lead">Wir bündeln Spenden, organisieren Förderveranstaltungen und koordinieren Arbeitseinsätze – damit neue Sportgeräte, Jugendtrikots und unser neues Vereinsheim Wirklichkeit werden.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a class="btn" href="#kontaktBlock">Kontakt aufnehmen</a>
+        <a class="btn line" href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Zur TSV-Hauptseite ↗</a>
+      </div>
+    </div>
+    <div class="board">
+      <h3 style="font-size:26px;margin-bottom:10px">Wofür der SFV steht</h3>
+      <div class="tblwrap" style="border:0"><table><tbody>
+        <tr><td class="pl" style="color:var(--g)">01</td><td><b>Transparenz</b> – Jede Spendenaktion zeigt live ihren aktuellen Stand und den konkreten Zweck.</td></tr>
+        <tr><td class="pl" style="color:var(--g)">02</td><td><b>Gemeinschaft</b> – Feste und Arbeitseinsätze finanzieren den Sport und stärken den Zusammenhalt.</td></tr>
+        <tr><td class="pl" style="color:var(--g)">03</td><td><b>Zukunft</b> – Von Kinderturnen bis 60+: Fördermittel kommen allen Abteilungen zugute.</td></tr>
+      </tbody></table></div>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="in">
+    <div class="head"><div><h2>Die Menschen hinter dem SFV</h2><p>Ehrenamtlich engagiert für den Sport in Hungen (Platzhalter-Namen für den Entwurf – werden mit euren echten Fotos &amp; Rollen gefüllt).</p></div></div>
+    <div class="team-grid">
+      <div class="person"><div class="avatar">1V</div><h3>1. Vorsitzende/r</h3><div class="role">Gesamtleitung &amp; Vereinsheim</div><p>Koordination mit dem TSV-Vorstand, Sponsoren und Bauprojekt.</p></div>
+      <div class="person"><div class="avatar">2V</div><h3>2. Vorsitzende/r</h3><div class="role">Events &amp; Arbeitseinsätze</div><p>Organisation von Brunnenfest, Oktoberfest-Stand und Helferteams.</p></div>
+      <div class="person"><div class="avatar">KW</div><h3>Kassenwart/in</h3><div class="role">Finanzen &amp; Spendenabwicklung</div><p>Betreuung der Spendenplattform, Zuwendungsbestätigungen &amp; Buchhaltung.</p></div>
+      <div class="person"><div class="avatar">SF</div><h3>Schriftführung &amp; Presse</h3><div class="role">News &amp; Kommunikation</div><p>Berichte zu Förderaktionen, Social Media &amp; Mitgliederverwaltung.</p></div>
+    </div>
+  </div></div>
+
+  <div class="band" id="kontaktBlock" style="background:var(--soft)"><div class="in split">
+    <div>
+      <h2 style="margin-bottom:20px">Kontakt &amp; Mitmachen</h2>
+      <p style="color:var(--mut);margin-bottom:22px">Fragen zu einer größeren Firmenspende, Fördermitgliedschaft oder einem Arbeitseinsatz? Schreib uns direkt!</p>
+      <p style="margin-bottom:14px"><b>Sportförderverein (SFV) TSV 1848 Hungen</b><br>Am Grassee 10 · 35410 Hungen</p>
+      <p style="margin-bottom:14px"><b>E-Mail</b><br>info@sfv-tsv-hungen.de *(Beispiel-Domain)*</p>
+      <p><b>Hauptverein</b><br><a class="link" href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">tsv-1848-hungen.de ↗</a></p>
+    </div>
+    <form class="card" id="cf">
+      <h3 style="font-size:26px">Nachricht an den SFV</h3>
+      <label for="cn">Dein Name</label><input id="cn" type="text" required>
+      <label for="ce">E-Mail-Adresse</label><input id="ce" type="email" required>
+      <label for="cm">Anliegen</label><textarea id="cm" rows="4" required placeholder="z. B. Firmen-Spende, Fördermitgliedschaft oder Frage zu einem Projekt"></textarea>
+      <div style="margin-top:18px"><button class="btn">Nachricht senden</button></div>
+      <p class="note" id="cfo"></p>
+    </form>
+  </div></div>
+</section>
+
+<!-- ==================== INTERNER BEREICH ==================== -->
+<section class="page" id="p-intern">
+  <div class="band"><div class="in">
+    <div class="head">
+      <div>
+        <span style="font-size:13px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em">Geschützter Mitgliederbereich</span>
+        <h1 style="margin-top:4px">Interner SFV-Bereich</h1>
+        <p>Spenderlisten mit Klarnamen und die Planung unserer Arbeitseinsätze sind aus Datenschutzgründen erst nach Login und Freischaltung durch den Vorstand sichtbar.</p>
+      </div>
+    </div>
+
+    <!-- Logged-out View -->
+    <div id="authView" class="auth-grid">
+      <form class="card" id="loginForm">
+        <h3 style="font-size:26px">Anmelden</h3>
+        <p class="note" style="margin-top:4px">Für bereits freigeschaltete SFV-Mitglieder &amp; Helfer.</p>
+        <label for="lEmail">E-Mail</label><input id="lEmail" type="email" value="lisa.weber@beispiel.de" required>
+        <label for="lPass">Passwort</label><input id="lPass" type="password" value="••••••••" required>
+        <div style="margin-top:18px"><button class="btn green" style="width:100%">Einloggen</button></div>
+        <div class="demo-box">
+          <strong>Schnell-Demo zum Testen im Vorstand:</strong>
+          <div class="demo-btns">
+            <button type="button" class="btn sm green" onclick="demoLogin('member')">Als Mitglied (Lisa Weber)</button>
+            <button type="button" class="btn sm" onclick="demoLogin('admin')">Als Vorstand / Admin</button>
+          </div>
+        </div>
+      </form>
+
+      <form class="card" id="regForm">
+        <h3 style="font-size:26px">Neu registrieren</h3>
+        <p class="note" style="margin-top:4px">Nach der Registrierung prüft der Vorstand deinen Zugang und schaltet dich frei (DSGVO-Schutz).</p>
+        <label for="rName">Vor- und Nachname</label><input id="rName" type="text" placeholder="z. B. Thomas Jung" required>
+        <label for="rEmail">E-Mail</label><input id="rEmail" type="email" placeholder="thomas@beispiel.de" required>
+        <label for="rDept">Abteilung / Bezug zum TSV</label><input id="rDept" type="text" placeholder="z. B. Handball / Fördermitglied">
+        <div style="margin-top:18px"><button class="btn soft" style="width:100%">Zugang anfragen (Demo)</button></div>
+        <p class="note" id="regOut"></p>
+      </form>
+    </div>
+
+    <!-- Logged-in View -->
+    <div id="memberView" style="display:none">
+      <div class="intern-bar">
+        <div>
+          <strong id="loggedUser">Angemeldet</strong>
+          <span id="loggedRole" style="margin-left:8px;font-size:13px;color:var(--g);font-weight:700"></span>
+        </div>
+        <button type="button" class="btn sm soft" onclick="logout()">Abmelden</button>
+      </div>
+
+      <div class="tabs" id="internTabs">
+        <button type="button" class="tab on" data-t="shifts">🛠️ Arbeitseinsätze planen</button>
+        <button type="button" class="tab" data-t="donors">📋 Interne Spenderliste</button>
+        <button type="button" class="tab" data-t="admin" id="adminTabBtn" style="display:none">⚙️ Vorstand / Admin</button>
+      </div>
+
+      <!-- Tab 1: Arbeitseinsätze -->
+      <div id="tab-shifts"></div>
+
+      <!-- Tab 2: Interne Spenderliste -->
+      <div id="tab-donors" style="display:none">
+        <div class="filter-row">
+          <input id="donorSearch" type="text" placeholder="Nach Name, Abteilung oder Bauteil suchen..." style="max-width:340px">
+          <button type="button" class="btn sm green" onclick="exportCSV()">CSV-Liste exportieren</button>
+        </div>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>Datum</th><th>Spender (Klarname)</th><th>Abteilung</th><th>Bauteile / Zweck</th><th>Sichtbarkeit</th><th>Quelle</th><th class="n">Betrag</th></tr></thead>
+            <tbody id="internalDonorsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Admin -->
+      <div id="tab-admin" style="display:none">
+        <div class="admin-grid">
+          <div class="card">
+            <h3 style="margin-bottom:10px">Wartende Nutzer-Freischaltungen</h3>
+            <p class="note" style="margin:0 0 12px">Neue Registrierungen können erst nach Klick auf „Freischalten“ den internen Bereich sehen.</p>
+            <div id="pendingList"></div>
+          </div>
+          <form class="card" id="offlineForm">
+            <h3 style="margin-bottom:6px">Offline- / Barspende nachbuchen</h3>
+            <p class="note" style="margin:0 0 10px">Addiert Barspenden oder direkte Banküberweisungen sofort zum Live-Stand des Vereinsheims.</p>
+            <label for="oName">Name des Spenders</label><input id="oName" type="text" placeholder="z. B. Vereinsfest-Kasse / Firma XY" required>
+            <label for="oAmt">Betrag (€)</label><input id="oAmt" type="number" min="5" value="250" required>
+            <label for="oDept">Abteilung</label>
+            <select id="oDept"><option>Fußball</option><option>Handball</option><option>Volleyball</option><option>Leichtathletik</option><option>Turnen &amp; Kids</option><option>Fitness &amp; Gesundheit</option></select>
+            <label for="oVis">Sichtbarkeit</label>
+            <select id="oVis"><option value="public">Öffentlich &amp; Intern</option><option value="internal">Nur intern</option><option value="anonymous">Anonym</option></select>
+            <div style="margin-top:16px"><button class="btn green" style="width:100%">Offline-Spende speichern →</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+</main>
+
+<footer class="band"><div class="in">
+  <div><strong>Sportförderverein (SFV) TSV Hungen</strong>Am Grassee 10 · 35410 Hungen<br>info@sfv-tsv-hungen.de<br>Eigenständiger Auftritt des Fördervereins</div>
+  <div><strong>Förderverein</strong><a href="#shop">Spendenaktionen</a><a href="#aktuelles">Aktuelles &amp; Events</a><a href="#verein">Team &amp; Kontakt</a></div>
+  <div><strong>Mitglieder</strong><a href="#intern">Interner Login</a><a href="#intern">Arbeitseinsätze</a><a href="#intern">Spenderlisten</a></div>
+  <div><strong>TSV 1848 Hungen</strong><a href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Haupt-Website TSV ↗</a><a href="#verein">Impressum</a><a href="#verein">Datenschutz (DSGVO)</a></div>
+  <div class="legal">Impressum · Datenschutz · Interaktiver SFV-Entwurf auf Basis von Entwurf 3 (Hostinger PHP/MySQL Zielarchitektur)</div>
+</div></footer>
+
+<script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('de-DE')+' €';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const toast=m=>{let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)};
+const confetti=()=>{if(RM)return;const cols=['#0b6b3a','#ff5a1f','#f3d47c','#ffffff'];for(let i=0;i<60;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];c.style.setProperty('--x',(Math.random()*200-100)+'px');c.style.setProperty('--r',(Math.random()*900-450)+'deg');c.style.setProperty('--t',(1.4+Math.random()*1.3)+'s');c.style.animationDelay=Math.random()*.25+'s';c.style.borderRadius=Math.random()>.5?'50%':'2px';document.body.appendChild(c);setTimeout(()=>c.remove(),3200)}};
+
+/* ---- DATA ---- */
+const COURT={
+  home:'<path d="M24 84V44l56-28 56 28v40z"/><path d="M68 84V56h24v28"/>',
+  event:'<rect x="26" y="20" width="108" height="64" rx="8"/><path d="M26 38h108M54 12v14M106 12v14"/><circle cx="60" cy="58" r="6"/><circle cx="100" cy="58" r="6"/>',
+  jersey:'<path d="M56 18l24 8 24-8 22 14-12 20-12-6v38H58V46l-12 6-12-20z"/>'
+};
+const court=(k,c)=>`<svg viewBox="0 0 160 100" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round">${COURT[k]||COURT.home}</svg>`;
+
+const NEWS=[
+  ["14.12.2026","Vereinsheim","Bauteil-Shop für das neue Vereinsheim gestartet","Ab sofort können Mitglieder, Freunde und Unternehmen online Bauteile stiften – der Live-Stand wächst automatisch mit.","home"],
+  ["02.12.2026","Arbeitseinsatz","Helferaufruf: Bauplatz-Vorbereitung Am Grassee","Für den kommenden Samstag suchen wir noch 6 helfende Hände. Eintragung ab sofort im internen Bereich möglich.","event"],
+  ["18.11.2026","Förderung","Nächste Aktion in Planung: Jugend-Trikotsätze 2027","Nach dem ersten großen Meilenstein fürs Vereinsheim plant der SFV eine gezielte Trikot-Förderaktion für unsere Jugendteams.","jersey"],
+  ["04.10.2026","Veranstaltung","Starker Erlös beim Oktoberfest-Stand am Backhaus","Dank zahlreicher ehrenamtlicher Helfer fließen 2.450 € direkt in den Fördertopf des Sportfördervereins.","event"],
+  ["19.08.2026","Veranstaltung","SFV-Getränkestand beim Hessischen Schäferfest","Toller Zusammenhalt über alle Abteilungen hinweg – alle 18 Schichten waren vollständig besetzt.","event"],
+  ["10.06.2026","Erfolg","Sanierung Sportplatz-Kiosk erfolgreich gefördert","Mit Unterstützung des SFV erstrahlt der Kiosk am Sportgelände Am Grassee in neuem Glanz.","home"]
+];
+
+const CAMPAIGNS=[
+  {status:"Aktiv · Hauptprojekt",cls:"",title:"Neues Vereinsheim Am Grassee",desc:"Unser großes Leuchtturmprojekt mit Bauteil-Shop, Spenderwand und Abteilungstabelle.",pct:66,meta:"118.950 € / 180.000 €",cta:"Zum Shop →",href:"#shop"},
+  {status:"Demnächst · 2027",cls:"soon",title:"Trikotspenden Jugendteams",desc:"Neue einheitliche Trikotsätze für unsere Nachwuchsmannschaften in Fußball, Handball & Volleyball.",pct:0,meta:"Ziel: 4.500 €",cta:"In Vorbereitung",href:"#aktuelles"},
+  {status:"Abgeschlossen · 100 %",cls:"done",title:"Neue Turnmatten & Kiosk-Ausstattung",desc:"Dank Fördermitgliedern und Fest-Erlösen vollständig finanziert und bereits im Einsatz.",pct:100,meta:"6.800 € gefördert",cta:"Erfolgsbericht →",href:"#aktuelles"}
+];
+
+const I=d=>`<svg viewBox="0 0 64 64" fill="none" stroke="#0b6b3a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${d}</svg>`;
+const ITEMS=[
+  ["Ziegelstein",50,1200,'<path d="M6 30h52v14H6zM6 44h52v12H6zM19 30v14M45 30v14M32 44v12"/><path d="M14 18h40v12H14zM32 18v12" opacity=".5"/>'],
+  ["Dachziegel",25,900,'<path d="M6 46L32 14l26 32"/><path d="M14 38h36M20 30h24M26 22h12"/>'],
+  ["Fenster",750,14,'<rect x="14" y="10" width="36" height="44" rx="2"/><path d="M32 10v44M14 32h36"/><path d="M19 27l8-12" opacity=".5"/>'],
+  ["Kabinenbank",400,8,'<path d="M8 36h48M12 36v14M52 36v14M8 30h48"/><path d="M16 12v18M28 12v18M40 12v18M52 12v18" opacity=".5"/>'],
+  ["Dusche",1200,10,'<path d="M20 56V14h18v6"/><path d="M30 20h16l-3 6H33z"/><path d="M34 32l-2 6M40 32v8M46 32l2 6" opacity=".6"/>'],
+  ["Stuhl Vereinsraum",120,60,'<path d="M22 8v30h22M22 38v18M44 38v18M22 30h22"/>'],
+  ["Pokalvitrine",2000,1,'<rect x="14" y="6" width="36" height="52" rx="2"/><path d="M14 40h36"/><path d="M25 16h14v6a7 7 0 0 1-14 0zM32 29v4M27 34h10"/>'],
+  ["Vereinstheke",5000,1,'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>']
+];
+const TEAMS=["Fußball","Handball","Volleyball","Leichtathletik","Turnen & Kids","Fitness & Gesundheit"];
+const GOAL=180000;
+const sold=[612,402,6,3,4,22,0,0];
+const teamBase={"Fußball":[312,21450],"Handball":[188,14900],"Volleyball":[64,5120],"Leichtathletik":[141,9830],"Turnen & Kids":[227,12640],"Fitness & Gesundheit":[95,8210]};
+let offlineTotal=41200;
+
+let DONATIONS=[
+  {date:"14.12.2026",name:"Autohaus Weil",dept:"Fußball",items:"1× Vereinstheke (Anteil)",amount:5000,vis:"public",src:"twingle API"},
+  {date:"13.12.2026",name:"Bäckerei Ruppel",dept:"Fußball",items:"2× Dusche",amount:2400,vis:"public",src:"twingle API"},
+  {date:"12.12.2026",name:"Dr. Markus Hartmann",dept:"Handball",items:"2× Fenster",amount:1500,vis:"internal",src:"twingle API"},
+  {date:"11.12.2026",name:"Elektro Hahn",dept:"Handball",items:"2× Fenster",amount:1500,vis:"public",src:"Offline / Bank"},
+  {date:"10.12.2026",name:"Familie Becker",dept:"Handball",items:"1× Dusche + 1× Ziegel",amount:1250,vis:"public",src:"twingle API"},
+  {date:"09.12.2026",name:"Die Alten Herren",dept:"Fußball",items:"2× Kabinenbank",amount:800,vis:"public",src:"Offline / Bar"},
+  {date:"08.12.2026",name:"Lauftreff Dienstag",dept:"Leichtathletik",items:"9× Ziegelstein",amount:450,vis:"public",src:"twingle API"},
+  {date:"07.12.2026",name:"Karin & Peter Schmitt",dept:"Fitness & Gesundheit",items:"3× Stuhl Vereinsraum",amount:360,vis:"internal",src:"twingle API"},
+  {date:"06.12.2026",name:"Anonym",dept:"Volleyball",items:"6× Ziegelstein",amount:300,vis:"anonymous",src:"twingle API"},
+  {date:"05.12.2026",name:"Sabine und Tom",dept:"Volleyball",items:"6× Ziegelstein",amount:300,vis:"public",src:"twingle API"},
+  {date:"04.12.2026",name:"Kinderturnen Mittwoch",dept:"Turnen & Kids",items:"8× Dachziegel",amount:200,vis:"public",src:"twingle API"}
+];
+
+let EVENTS=[
+  {
+    id:"ev1",title:"Arbeitseinsatz Bauplatz Am Grassee",date:"Sa., 19.12.2026",location:"Sportgelände Am Grassee 10",
+    desc:"Aufräumen, Zaun freischneiden und Baustellenzufahrt vorbereiten. Verpflegung stellt der SFV!",
+    shifts:[
+      {id:"s1",title:"Frühschicht · Freischneiden & Anhänger",time:"08:30 – 11:30 Uhr",needed:4,helpers:["Michael Kümpel","Thorsten Lohrey","Stefan Becker"]},
+      {id:"s2",title:"Mittagsschicht · Abtransport & Werkzeug",time:"11:30 – 14:30 Uhr",needed:4,helpers:["Lars Witzel","Tobias Hahn"]}
+    ]
+  },
+  {
+    id:"ev2",title:"SFV-Förderstand beim Brunnenfest",date:"Pfingstsonntag 2027",location:"Marktplatz Hungen",
+    desc:"Getränke- und Infostand zugunsten unseres neuen Vereinsheims.",
+    shifts:[
+      {id:"s3",title:"Aufbau & Kühlwagen einräumen",time:"09:00 – 11:00 Uhr",needed:3,helpers:["Petra Sattler","Frank Weber"]},
+      {id:"s4",title:"Thekendienst Nachmittag",time:"13:00 – 16:00 Uhr",needed:4,helpers:["Ina Wagner","Lisa Weber","Sabine Jung"]},
+      {id:"s5",title:"Spätschicht & Abbau",time:"16:00 – 19:30 Uhr",needed:4,helpers:["Svenja Schmidt"]}
+    ]
+  }
+];
+
+let PENDING_USERS=[
+  {id:"u1",name:"Thomas Jung",email:"thomas.jung@beispiel.de",dept:"Handball (HSG)"},
+  {id:"u2",name:"Katrin Möller",email:"k.moeller@beispiel.de",dept:"Kinderturnen"}
+];
+
+let cart=ITEMS.map(()=>0),team=TEAMS[0],myTeam=null,donorsCount=214;
+let currentUser=null; // {name, role: 'member'|'admin'}
+
+const tierOf=s=>s>=1000?[3,"Gold"]:s>=250?[2,"Silber"]:s>0?[1,"Bronze"]:[0,"Deine Plakette"];
+const raised=()=>ITEMS.reduce((s,it,i)=>s+sold[i]*it[1],0)+offlineTotal;
+
+const houseSVG=p=>{
+  const top=40,bot=222,lvl=bot-(bot-top)*Math.min(p,1);
+  const shape=`<path d="M40 222V96h150V60l120-34 170 0v196z"/>`;
+  return `<defs><clipPath id="hc">${shape}</clipPath><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#159a56"/><stop offset="1" stop-color="#0b6b3a"/></linearGradient></defs>
+  <g clip-path="url(#hc)"><rect x="0" y="0" width="520" height="250" fill="#eef3f0"/><rect x="0" y="${lvl}" width="520" height="${250-lvl}" fill="url(#fill)"/><path class="wave" d="M-260 ${lvl}q65 -8 130 0t130 0t130 0t130 0t130 0t130 0t130 0" fill="none" stroke="#7fd3a5" stroke-width="2.5"/><path class="wave w2" d="M-260 ${lvl+6}q65 6 130 0t130 0t130 0t130 0t130 0t130 0t130 0" fill="none" stroke="#7fd3a5" stroke-width="1.2" opacity=".5"/></g>
+  <g fill="none" stroke="#0f1712" stroke-width="2.5" stroke-linejoin="round">${shape}<path d="M190 96v126M310 26v196"/></g>
+  <g fill="none" stroke="#0f1712" stroke-width="1.5" opacity=".8"><rect x="62" y="122" width="48" height="44"/><rect x="124" y="122" width="48" height="44"/><path d="M210 222V120h80v102M250 120v102"/>${[330,370,410,450].map(x=>`<path d="M${x} 60v162"/>`).join('')}<path d="M310 140h170"/></g>
+  <path d="M20 222h470" stroke="#0f1712" stroke-width="3"/>
+  <g font-family="Archivo" font-size="13" fill="#57635b">${["Fundament","Rohbau","Dach","Innenausbau"].map((t,i)=>{const y=bot-(bot-top)*[.1,.4,.7,.95][i];return `<path d="M488 ${y}h12" stroke="#9fb0a6"/><text x="506" y="${y+4}"${p>=[.1,.4,.7,.95][i]?' fill="#0b6b3a" font-weight="700"':''}>${t}</text>`}).join('')}</g>`;
+};
+
+/* ---- RENDERERS ---- */
+function renderNews(){
+  const mk=n=>NEWS.slice(0,n).map(x=>`<article><div class="top">${court(x[4],'rgba(255,255,255,.85)')}</div><div class="tx"><span class="k">${x[1]}</span><span class="d">${x[0]}</span><h3>${x[2]}</h3><p>${x[3]}</p></div></article>`).join('');
+  $('newsS').innerHTML=mk(3);
+  $('newsL').innerHTML=mk(6);
+}
+
+function renderCampaigns(){
+  $('campGrid').innerHTML=CAMPAIGNS.map(c=>`
+    <div class="camp-card">
+      <span class="camp-badge ${c.cls}">${c.status}</span>
+      <h3>${c.title}</h3>
+      <p>${c.desc}</p>
+      <div class="bar" style="margin:6px 0"><i style="width:${c.pct}%"></i></div>
+      <div class="camp-meta"><span>${c.meta}</span><a class="link" href="${c.href}">${c.cta}</a></div>
+    </div>`).join('');
+}
+
+function renderTicker(){
+  const pub=DONATIONS.filter(d=>d.vis==='public').slice(0,6);
+  const items=pub.map(d=>`<span><b>${esc(d.name)}</b> hat ${esc(d.items)} gestiftet · ${esc(d.dept)}</span>`).join('');
+  $('tickerTrack').innerHTML=items+items;
+}
+
+const card=(it,i,full)=>{
+  const left=it[2]-sold[i];
+  return `<div class="item"><div class="ic">${I(it[3])}</div><h3>${it[0]}</h3><div class="pr">${fmt(it[1])}</div><div class="stock"><i><b style="width:${Math.min(100,sold[i]/it[2]*100)}%"></b></i>${left>0?`noch ${left.toLocaleString('de-DE')} von ${it[2].toLocaleString('de-DE')} frei`:'vergriffen'}</div>${full?`<div class="qty"><button data-d="-1" data-i="${i}" aria-label="${it[0]} weniger">−</button><span id="q${i}">${cart[i]}</span><button data-d="1" data-i="${i}" aria-label="${it[0]} mehr">+</button></div>`:`<div class="qty"><button class="add" data-add="${i}">In den Korb</button></div>`}</div>`;
+};
+const renderShop=()=>{$('items').innerHTML=ITEMS.map((it,i)=>card(it,i,1)).join('');$('teaser').innerHTML=[0,2,3,7].map(i=>card(ITEMS[i],i,0)).join('')};
+const cartSum=()=>ITEMS.reduce((a,it,i)=>a+cart[i]*it[1],0);
+
+function renderCart(){
+  const s=cartSum(),n=cart.reduce((a,b)=>a+b,0);
+  ITEMS.forEach((_,i)=>{const q=$('q'+i);if(q)q.textContent=cart[i]});
+  $('cc').textContent=n;
+  $('lines').innerHTML=ITEMS.map((it,i)=>cart[i]?`<li><span>${cart[i]} × ${it[0]}</span><b>${fmt(cart[i]*it[1])}</b></li>`:'').join('')||'<li style="color:var(--mut)">Noch leer. Tippe auf + bei einem Bauteil.</li>';
+  $('sum').textContent=fmt(s);
+  const [t,tn]=tierOf(s),vis=$('vis').value;
+  $('plq').className='plq t'+t;
+  $('tier').textContent=t?`${tn} · ${vis==='public'?'Öffentliche Spenderwand':vis==='internal'?'Nur interne SFV-Liste':'Anonym'}`:tn;
+  $('pn').textContent=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Dein Name');
+  $('pd').textContent=n?`spendet für ${team}`:'Leg ein Bauteil in den Korb';
+  $('pay').disabled=!n;
+}
+
+function renderTable(){
+  const rows=TEAMS.map(t=>[t,...teamBase[t]]).sort((a,b)=>b[2]-a[2]),max=rows[0][2];
+  $('tab').innerHTML=rows.map((r,i)=>`<tr${r[0]===myTeam?' class="me"':''}><td class="pl">${i+1}</td><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td class="n">${fmt(r[2])}</td><td class="hide"><div class="mbar"><i style="width:${r[2]/max*100}%"></i></div></td></tr>`).join('');
+  $('lead').textContent=rows[0][0];
+}
+
+function renderWall(){
+  const pub=DONATIONS.filter(d=>d.vis==='public');
+  $('wall').innerHTML=pub.map(w=>{
+    const [t,tn]=tierOf(w.amount);
+    return `<div class="plq t${t}"><div class="tier">${tn}</div><div class="nm">${esc(w.name)}</div><div class="ds">${esc(w.dept)} · ${fmt(w.amount)}</div></div>`;
+  }).join('');
+}
+
+function renderBoard(){
+  const r=raised(),p=r/GOAL;
+  $('raised').textContent=fmt(r);
+  $('goal').textContent=`von ${fmt(GOAL)} · ${Math.round(p*100)} %`;
+  $('bar').style.width=Math.min(100,p*100)+'%';
+  $('house').innerHTML=houseSVG(p);
+  $('donors').textContent=donorsCount;
+  $('parts').textContent=sold.reduce((a,b)=>a+b,0).toLocaleString('de-DE');
+  CAMPAIGNS[0].pct=Math.min(100,Math.round(p*100));
+  CAMPAIGNS[0].meta=`${fmt(r)} / ${fmt(GOAL)}`;
+  renderCampaigns();
+}
+
+/* ---- INTERNAL AREA ---- */
+function demoLogin(role){
+  currentUser=role==='admin'?{name:'Vorstand SFV',role:'admin'}:{name:'Lisa Weber',role:'member'};
+  updateAuthUI();
+  toast(`Willkommen, ${currentUser.name}!`);
+}
+function logout(){
+  currentUser=null;
+  updateAuthUI();
+  toast('Erfolgreich abgemeldet.');
+}
+function updateAuthUI(){
+  const logged=!!currentUser;
+  $('authView').style.display=logged?'none':'grid';
+  $('memberView').style.display=logged?'block':'none';
+  $('navIntern').classList.toggle('logged',logged);
+  $('navInternLabel').textContent=logged?currentUser.name.split(' ')[0]:'Intern';
+  if(logged){
+    $('loggedUser').textContent=`Angemeldet als: ${currentUser.name}`;
+    $('loggedRole').textContent=currentUser.role==='admin'?'[Vorstand / Admin]':'[SFV-Mitglied]';
+    $('adminTabBtn').style.display=currentUser.role==='admin'?'inline-flex':'none';
+    renderShifts();
+    renderInternalDonors();
+    renderPending();
+  }
+}
+
+function renderShifts(){
+  if(!currentUser)return;
+  $('tab-shifts').innerHTML=EVENTS.map(ev=>`
+    <div class="event-card">
+      <div class="event-head">
+        <div>
+          <div class="event-meta">${esc(ev.date)} · ${esc(ev.location)}</div>
+          <h3 style="margin-top:4px">${esc(ev.title)}</h3>
+          <p class="note" style="margin-top:4px">${esc(ev.desc)}</p>
+        </div>
+      </div>
+      <div class="shift-grid">
+        ${ev.shifts.map(sh=>{
+          const joined=sh.helpers.includes(currentUser.name);
+          const full=sh.helpers.length>=sh.needed;
+          return `<div class="shift">
+            <div class="shift-top"><strong>${esc(sh.title)}</strong><span class="shift-slots ${full?'full':''}">${sh.helpers.length} / ${sh.needed} Helfer</span></div>
+            <div style="font-size:13px;color:var(--mut)">🕒 ${esc(sh.time)}</div>
+            <div class="helpers">${sh.helpers.length?sh.helpers.map(h=>`<span class="helper-chip ${h===currentUser.name?'me':''}">${esc(h)}</span>`).join(''):'<span class="note" style="margin:0">Noch keine Helfer eingetragen</span>'}</div>
+            <div style="margin-top:auto">
+              ${joined
+                ? `<button type="button" class="btn sm soft" style="width:100%" onclick="toggleShift('${ev.id}','${sh.id}')">Austragen</button>`
+                : `<button type="button" class="btn sm green" style="width:100%" ${full?'disabled':''} onclick="toggleShift('${ev.id}','${sh.id}')">${full?'Schicht voll':'Für Schicht eintragen'}</button>`}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`).join('');
+}
+
+window.toggleShift=(evId,shId)=>{
+  const ev=EVENTS.find(e=>e.id===evId),sh=ev.shifts.find(s=>s.id===shId);
+  const idx=sh.helpers.indexOf(currentUser.name);
+  if(idx>-1){sh.helpers.splice(idx,1);toast(`Du wurdest aus „${sh.title}“ ausgetragen.`);}
+  else{sh.helpers.push(currentUser.name);toast(`Super! Du bist für „${sh.title}“ eingetragen.`);}
+  renderShifts();
+};
+
+function renderInternalDonors(){
+  const q=($('donorSearch').value||'').toLowerCase();
+  const visLabel={public:['Öffentlich','vis-public'],internal:['Nur intern','vis-internal'],anonymous:['Anonym','vis-anon']};
+  const rows=DONATIONS.filter(d=>`${d.name} ${d.dept} ${d.items} ${d.src}`.toLowerCase().includes(q));
+  $('internalDonorsBody').innerHTML=rows.map(d=>{
+    const [vl,vc]=visLabel[d.vis];
+    return `<tr><td>${esc(d.date)}</td><td><b>${esc(d.vis==='anonymous'?'Anonym (DSGVO)':d.name)}</b></td><td>${esc(d.dept)}</td><td>${esc(d.items)}</td><td><span class="badge-vis ${vc}">${vl}</span></td><td>${esc(d.src)}</td><td class="n"><b>${fmt(d.amount)}</b></td></tr>`;
+  }).join('');
+}
+
+function renderPending(){
+  $('pendingList').innerHTML=PENDING_USERS.length?PENDING_USERS.map(u=>`
+    <div class="pending-row">
+      <div><b>${esc(u.name)}</b><div class="note" style="margin:0">${esc(u.email)} · ${esc(u.dept)}</div></div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn sm green" onclick="approveUser('${u.id}',true)">Freischalten</button>
+        <button type="button" class="btn sm soft" onclick="approveUser('${u.id}',false)">Ablehnen</button>
+      </div>
+    </div>`).join(''):'<p class="note">Aktuell keine offenen Registrierungen.</p>';
+}
+
+window.approveUser=(id,ok)=>{
+  const u=PENDING_USERS.find(x=>x.id===id);
+  PENDING_USERS=PENDING_USERS.filter(x=>x.id!==id);
+  renderPending();
+  toast(ok?`${u.name} wurde freigeschaltet (Bestätigungsmail gesendet).`:`Anfrage von ${u.name} abgelehnt.`);
+};
+
+window.exportCSV=()=>{
+  const lines=['Datum;Spender;Abteilung;Bauteile;Sichtbarkeit;Quelle;Betrag'].concat(
+    DONATIONS.map(d=>`${d.date};"${d.vis==='anonymous'?'Anonym':d.name}";"${d.dept}";"${d.items}";${d.vis};"${d.src}";${d.amount}`)
+  );
+  const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SFV_Spenderliste_Demo.csv';a.click();
+  toast('CSV-Spenderliste (Demo) heruntergeladen.');
+};
+
+/* ---- EVENTS & ROUTING ---- */
+$('team').innerHTML=TEAMS.map(t=>`<button type="button" aria-pressed="${t==team}">${t}</button>`).join('');
+$('team').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;team=b.textContent;[...$('team').children].forEach(x=>x.setAttribute('aria-pressed',x==b));renderCart()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const i=+b.dataset.i;cart[i]=Math.max(0,Math.min(ITEMS[i][2]-sold[i],cart[i]+ +b.dataset.d));renderCart();if(+b.dataset.d>0)toast(ITEMS[i][0]+' im Korb')});
+$('teaser').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;const i=+a.dataset.add;cart[i]=Math.min(ITEMS[i][2]-sold[i],cart[i]+1);renderCart();toast(ITEMS[i][0]+' im Korb');location.hash='shop'});
+$('nm').addEventListener('input',renderCart);
+$('vis').addEventListener('change',renderCart);
+
+$('pay').addEventListener('click',()=>{
+  const s=cartSum(),n=cart.reduce((a,b)=>a+b,0),vis=$('vis').value;
+  const nm=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Anonym');
+  const summary=ITEMS.map((it,i)=>cart[i]?`${cart[i]}× ${it[0]}`:'').filter(Boolean).join(', ');
+  ITEMS.forEach((_,i)=>sold[i]+=cart[i]);
+  teamBase[team][0]+=n;teamBase[team][1]+=s;myTeam=team;donorsCount++;
+  DONATIONS.unshift({date:'14.12.2026',name:nm,dept:team,items:summary,amount:s,vis,src:'twingle API'});
+  cart=cart.map(()=>0);
+  $('thx').innerHTML=`<div class="thanks"><b>Danke, ${esc(nm)}!</b> Demo-Spende über ${fmt(s)} (${esc(summary)}) verbucht. ${vis==='public'?'Erscheint auf der öffentlichen Spenderwand & im internen Bereich.':vis==='internal'?'Nur im geschützten internen SFV-Bereich sichtbar!':'Komplett anonym verbucht.'}</div>`;
+  renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
+  if(currentUser)renderInternalDonors();
+  confetti();
+});
+
+$('internTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab');if(!b)return;
+  document.querySelectorAll('#internTabs .tab').forEach(x=>x.classList.toggle('on',x===b));
+  ['shifts','donors','admin'].forEach(t=>$('tab-'+t).style.display=b.dataset.t===t?'block':'none');
+});
+$('donorSearch').addEventListener('input',renderInternalDonors);
+
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();demoLogin('member')});
+$('regForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  PENDING_USERS.unshift({id:'u'+Date.now(),name:$('rName').value.trim(),email:$('rEmail').value.trim(),dept:$('rDept').value.trim()||'Fördermitglied'});
+  $('regOut').textContent='Anfrage gespeichert! Logge dich rechts als „Vorstand / Admin“ ein, um deinen Account freizuschalten.';
+  $('regForm').reset();
+  toast('Registrierung eingegangen – wartet auf Freischaltung.');
+});
+$('offlineForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const amt=Number($('oAmt').value)||0,nm=$('oName').value.trim(),dp=$('oDept').value,vs=$('oVis').value;
+  offlineTotal+=amt;donorsCount++;teamBase[dp][1]+=amt;
+  DONATIONS.unshift({date:'14.12.2026',name:vs==='anonymous'?'Anonym':nm,dept:dp,items:'Offline-/Barspende',amount:amt,vis:vs,src:'Offline / Admin'});
+  renderBoard();renderTable();renderWall();renderTicker();renderInternalDonors();
+  $('offlineForm').reset();$('oAmt').value=250;
+  toast(`Offline-Spende über ${fmt(amt)} zum Live-Stand addiert!`);
+});
+$('cf').addEventListener('submit',e=>{e.preventDefault();$('cfo').textContent='Demo-Modus: Im Live-Betrieb wird deine Nachricht über Hostinger SMTP an info@sfv-tsv-hungen.de gesendet.';toast('Nachricht (Demo) gesendet')});
+
+$('menu').onclick=()=>{const o=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
+addEventListener('scroll',()=>document.querySelector('header').classList.toggle('scrolled',scrollY>8),{passive:true});
+
+const show=pg=>{
+  document.querySelectorAll('section.page').forEach(s=>{const on=s.id==='p-'+pg;s.classList.toggle('on',on);if(on){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}});
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+pg&&!a.classList.contains('cart')));
+  $('nav').classList.remove('open');
+};
+const route=()=>{
+  const h=(location.hash||'#start').slice(1);
+  if(h==='tabelle'){show('shop');setTimeout(()=>$('tabelle').scrollIntoView({behavior:'smooth'}),40);return}
+  if(h==='kontaktBlock'){show('verein');setTimeout(()=>$('kontaktBlock').scrollIntoView({behavior:'smooth'}),40);return}
+  show($('p-'+h)?h:'start');scrollTo(0,0);
+};
+addEventListener('hashchange',route);
+
+// Micro-interactions: badge bump & plaque flip
+const cc=$('cc');let lastC=cc.textContent;
+new MutationObserver(()=>{if(cc.textContent!==lastC){lastC=cc.textContent;cc.classList.remove('bump');void cc.offsetWidth;cc.classList.add('bump')}}).observe(cc,{childList:true,characterData:true,subtree:true});
+const pq=$('plq');let lastP=pq.className;
+new MutationObserver(()=>{if(pq.className.replace(' flip','')!==lastP.replace(' flip','')){lastP=pq.className;pq.classList.remove('flip');void pq.offsetWidth;pq.classList.add('flip')}}).observe(pq,{attributes:true,attributeFilter:['class']});
+
+if(window.self!==window.top){const d=document.querySelector('.draft');if(d)d.style.display='none';}
+
+renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();
+</script>
+</body>
+</html>

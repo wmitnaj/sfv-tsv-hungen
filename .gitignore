@@ -1,0 +1,25 @@
+# Sensible Zugangsdaten & lokale Konfiguration (NIEMALS committen!)
+config/config.php
+.env
+.env.*
+
+# Logs, Cache & lokale Backups
+logs/
+cache/
+*.log
+*.sql.gz
+*.zip
+
+# Uploads / Medien (falls später dynamisch hochgeladen)
+public_html/uploads/*
+!public_html/uploads/.gitkeep
+
+# Abhängigkeiten & Build-Reste
+vendor/
+node_modules/
+
+# Betriebssystem & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
