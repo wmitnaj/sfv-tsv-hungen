@@ -307,6 +307,22 @@ html[data-season="christmas"] .board{border-top:3px solid #f59e0b}
 html[data-season="christmas"] .shop-camp-stats{border-top:3px solid #f59e0b}
 @media(prefers-reduced-motion:reduce){html[data-season="christmas"] .season-snow{display:none}}
 
+/* Carnival Theme */
+.season-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:0}
+.season-confetti i{position:absolute;top:-14px;border-radius:2px;opacity:.82;animation:confettiDrift var(--cd,10s) linear var(--cdl,0s) infinite}
+@keyframes confettiDrift{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.85}90%{opacity:.8}100%{transform:translate3d(var(--cx,30px),640px,0) rotate(var(--cr,540deg));opacity:0}}
+.jester-hat{display:none}
+.season-bunting{position:absolute;left:0;right:0;bottom:-29px;height:30px;display:none;pointer-events:none;overflow:hidden;z-index:21}
+.season-bunting svg{display:block;width:2520px;min-width:100%;height:30px}
+html[data-season="carnival"] .season-confetti{display:block}
+html[data-season="carnival"] .jester-hat{display:block}
+html[data-season="carnival"] .season-bunting{display:block}
+html[data-season="carnival"] .pill-live{border-color:rgba(244,114,182,.68);background:rgba(236,72,153,.2)}
+html[data-season="carnival"] .pill-live i{background:#f472b6;box-shadow:0 0 0 0 rgba(244,114,182,.75)}
+html[data-season="carnival"] .board{border-top:3px solid #ec4899}
+html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
+@media(prefers-reduced-motion:reduce){html[data-season="carnival"] .season-confetti{display:none}}
+
 /* Admin Season Switcher */
 .season-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0 18px}
 .season-card{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;padding:16px;border-radius:16px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer;transition:border-color .18s,background .18s,transform .15s}
@@ -340,6 +356,15 @@ html[data-season="christmas"] .shop-camp-stats{border-top:3px solid #f59e0b}
         <ellipse cx="27" cy="4" rx="11" ry="3.2" fill="#fff" stroke="#dfe5ee" stroke-width=".8"/>
         <circle cx="41.5" cy="1.5" r="3" fill="#fff" stroke="#dfe5ee" stroke-width=".8"/>
       </g>
+      <g class="jester-hat">
+        <path d="M12 4C10 -4 4 -6 2 -1C6 -1 9 1 11 5Z" fill="#06b6d4" stroke="#0e7490" stroke-width=".7" stroke-linejoin="round"/>
+        <path d="M15 4C15 -5 21 -8 26 -2C21 -1 19 2 18 5Z" fill="#f59e0b" stroke="#b45309" stroke-width=".7" stroke-linejoin="round"/>
+        <path d="M21 5C25 -4 34 -6 38 1C32 1 28 2 25 6Z" fill="#ec4899" stroke="#be185d" stroke-width=".7" stroke-linejoin="round"/>
+        <rect x="10" y="3.2" width="19" height="3.2" rx="1.6" fill="#fef3c7" stroke="#d97706" stroke-width=".6"/>
+        <circle cx="2" cy="-1" r="2.2" fill="#fbbf24" stroke="#b45309" stroke-width=".6"/>
+        <circle cx="26" cy="-2" r="2.2" fill="#fbbf24" stroke="#b45309" stroke-width=".6"/>
+        <circle cx="38.5" cy="1" r="2.2" fill="#fbbf24" stroke="#b45309" stroke-width=".6"/>
+      </g>
     </svg>
     <span>SFV TSV Hungen<small>Sportförderverein des TSV 1848 Hungen</small></span>
   </a>
@@ -352,12 +377,12 @@ html[data-season="christmas"] .shop-camp-stats{border-top:3px solid #f59e0b}
     <a href="#intern" class="intern-link" id="navIntern"><span class="dot"></span><span id="navInternLabel">Intern</span></a>
     <a class="cart" href="#shop">Förder-Shop <b id="cc">0</b></a>
   </nav>
-</div><div class="season-lights" id="seasonLights" aria-hidden="true"></div></header>
+</div><div class="season-lights" id="seasonLights" aria-hidden="true"></div><div class="season-bunting" id="seasonBunting" aria-hidden="true"></div></header>
 
 <main>
 <!-- ==================== START ==================== -->
 <section class="page" id="p-start">
-  <div class="band hero"><div class="season-snow" id="seasonSnow" aria-hidden="true"></div><div class="in">
+  <div class="band hero"><div class="season-snow" id="seasonSnow" aria-hidden="true"></div><div class="season-confetti" id="seasonConfetti" aria-hidden="true"></div><div class="in">
     <div>
       <div class="pill-live"><i></i> <span id="heroPillText">Aktuelle Hauptaktion · Sportförderverein TSV Hungen</span></div>
       <h1 id="heroTitle">Gemeinsam bauen: unser neues Vereinsheim</h1>
@@ -1045,7 +1070,20 @@ const houseSVG=p=>{
         <circle cx="23" cy="184" r="2" fill="#fde68a"/>
         <path d="M22 155l1.6 3.5 3.8.4-2.8 2.6.8 3.7-3.4-1.9-3.4 1.9.8-3.7-2.8-2.6 3.8-.4z" fill="#f59e0b"/>
       </g>`
-    : '';
+    : activeSeason==='carnival'
+      ? `<g pointer-events="none">
+          <path d="M40 100Q115 116 190 100" fill="none" stroke="#334155" stroke-width="1.3"/>
+          <polygon points="58,104 70,106 62,118" fill="#ec4899"/>
+          <polygon points="82,107 94,108 87,121" fill="#f59e0b"/>
+          <polygon points="107,108 119,108 113,122" fill="#06b6d4"/>
+          <polygon points="132,108 144,107 139,121" fill="#22c55e"/>
+          <polygon points="157,106 169,104 165,118" fill="#ef4444"/>
+          <path d="M16 185Q20 202 22 222M29 170Q26 196 24 222M10 198Q16 210 21 222" fill="none" stroke="#64748b" stroke-width="1"/>
+          <ellipse cx="16" cy="176" rx="7" ry="8.5" fill="#ec4899"/>
+          <ellipse cx="29" cy="161" rx="7.5" ry="9" fill="#f59e0b"/>
+          <ellipse cx="10" cy="191" rx="6.2" ry="7.5" fill="#06b6d4"/>
+        </g>`
+      : '';
   return `<defs><clipPath id="hc">${shape}</clipPath><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6fe2"/><stop offset="1" stop-color="#0d4ea6"/></linearGradient></defs>
   <g clip-path="url(#hc)"><rect x="0" y="0" width="520" height="250" fill="#edf2f8"/><rect x="0" y="${lvl}" width="520" height="${250-lvl}" fill="url(#fill)"/><path class="wave" d="M-260 ${lvl}q65 -8 130 0t130 0t130 0t130 0t130 0t130 0t130 0" fill="none" stroke="#93c5fd" stroke-width="2.5"/><path class="wave w2" d="M-260 ${lvl+6}q65 6 130 0t130 0t130 0t130 0t130 0t130 0t130 0" fill="none" stroke="#93c5fd" stroke-width="1.2" opacity=".5"/></g>
   <g fill="none" stroke="#0e131a" stroke-width="2.5" stroke-linejoin="round">${shape}<path d="M190 96v126M310 26v196"/></g>
@@ -1065,7 +1103,7 @@ let savedSeasonGreeting='';
 const SEASON_THEMES=[
   {id:'default',icon:'🔵',name:'Standard (TSV-Blau)',desc:'Neutraler, klassischer Vereinsauftritt ohne Saison-Akzente.',ready:true},
   {id:'christmas',icon:'🎄',name:'Weihnachten',desc:'Sanfter Schneefall im Hero, Wappen-Mütze, Lichterkette, Winter-Vereinsheim & Festtagsgruß.',ready:true},
-  {id:'carnival',icon:'🎭',name:'Karneval',desc:'Dezente Konfetti-Akzente & närrischer Gruß zur 5. Jahreszeit.',ready:false},
+  {id:'carnival',icon:'🎭',name:'Karneval',desc:'Sanfter Konfetti-Regen im Hero, Narrenkappe, Wimpelkette, Fest-Vereinsheim & „Hungen Helau!“.',ready:true},
   {id:'easter',icon:'🐣',name:'Ostern',desc:'Frühlingshafte Akzente & Ostergrüße auf der Startseite.',ready:false},
   {id:'summer',icon:'☀️',name:'Sommerferien',desc:'Sonnige Sommer-Details für Ferien- & Festzeit.',ready:false},
   {id:'halloween',icon:'🎃',name:'Halloween',desc:'Dezente Herbst- & Kürbis-Akzente rund um Ende Oktober.',ready:false}
@@ -1107,10 +1145,51 @@ function ensureSeasonDecor(){
     }
     lights.innerHTML=`<svg viewBox="0 0 2520 30" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><path d="${wire}" fill="none" stroke="rgba(15,23,42,.55)" stroke-width="1.6" stroke-linecap="round"/>${bulbs}</svg>`;
   }
+  const confettiEl=$('seasonConfetti');
+  if(confettiEl && !confettiEl.childElementCount){
+    const cCols=['#fbbf24','#ec4899','#06b6d4','#f8fafc','#ef4444','#22c55e'];
+    let html='';
+    for(let i=0;i<26;i++){
+      const left=((i*41)%100);
+      const w=6+(i%4);
+      const h=i%3===0?w:(4+(i%3)*2);
+      const rad=i%3===0?'50%':'2px';
+      const dur=8+(i%5)*1.5;
+      const delay=-((i*1.4)%12);
+      const drift=(i%2===0?1:-1)*(20+(i%4)*14);
+      const rot=(i%2===0?1:-1)*(360+(i%3)*180);
+      html+=`<i style="left:${left}%;width:${w}px;height:${h}px;border-radius:${rad};background:${cCols[i%cCols.length]};--cd:${dur.toFixed(1)}s;--cdl:${delay.toFixed(1)}s;--cx:${drift}px;--cr:${rot}deg"></i>`;
+    }
+    confettiEl.innerHTML=html;
+  }
+  const bunting=$('seasonBunting');
+  if(bunting && !bunting.childElementCount){
+    const bCols=['#f59e0b','#ec4899','#06b6d4','#ef4444','#22c55e'];
+    const ts=[0.18,0.39,0.61,0.82];
+    let wire='';
+    let flags='';
+    let idx=0;
+    for(let s=0;s<18;s++){
+      const x=s*140;
+      wire+=`M${x} 1Q${x+70} 22 ${x+140} 1`;
+      for(let k=0;k<ts.length;k++){
+        const t=ts[k];
+        const bx=x+140*t;
+        const by=1+42*t*(1-t);
+        const dy=(42*(1-2*t))/140;
+        const tipX=bx-dy*6;
+        const tipY=Math.min(29,by+12);
+        const col=bCols[idx%bCols.length];
+        flags+=`<polygon points="${(bx-8).toFixed(1)},${(by-0.5).toFixed(1)} ${(bx+8).toFixed(1)},${(by-0.5).toFixed(1)} ${tipX.toFixed(1)},${tipY.toFixed(1)}" fill="${col}" stroke="rgba(15,23,42,.18)" stroke-width=".6"/>`;
+        idx++;
+      }
+    }
+    bunting.innerHTML=`<svg viewBox="0 0 2520 30" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><path d="${wire}" fill="none" stroke="rgba(15,23,42,.5)" stroke-width="1.5" stroke-linecap="round"/>${flags}</svg>`;
+  }
 }
 
 function applySeasonTheme(theme,greeting){
-  const allowed=new Set(['default','christmas']);
+  const allowed=new Set(['default','christmas','carnival']);
   const next=allowed.has(theme)?theme:'default';
   activeSeason=next;
   activeSeasonGreeting=String(greeting||'').trim();
@@ -1124,6 +1203,8 @@ function applySeasonTheme(theme,greeting){
   if(pill){
     if(next==='christmas'){
       pill.textContent=activeSeasonGreeting||'🎄 Frohe Weihnachten & guten Rutsch · Sportförderverein TSV Hungen';
+    }else if(next==='carnival'){
+      pill.textContent=activeSeasonGreeting||'🎭 Hungen Helau! · Sportförderverein TSV Hungen';
     }else{
       pill.textContent=activeSeasonGreeting||'Aktuelle Hauptaktion · Sportförderverein TSV Hungen';
     }
