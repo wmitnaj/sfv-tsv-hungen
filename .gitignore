@@ -14,6 +14,7 @@ cache/
 # Uploads / Medien (falls später dynamisch hochgeladen)
 public_html/uploads/*
 !public_html/uploads/.gitkeep
+!public_html/uploads/.htaccess
 
 # Abhängigkeiten & Build-Reste
 vendor/

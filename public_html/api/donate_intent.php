@@ -127,7 +127,7 @@ try {
     }
 
     if ($baseFormUrl !== '' && preg_match('#^https://#i', $baseFormUrl)) {
-        $purpose = "{$department}: {$itemSummary}";
+        $purpose = "{$camp['title']} – {$department}: {$itemSummary}";
         $redirectUrl = sfv_twingle_build_url($baseFormUrl, $amountEur, $purpose, $intentCode);
         sfv_json([
             'ok' => true,

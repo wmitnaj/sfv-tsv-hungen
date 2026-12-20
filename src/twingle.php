@@ -157,7 +157,7 @@ function sfv_twingle_sync_api(PDO $pdo): array
         CURLOPT_TIMEOUT => 15,
         CURLOPT_HTTPHEADER => [
             'Accept: application/json',
-            'Authorization: Bearer ' . $apiKey,
+            'x-access-code: ' . $apiKey,
         ],
     ]);
     $raw = curl_exec($ch);

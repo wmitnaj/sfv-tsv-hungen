@@ -171,7 +171,9 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 /* News */
 .news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .news article{background:var(--soft);border-radius:20px;overflow:hidden;border:1px solid var(--edge)}
-.news .top{height:112px;background:var(--g);display:grid;place-items:center}
+.news .top{height:112px;background:var(--g);display:grid;place-items:center;overflow:hidden}
+.news .top.has-img{height:160px;background:var(--soft)}
+.news .top img{width:100%;height:100%;object-fit:cover;display:block}
 .news .top svg{width:96px;opacity:.9}
 .news .tx{padding:18px 20px 22px}
 .news .d{font-size:12.5px;color:var(--mut)}.news .k{font-size:12.5px;font-weight:700;color:var(--acc-ink);margin-right:10px}
@@ -216,6 +218,20 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .pending-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.cms-list{display:flex;flex-direction:column;gap:0;margin-bottom:16px}
+.cms-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.cms-row:last-child{border-bottom:0}
+.cms-row-info{flex:1;min-width:220px}
+.cms-row-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.cms-inline-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:14px;padding-top:14px;border-top:1px dashed var(--edge)}
+.cms-inline-form label{margin:0 0 4px;font-size:12.5px}
+.cms-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}
+.cms-form-grid label{margin:0 0 5px}
+.cms-subhead{font-size:14px;font-weight:700;color:var(--g);margin:14px 0 8px}
+.cms-edit-banner{display:none;justify-content:space-between;align-items:center;gap:10px;background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 30%,transparent);color:var(--g);font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:10px;margin:10px 0}
+.cms-edit-banner.show{display:flex}
+.cms-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:10px;cursor:pointer}
+.cms-check input{width:auto;margin:0}
 
 footer{background:#090d14;color:#b6c1cf}
 footer .in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
@@ -305,7 +321,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
     <div class="items" id="teaser"></div>
   </div></div>
 
-  <div class="band" style="background:var(--soft)"><div class="in">
+  <div class="band" id="campaignsBand" style="background:var(--soft)"><div class="in">
     <div class="head">
       <div><h2>Weitere &amp; künftige Förderaktionen</h2><p>Der SFV unterstützt das ganze Jahr über Projekte im TSV – vom Großprojekt Vereinsheim bis zu Trikots und Trainingsgeräten.</p></div>
       <a class="link" href="#shop">Zur Aktionsübersicht →</a>
@@ -554,15 +570,97 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
           </form>
 
           <form class="card" id="newNewsForm">
-            <h3 style="margin-bottom:6px">Neue Meldung (Aktuelles)</h3>
-            <p class="note" style="margin:0 0 10px">Erscheint direkt auf der Startseite und unter „Aktuelles“.</p>
+            <h3 style="margin-bottom:6px">Meldungen (Aktuelles) verwalten</h3>
+            <p class="note" style="margin:0 0 10px">Erscheint direkt auf der Startseite und unter „Aktuelles“ – optional mit Foto (JPG, PNG, WebP, max. 3 MB).</p>
+            <div class="cms-edit-banner" id="newsEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="newsCancelEdit">Abbrechen</button></div>
+            <input type="hidden" id="nEditId" value="">
+            <input type="hidden" id="nCurrentImg" value="">
             <label for="nTitle">Überschrift</label><input id="nTitle" type="text" placeholder="z. B. Richtfest-Termin steht fest!" required>
             <label for="nCat">Kategorie</label><input id="nCat" type="text" value="Vereinsheim" required>
-            <label for="nIcon">Symbol</label>
+            <label for="nIcon">Symbol (falls kein Foto)</label>
             <select id="nIcon"><option value="home">Vereinsheim / Bau</option><option value="event">Event / Arbeitseinsatz</option><option value="jersey">Trikots / Förderung</option></select>
+            <label for="nImg">Foto hochladen (optional)</label><input id="nImg" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;font-size:14px">
+            <div id="nImgInfo" class="note" style="margin-top:6px;display:none"></div>
             <label for="nExcerpt">Kurztext</label><textarea id="nExcerpt" rows="4" minlength="5" placeholder="Kurzer Ankündigungstext für Mitglieder und Besucher..." required></textarea>
-            <div style="margin-top:16px"><button class="btn green" style="width:100%">Meldung veröffentlichen →</button></div>
+            <div style="margin-top:16px"><button class="btn green" id="nSubmitBtn" style="width:100%">Meldung veröffentlichen →</button></div>
+            <div style="margin-top:18px;border-top:1px solid var(--edge);padding-top:12px">
+              <div class="cms-subhead" style="margin-top:0">Veröffentlichte Meldungen</div>
+              <div class="cms-list" id="adminNewsList" style="margin-bottom:0"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+            </div>
           </form>
+        </div>
+
+        <div class="card" style="margin-top:20px" id="campaignsAdminCard">
+          <h3 style="margin-bottom:6px">Förderaktionen verwalten</h3>
+          <p class="note" style="margin:0 0 12px">Hier legt ihr neue Aktionen an, wechselt den Status oder bestimmt die Hauptaktion auf der Startseite. Die Box „Weitere &amp; künftige Förderaktionen“ blendet sich automatisch aus, solange es nur eine Aktion gibt.</p>
+          <div class="cms-list" id="adminCampaignsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+          <div style="border-top:1px solid var(--edge);padding-top:14px">
+            <div class="cms-subhead" style="margin-top:0" id="campFormTitle">Neue Förderaktion anlegen</div>
+            <div class="cms-edit-banner" id="campEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="campCancelEdit">Abbrechen</button></div>
+            <form id="campaignForm">
+              <input type="hidden" id="campEditId" value="">
+              <div class="cms-form-grid">
+                <div><label for="campTitle">Titel der Förderaktion</label><input id="campTitle" type="text" placeholder="z. B. Jugend-Trikotsätze 2027" required></div>
+                <div><label for="campSub">Kurzbeschreibung</label><input id="campSub" type="text" placeholder="Wofür wird gesammelt?"></div>
+                <div><label for="campGoal">Spendenziel (€)</label><input id="campGoal" type="number" min="50" value="4500" required></div>
+                <div>
+                  <label for="campStatus">Status</label>
+                  <select id="campStatus"><option value="active">Aktiv</option><option value="upcoming" selected>Demnächst</option><option value="archived">Abgeschlossen</option></select>
+                </div>
+                <div>
+                  <label for="campVisual">Darstellung</label>
+                  <select id="campVisual"><option value="progress">Fortschrittsbalken</option><option value="clubhouse">Vereinsheim-Grafik</option></select>
+                </div>
+                <div><label for="campPid">twingle Projekt-ID (optional)</label><input id="campPid" type="text" placeholder="z. B. 12345"></div>
+              </div>
+              <div style="margin-top:12px">
+                <label for="campUrl" style="margin-top:0">twingle Spendenformular-URL (optional)</label>
+                <input id="campUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/...">
+                <p class="note" style="margin-top:5px">Optional: Leer lassen nutzt euer allgemeines SFV-twingle-Formular – kein eigenes Projekt bei twingle nötig.</p>
+              </div>
+              <label class="cms-check" id="campFeaturedWrap"><input type="checkbox" id="campFeatured"> Als Hauptaktion auf der Startseite setzen</label>
+              <div style="margin-top:14px"><button class="btn green" id="campSubmitBtn">Förderaktion anlegen →</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px" id="itemsAdminCard">
+          <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin-bottom:4px">Bauteile / Spendenpakete verwalten</h3>
+              <p class="note" style="margin:0">Pakete für den Bauteil-Shop anlegen, Preise anpassen oder vergebene Stückzahlen pflegen.</p>
+            </div>
+            <div style="min-width:240px">
+              <label for="itemCampSelect" style="margin:0 0 4px">Förderaktion</label>
+              <select id="itemCampSelect"></select>
+            </div>
+          </div>
+          <div class="cms-list" id="adminItemsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+          <div style="border-top:1px solid var(--edge);padding-top:14px">
+            <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neues Bauteil / Paket hinzufügen</div>
+            <div class="cms-edit-banner" id="itemEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="itemCancelEdit">Abbrechen</button></div>
+            <form id="itemForm" class="cms-form-grid">
+              <input type="hidden" id="itemEditId" value="">
+              <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Zaunelement" required></div>
+              <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
+              <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
+              <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
+              <div>
+                <label for="itIcon">Symbol</label>
+                <select id="itIcon">
+                  <option value="brick">Ziegel / Baustein</option>
+                  <option value="roof">Dachziegel</option>
+                  <option value="window">Fenster</option>
+                  <option value="bench">Kabinenbank</option>
+                  <option value="shower">Dusche</option>
+                  <option value="chair">Stuhl</option>
+                  <option value="trophy">Pokal / Vitrine</option>
+                  <option value="bar">Theke / Ausstattung</option>
+                </select>
+              </div>
+              <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Bauteil speichern</button></div>
+            </form>
+          </div>
         </div>
 
         <div class="card" style="margin-top:20px" id="allUsersCard">
@@ -662,6 +760,8 @@ let teamBase={"Fußball":[312,21450],"Handball":[188,14900],"Volleyball":[64,512
 let offlineTotal=41200;
 let livePublicWall=null;
 let liveTicker=null;
+let liveCampaignsData=[];
+let liveNewsData=[];
 
 let DONATIONS=[
   {date:"14.12.2026",name:"Autohaus Weil",dept:"Fußball",items:"1× Vereinstheke (Anteil)",amount:5000,vis:"public",src:"twingle API"},
@@ -724,19 +824,28 @@ const houseSVG=p=>{
 
 /* ---- RENDERERS ---- */
 function renderNews(){
-  const mk=n=>NEWS.slice(0,n).map(x=>`<article><div class="top">${court(x[4],'rgba(255,255,255,.85)')}</div><div class="tx"><span class="k">${x[1]}</span><span class="d">${x[0]}</span><h3>${x[2]}</h3><p>${x[3]}</p></div></article>`).join('');
-  $('newsS').innerHTML=mk(3);
-  $('newsL').innerHTML=mk(6);
+  const mk=list=>list.map(x=>{
+    const img=x[5]||'';
+    const hasImg=img && /^uploads\//.test(img);
+    const media=hasImg
+      ? `<div class="top has-img"><img src="${esc(img)}" alt="${esc(x[2])}" loading="lazy"></div>`
+      : `<div class="top">${court(x[4],'rgba(255,255,255,.85)')}</div>`;
+    return `<article>${media}<div class="tx"><span class="k">${esc(x[1])}</span><span class="d">${esc(x[0])}</span><h3>${esc(x[2])}</h3><p>${esc(x[3])}</p></div></article>`;
+  }).join('');
+  $('newsS').innerHTML=mk(NEWS.slice(0,3));
+  $('newsL').innerHTML=mk(NEWS);
 }
 
 function renderCampaigns(){
+  const band=$('campaignsBand');
+  if(band)band.style.display=CAMPAIGNS.length>1?'':'none';
   $('campGrid').innerHTML=CAMPAIGNS.map(c=>`
     <div class="camp-card">
-      <span class="camp-badge ${c.cls}">${c.status}</span>
-      <h3>${c.title}</h3>
-      <p>${c.desc}</p>
+      <span class="camp-badge ${c.cls}">${esc(c.status)}</span>
+      <h3>${esc(c.title)}</h3>
+      <p>${esc(c.desc)}</p>
       <div class="bar" style="margin:6px 0"><i style="width:${c.pct}%"></i></div>
-      <div class="camp-meta"><span>${c.meta}</span><a class="link" href="${c.href}">${c.cta}</a></div>
+      <div class="camp-meta"><span>${esc(c.meta)}</span><a class="link" href="${c.href}">${esc(c.cta)}</a></div>
     </div>`).join('');
 }
 
@@ -749,9 +858,14 @@ function renderTicker(){
 
 const card=(it,i,full)=>{
   const left=it[2]-sold[i];
-  return `<div class="item"><div class="ic">${I(it[3])}</div><h3>${it[0]}</h3><div class="pr">${fmt(it[1])}</div><div class="stock"><i><b style="width:${Math.min(100,sold[i]/it[2]*100)}%"></b></i>${left>0?`noch ${left.toLocaleString('de-DE')} von ${it[2].toLocaleString('de-DE')} frei`:'vergriffen'}</div>${full?`<div class="qty"><button data-d="-1" data-i="${i}" aria-label="${it[0]} weniger">−</button><span id="q${i}">${cart[i]}</span><button data-d="1" data-i="${i}" aria-label="${it[0]} mehr">+</button></div>`:`<div class="qty"><button class="add" data-add="${i}">In den Korb</button></div>`}</div>`;
+  const pct=it[2]>0?Math.min(100,sold[i]/it[2]*100):0;
+  return `<div class="item"><div class="ic">${I(it[3])}</div><h3>${esc(it[0])}</h3><div class="pr">${fmt(it[1])}</div><div class="stock"><i><b style="width:${pct}%"></b></i>${left>0?`noch ${left.toLocaleString('de-DE')} von ${it[2].toLocaleString('de-DE')} frei`:'vergriffen'}</div>${full?`<div class="qty"><button data-d="-1" data-i="${i}" aria-label="${esc(it[0])} weniger">−</button><span id="q${i}">${cart[i]}</span><button data-d="1" data-i="${i}" aria-label="${esc(it[0])} mehr">+</button></div>`:`<div class="qty"><button class="add" data-add="${i}">In den Korb</button></div>`}</div>`;
 };
-const renderShop=()=>{$('items').innerHTML=ITEMS.map((it,i)=>card(it,i,1)).join('');$('teaser').innerHTML=[0,2,3,7].map(i=>card(ITEMS[i],i,0)).join('')};
+const renderShop=()=>{
+  $('items').innerHTML=ITEMS.map((it,i)=>card(it,i,1)).join('')||'<p class="note">Für diese Aktion wurden noch keine Bauteile oder Spendenpakete angelegt.</p>';
+  const teaserIdx=ITEMS.length>=8?[0,2,3,7]:ITEMS.map((_,i)=>i).slice(0,4);
+  $('teaser').innerHTML=teaserIdx.map(i=>card(ITEMS[i],i,0)).join('');
+};
 const cartSum=()=>ITEMS.reduce((a,it,i)=>a+cart[i]*it[1],0);
 
 function renderCart(){
@@ -769,9 +883,10 @@ function renderCart(){
 }
 
 function renderTable(){
-  const rows=TEAMS.map(t=>[t,...teamBase[t]]).sort((a,b)=>b[2]-a[2]),max=rows[0][2];
-  $('tab').innerHTML=rows.map((r,i)=>`<tr${r[0]===myTeam?' class="me"':''}><td class="pl">${i+1}</td><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td class="n">${fmt(r[2])}</td><td class="hide"><div class="mbar"><i style="width:${r[2]/max*100}%"></i></div></td></tr>`).join('');
-  $('lead').textContent=rows[0][0];
+  const rows=TEAMS.map(t=>[t,...teamBase[t]]).sort((a,b)=>b[2]-a[2]);
+  const max=Math.max(1,rows.length?rows[0][2]:1);
+  $('tab').innerHTML=rows.map((r,i)=>`<tr${r[0]===myTeam?' class="me"':''}><td class="pl">${i+1}</td><td><b>${esc(r[0])}</b></td><td class="n">${r[1]}</td><td class="n">${fmt(r[2])}</td><td class="hide"><div class="mbar"><i style="width:${r[2]/max*100}%"></i></div></td></tr>`).join('');
+  $('lead').textContent=rows.length?rows[0][0]:'—';
 }
 
 function renderWall(){
@@ -790,8 +905,10 @@ function renderBoard(){
   $('house').innerHTML=houseSVG(p);
   $('donors').textContent=donorsCount;
   $('parts').textContent=sold.reduce((a,b)=>a+b,0).toLocaleString('de-DE');
-  CAMPAIGNS[0].pct=Math.min(100,Math.round(p*100));
-  CAMPAIGNS[0].meta=`${fmt(r)} / ${fmt(GOAL)}`;
+  if(CAMPAIGNS.length){
+    CAMPAIGNS[0].pct=Math.min(100,Math.round(p*100));
+    CAMPAIGNS[0].meta=`${fmt(r)} / ${fmt(GOAL)}`;
+  }
   renderCampaigns();
 }
 
@@ -849,6 +966,9 @@ function updateAuthUI(){
       if(currentUser.role==='admin'){
         loadAdminUsers();
         loadContactMessages();
+        renderAdminCampaigns();
+        renderAdminItems();
+        renderAdminNews();
       }
     } else {
       renderShifts();
@@ -1016,6 +1136,38 @@ window.deleteEvent=async evId=>{
   }catch(_e){toast('Verbindungsfehler.');}
 };
 
+window.deleteShift=async shId=>{
+  if(!confirm('Diese Schicht samt Anmeldungen wirklich löschen?'))return;
+  try{
+    const res=await fetch('./api/admin_content.php?action=delete_shift',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({shift_id:Number(shId)})
+    });
+    if(res.ok){toast('Schicht gelöscht.');loadInternalShifts();}
+    else{const d=await res.json();toast(d.error||'Löschen fehlgeschlagen.');}
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
+window.addShiftInline=async(e,evId)=>{
+  e.preventDefault();
+  const f=e.target;
+  const title=f.shift_title.value.trim();
+  const timeRange=f.shift_time.value.trim();
+  const slots=Number(f.shift_slots.value)||4;
+  try{
+    const res=await fetch('./api/admin_content.php?action=add_shift',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({event_id:Number(evId),title,time_range:timeRange,slots_needed:slots})
+    });
+    const d=await res.json();
+    if(!res.ok){toast(d.error||'Schicht konnte nicht gespeichert werden.');return;}
+    toast('Neue Schicht hinzugefügt!');
+    await loadInternalShifts();
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
 function renderShifts(){
   if(!currentUser)return;
   const isAdmin=currentUser.role==='admin';
@@ -1046,7 +1198,10 @@ function renderShifts(){
           const full=helpers.length>=needed;
           return `<div class="shift">
             <div class="shift-top"><strong>${esc(sh.title)}</strong><span class="shift-slots ${full?'full':''}">${helpers.length} / ${needed} Helfer</span></div>
-            <div style="font-size:13px;color:var(--mut)">🕒 ${esc(timeLbl)}</div>
+            <div style="font-size:13px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <span>🕒 ${esc(timeLbl)}</span>
+              ${(isAdmin&&authBackendActive)?`<button type="button" class="btn sm soft" style="min-height:28px;padding:0 10px;font-size:12px" onclick="deleteShift(${sh.id})">Löschen</button>`:''}
+            </div>
             <div class="helpers">${helpers.length?helpers.map(h=>{
               const hName=typeof h==='string'?h:h.name;
               const isMe=typeof h==='string'?(h===currentUser.name):(Number(h.user_id)===Number(currentUser.id));
@@ -1060,6 +1215,13 @@ function renderShifts(){
           </div>`;
         }).join('')}
       </div>
+      ${(isAdmin&&authBackendActive)?`
+        <form class="cms-inline-form" onsubmit="addShiftInline(event,${ev.id})">
+          <div><label>Neue Schicht</label><input name="shift_title" type="text" placeholder="z. B. Spätschicht &amp; Abbau" required></div>
+          <div><label>Uhrzeit</label><input name="shift_time" type="text" placeholder="z. B. 14:30 – 17:30 Uhr" required></div>
+          <div><label>Helfer</label><input name="shift_slots" type="number" min="1" max="200" value="4" required></div>
+          <div><button type="submit" class="btn sm green" style="width:100%">+ Schicht hinzufügen</button></div>
+        </form>`:''}
     </div>`;
   }).join('');
 }
@@ -1148,7 +1310,7 @@ let featuredCampaignData=null;
 $('pay').addEventListener('click',async()=>{
   const s=cartSum(),n=cart.reduce((a,b)=>a+b,0),vis=$('vis').value;
   const nm=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Anonym');
-  const selectedItems=ITEMS.map((it,i)=>cart[i]?{name:it[0],qty:cart[i]}:null).filter(Boolean);
+  const selectedItems=ITEMS.map((it,i)=>cart[i]?{id:it[4]||undefined,name:it[0],qty:cart[i]}:null).filter(Boolean);
   const summary=ITEMS.map((it,i)=>cart[i]?`${cart[i]}× ${it[0]}`:'').filter(Boolean).join(', ');
 
   if(authBackendActive && selectedItems.length){
@@ -1321,25 +1483,347 @@ $('newEventForm').addEventListener('submit',async e=>{
   }catch(_e){toast('Verbindungsfehler.');}
 });
 
+function resetNewsForm(){
+  $('nEditId').value='';
+  $('nCurrentImg').value='';
+  $('nImg').value='';
+  $('nImgInfo').style.display='none';
+  $('nImgInfo').textContent='';
+  $('newsEditBanner').classList.remove('show');
+  $('nSubmitBtn').textContent='Meldung veröffentlichen →';
+  $('newNewsForm').reset();
+  $('nCat').value='Vereinsheim';
+}
+
+function renderAdminNews(){
+  const list=$('adminNewsList');
+  if(!list)return;
+  if(!authBackendActive){list.innerHTML='<p class="note">Nur im Live-Backend verfügbar.</p>';return;}
+  if(!liveNewsData.length){list.innerHTML='<p class="note">Noch keine Meldungen vorhanden.</p>';return;}
+  list.innerHTML=liveNewsData.map(n=>`
+    <div class="cms-row">
+      <div class="cms-row-info">
+        <b>${esc(n.title)}</b>
+        <div class="note" style="margin:2px 0 0">${esc(n.date)} · ${esc(n.category)}${n.image_path?' · 📷 Foto hinterlegt':''}</div>
+      </div>
+      <div class="cms-row-actions">
+        <button type="button" class="btn sm soft" onclick="editNewsItem(${n.id})">Bearbeiten</button>
+        <button type="button" class="btn sm soft" onclick="deleteNewsItem(${n.id})">Löschen</button>
+      </div>
+    </div>`).join('');
+}
+
+window.editNewsItem=id=>{
+  const n=liveNewsData.find(x=>Number(x.id)===Number(id));
+  if(!n)return;
+  $('nEditId').value=String(n.id);
+  $('nCurrentImg').value=n.image_path||'';
+  $('nTitle').value=n.title||'';
+  $('nCat').value=n.category||'Vereinsheim';
+  $('nIcon').value=n.icon_key||'home';
+  $('nExcerpt').value=n.excerpt||'';
+  $('nImg').value='';
+  const info=$('nImgInfo');
+  if(n.image_path){
+    info.style.display='block';
+    info.innerHTML=`Aktuelles Foto: <code>${esc(n.image_path)}</code> · <a href="#" class="link" onclick="event.preventDefault();$('nCurrentImg').value='';$('nImgInfo').textContent='Foto wird beim Speichern entfernt.'">Foto entfernen</a>`;
+  }else{
+    info.style.display='none';info.textContent='';
+  }
+  $('newsEditBanner').classList.add('show');
+  $('nSubmitBtn').textContent='Änderungen speichern';
+  $('newNewsForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+window.deleteNewsItem=async id=>{
+  if(!confirm('Diese Meldung wirklich löschen?'))return;
+  try{
+    const res=await fetch('./api/admin_content.php?action=delete_news',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({news_id:Number(id)})
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Löschen fehlgeschlagen.');return;}
+    if(String($('nEditId').value)===String(id))resetNewsForm();
+    await loadLiveData();
+    toast('Meldung gelöscht.');
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
+$('newsCancelEdit').addEventListener('click',resetNewsForm);
+
 $('newNewsForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  const btn=$('nSubmitBtn');
+  btn.disabled=true;
   try{
-    const res=await fetch('./api/admin_content.php?action=create_news',{
+    const editId=Number($('nEditId').value)||0;
+    let imagePath=$('nCurrentImg').value||'';
+    const fileInput=$('nImg');
+    if(fileInput && fileInput.files && fileInput.files[0]){
+      const fd=new FormData();
+      fd.append('image',fileInput.files[0]);
+      const upRes=await fetch('./api/admin_content.php?action=upload_news_image',{
+        method:'POST',credentials:'same-origin',
+        headers:{'X-CSRF-Token':csrfToken},
+        body:fd
+      });
+      const upData=await upRes.json();
+      if(!upRes.ok){toast(upData.error||'Bild-Upload fehlgeschlagen.');btn.disabled=false;return;}
+      imagePath=upData.image_path||'';
+    }
+    const action=editId>0?'update_news':'create_news';
+    const payload={
+      title:$('nTitle').value.trim(),
+      category:$('nCat').value.trim(),
+      icon_key:$('nIcon').value,
+      excerpt:$('nExcerpt').value.trim(),
+      image_path:imagePath
+    };
+    if(editId>0)payload.news_id=editId;
+    const res=await fetch('./api/admin_content.php?action='+action,{
       method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
-      body:JSON.stringify({
-        title:$('nTitle').value.trim(),
-        category:$('nCat').value.trim(),
-        icon_key:$('nIcon').value,
-        excerpt:$('nExcerpt').value.trim()
-      })
+      body:JSON.stringify(payload)
     });
     const data=await res.json();
     if(!res.ok){toast(data.error||'Meldung konnte nicht gespeichert werden.');return;}
-    $('newNewsForm').reset();$('nCat').value='Vereinsheim';
+    resetNewsForm();
     await loadLiveData();
-    toast('Meldung veröffentlicht!');
+    toast(editId>0?'Meldung aktualisiert!':'Meldung veröffentlicht!');
+  }catch(_e){toast('Verbindungsfehler.');}
+  finally{btn.disabled=false;}
+});
+
+function resetCampaignForm(){
+  $('campEditId').value='';
+  $('campFormTitle').textContent='Neue Förderaktion anlegen';
+  $('campEditBanner').classList.remove('show');
+  $('campSubmitBtn').textContent='Förderaktion anlegen →';
+  $('campFeaturedWrap').style.display='flex';
+  $('campaignForm').reset();
+  $('campGoal').value=4500;
+  $('campStatus').value='upcoming';
+  $('campVisual').value='progress';
+}
+
+function renderAdminCampaigns(){
+  const list=$('adminCampaignsList');
+  if(!list)return;
+  if(!authBackendActive){list.innerHTML='<p class="note">Nur im Live-Backend verfügbar.</p>';return;}
+  if(!liveCampaignsData.length){list.innerHTML='<p class="note">Keine Förderaktionen vorhanden.</p>';return;}
+  const stMap={active:['Aktiv','vis-public'],upcoming:['Demnächst','vis-internal'],archived:['Abgeschlossen','vis-anon']};
+  const canDelete=liveCampaignsData.length>1;
+  list.innerHTML=liveCampaignsData.map(c=>{
+    const [sl,sc]=stMap[c.status]||[c.status,'vis-anon'];
+    const twLbl=c.external_form_url?'twingle verknüpft':'Standard-Formular';
+    return `<div class="cms-row">
+      <div class="cms-row-info">
+        <b>${esc(c.title)}</b>
+        ${c.is_featured?' <span class="badge-vis vis-public">★ Hauptaktion</span>':''}
+        <span class="badge-vis ${sc}" style="margin-left:4px">${sl}</span>
+        <div class="note" style="margin:3px 0 0">${fmt(Math.round(c.raised_eur||0))} / ${fmt(Math.round(c.goal_eur||0))} · ${twLbl} · ${(c.items||[]).length} Bauteile</div>
+      </div>
+      <div class="cms-row-actions">
+        ${!c.is_featured?`<button type="button" class="btn sm green" onclick="setFeaturedCampaign(${c.id})">Als Hauptaktion</button>`:''}
+        <button type="button" class="btn sm soft" onclick="editCampaign(${c.id})">Bearbeiten</button>
+        ${canDelete?`<button type="button" class="btn sm soft" onclick="deleteCampaign(${c.id})">Löschen</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.editCampaign=id=>{
+  const c=liveCampaignsData.find(x=>Number(x.id)===Number(id));
+  if(!c)return;
+  $('campEditId').value=String(c.id);
+  $('campTitle').value=c.title||'';
+  $('campSub').value=c.subtitle||'';
+  $('campGoal').value=Math.round(c.goal_eur||4500);
+  $('campStatus').value=c.status||'active';
+  $('campVisual').value=c.visual_type||'progress';
+  $('campPid').value=c.external_project_id||'';
+  $('campUrl').value=c.external_form_url||'';
+  $('campFeaturedWrap').style.display='none';
+  $('campFormTitle').textContent='Förderaktion bearbeiten';
+  $('campEditBanner').classList.add('show');
+  $('campSubmitBtn').textContent='Änderungen speichern';
+  $('campaignForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+window.setFeaturedCampaign=async id=>{
+  try{
+    const res=await fetch('./api/admin_content.php?action=set_featured_campaign',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({campaign_id:Number(id)})
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Konnte nicht umgestellt werden.');return;}
+    await loadLiveData();
+    toast('Hauptaktion aktualisiert!');
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
+window.deleteCampaign=async id=>{
+  const c=liveCampaignsData.find(x=>Number(x.id)===Number(id));
+  const title=c?c.title:'diese Förderaktion';
+  if(!confirm(`Förderaktion „${title}“ samt zugehöriger Bauteile & Spenden wirklich löschen?`))return;
+  try{
+    const res=await fetch('./api/admin_content.php?action=delete_campaign',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({campaign_id:Number(id)})
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Löschen fehlgeschlagen.');return;}
+    if(String($('campEditId').value)===String(id))resetCampaignForm();
+    await loadLiveData();
+    toast('Förderaktion gelöscht.');
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
+$('campCancelEdit').addEventListener('click',resetCampaignForm);
+
+$('campaignForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  const editId=Number($('campEditId').value)||0;
+  const action=editId>0?'update_campaign':'create_campaign';
+  const payload={
+    title:$('campTitle').value.trim(),
+    subtitle:$('campSub').value.trim(),
+    goal_eur:Number($('campGoal').value)||4500,
+    status:$('campStatus').value,
+    visual_type:$('campVisual').value,
+    external_project_id:$('campPid').value.trim(),
+    external_form_url:$('campUrl').value.trim()
+  };
+  if(editId>0)payload.campaign_id=editId;
+  else payload.set_featured=$('campFeatured').checked;
+  try{
+    const res=await fetch('./api/admin_content.php?action='+action,{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
+    resetCampaignForm();
+    await loadLiveData();
+    toast(editId>0?'Förderaktion aktualisiert!':'Neue Förderaktion angelegt!');
+  }catch(_e){toast('Verbindungsfehler.');}
+});
+
+function resetItemForm(){
+  $('itemEditId').value='';
+  $('itemFormTitle').textContent='Neues Bauteil / Paket hinzufügen';
+  $('itemEditBanner').classList.remove('show');
+  $('itemSubmitBtn').textContent='Bauteil speichern';
+  $('itemForm').reset();
+  $('itPrice').value=50;
+  $('itTotal').value=10;
+  $('itSold').value=0;
+  $('itIcon').value='brick';
+}
+
+function renderAdminItems(){
+  const sel=$('itemCampSelect');
+  const list=$('adminItemsList');
+  if(!sel||!list)return;
+  if(!authBackendActive){sel.innerHTML='';list.innerHTML='<p class="note">Nur im Live-Backend verfügbar.</p>';return;}
+  const prevVal=sel.value;
+  sel.innerHTML=liveCampaignsData.map(c=>`<option value="${c.id}">${esc(c.title)}${c.is_featured?' ★':''}</option>`).join('');
+  if(prevVal && liveCampaignsData.some(c=>String(c.id)===String(prevVal))){
+    sel.value=prevVal;
+  } else if(featuredCampaignData){
+    sel.value=String(featuredCampaignData.id);
+  }
+  const cid=Number(sel.value)||0;
+  const camp=liveCampaignsData.find(c=>Number(c.id)===cid);
+  const items=camp&&Array.isArray(camp.items)?camp.items:[];
+  if(!items.length){
+    list.innerHTML='<p class="note">Für diese Förderaktion sind noch keine Bauteile / Spendenpakete angelegt.</p>';
+    return;
+  }
+  list.innerHTML=items.map(it=>`
+    <div class="cms-row">
+      <div class="cms-row-info">
+        <b>${esc(it.name)}</b>
+        <div class="note" style="margin:2px 0 0">${fmt(it.price)} · ${it.sold} / ${it.total} vergeben · Symbol: ${esc(it.icon_key||'brick')}</div>
+      </div>
+      <div class="cms-row-actions">
+        <button type="button" class="btn sm soft" onclick="editItem(${cid},${it.id})">Bearbeiten</button>
+        <button type="button" class="btn sm soft" onclick="deleteItem(${cid},${it.id})">Löschen</button>
+      </div>
+    </div>`).join('');
+}
+
+$('itemCampSelect').addEventListener('change',()=>{resetItemForm();renderAdminItems();});
+$('itemCancelEdit').addEventListener('click',resetItemForm);
+
+window.editItem=(cid,itemId)=>{
+  const camp=liveCampaignsData.find(c=>Number(c.id)===Number(cid));
+  const it=camp&&Array.isArray(camp.items)?camp.items.find(x=>Number(x.id)===Number(itemId)):null;
+  if(!it)return;
+  $('itemEditId').value=String(it.id);
+  $('itName').value=it.name||'';
+  $('itPrice').value=it.price||50;
+  $('itTotal').value=it.total||1;
+  $('itSold').value=it.sold||0;
+  $('itIcon').value=it.icon_key||'brick';
+  $('itemFormTitle').textContent='Bauteil / Paket bearbeiten';
+  $('itemEditBanner').classList.add('show');
+  $('itemSubmitBtn').textContent='Änderungen speichern';
+  $('itemForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+};
+
+window.deleteItem=async(cid,itemId)=>{
+  const camp=liveCampaignsData.find(c=>Number(c.id)===Number(cid));
+  const it=camp&&Array.isArray(camp.items)?camp.items.find(x=>Number(x.id)===Number(itemId)):null;
+  const name=it?it.name:'dieses Bauteil';
+  if(!confirm(`Bauteil „${name}“ wirklich löschen?`))return;
+  try{
+    const res=await fetch('./api/admin_content.php?action=delete_item',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({item_id:Number(itemId)})
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Löschen fehlgeschlagen.');return;}
+    if(String($('itemEditId').value)===String(itemId))resetItemForm();
+    await loadLiveData();
+    toast('Bauteil gelöscht.');
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
+$('itemForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  const editId=Number($('itemEditId').value)||0;
+  const action=editId>0?'update_item':'create_item';
+  const payload={
+    campaign_id:Number($('itemCampSelect').value)||0,
+    name:$('itName').value.trim(),
+    price_eur:Number($('itPrice').value)||1,
+    total_qty:Number($('itTotal').value)||1,
+    sold_offset:Number($('itSold').value)||0,
+    icon_key:$('itIcon').value
+  };
+  if(editId>0)payload.item_id=editId;
+  try{
+    const res=await fetch('./api/admin_content.php?action='+action,{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
+    resetItemForm();
+    await loadLiveData();
+    toast(editId>0?'Bauteil aktualisiert!':'Bauteil hinzugefügt!');
   }catch(_e){toast('Verbindungsfehler.');}
 });
 
@@ -1463,11 +1947,11 @@ async function loadLiveData(){
       if($('tcUrl'))$('tcUrl').value=data.featured_campaign.external_form_url||'';
     }
 
-    if(Array.isArray(data.items)&&data.items.length){
+    if(Array.isArray(data.items)){
       ITEMS.length=0;
       sold.length=0;
       data.items.forEach(it=>{
-        ITEMS.push([it.name,it.price,it.total,iconMap[it.icon_key]||iconMap.brick]);
+        ITEMS.push([it.name,it.price,it.total,iconMap[it.icon_key]||iconMap.brick,it.id]);
         sold.push(it.sold);
       });
       cart=ITEMS.map(()=>0);
@@ -1477,11 +1961,12 @@ async function loadLiveData(){
       }
     }
 
-    if(Array.isArray(data.campaigns)&&data.campaigns.length){
+    if(Array.isArray(data.campaigns)){
+      liveCampaignsData=data.campaigns;
       CAMPAIGNS.length=0;
       data.campaigns.forEach(c=>{
         const statusMap={
-          active:['Aktiv · Hauptprojekt',''],
+          active:[c.is_featured?'Aktiv · Hauptprojekt':'Aktiv',''],
           upcoming:['Demnächst','soon'],
           archived:['Abgeschlossen · 100 %','done']
         };
@@ -1499,7 +1984,7 @@ async function loadLiveData(){
       });
     }
 
-    if(Array.isArray(data.department_table)&&data.department_table.length){
+    if(Array.isArray(data.department_table)){
       const nextTeams={};
       TEAMS.forEach(t=>nextTeams[t]=[0,0]);
       data.department_table.forEach(row=>{
@@ -1514,10 +1999,11 @@ async function loadLiveData(){
     if(Array.isArray(data.ticker)){
       liveTicker=data.ticker;
     }
-    if(Array.isArray(data.news)&&data.news.length){
+    if(Array.isArray(data.news)){
+      liveNewsData=data.news;
       NEWS.length=0;
       data.news.forEach(n=>{
-        NEWS.push([n.date,n.category,n.title,n.excerpt,n.icon_key||'home']);
+        NEWS.push([n.date,n.category,n.title,n.excerpt,n.icon_key||'home',n.image_path||'']);
       });
     }
 
@@ -1530,6 +2016,11 @@ async function loadLiveData(){
     }
 
     renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
+    if(currentUser && currentUser.role==='admin'){
+      renderAdminCampaigns();
+      renderAdminItems();
+      renderAdminNews();
+    }
   }catch(_e){
     // Fallback: Built-in Demo-Daten bleiben aktiv (z. B. GitHub Pages / file://)
   }

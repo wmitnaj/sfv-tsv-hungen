@@ -39,6 +39,27 @@ try {
         ];
     }
 
+    // Alle Bauteile / Spendenpakete je Kampagne vorab laden
+    $itemsByCampaign = [];
+    $allItemsStmt = $pdo->query(
+        'SELECT id, campaign_id, name, price_cents, total_qty, sold_offset, icon_key, sort_order
+         FROM campaign_items
+         ORDER BY sort_order ASC, id ASC'
+    );
+    foreach ($allItemsStmt->fetchAll() as $itRow) {
+        $itCid = (int) $itRow['campaign_id'];
+        $itemsByCampaign[$itCid][] = [
+            'id' => (int) $itRow['id'],
+            'campaign_id' => $itCid,
+            'name' => (string) $itRow['name'],
+            'price' => (int) round(((int) $itRow['price_cents']) / 100),
+            'total' => (int) $itRow['total_qty'],
+            'sold' => (int) $itRow['sold_offset'],
+            'icon_key' => (string) ($itRow['icon_key'] ?? 'brick'),
+            'sort_order' => (int) ($itRow['sort_order'] ?? 0),
+        ];
+    }
+
     $campaigns = [];
     $featured = null;
     foreach ($campaignsRaw as $c) {
@@ -64,6 +85,7 @@ try {
             'visual_type' => (string) $c['visual_type'],
             'is_featured' => ((int) $c['is_featured']) === 1,
             'status' => (string) $c['status'],
+            'items' => $itemsByCampaign[$cid] ?? [],
         ];
         $campaigns[] = $entry;
         if ($featured === null && $entry['is_featured']) {
@@ -190,12 +212,12 @@ try {
         }
     }
 
-    // 6. News (neueste 6 Beiträge)
+    // 6. News (neueste 24 Beiträge inkl. optionalem Bildpfad)
     $newsStmt = $pdo->query(
-        'SELECT id, title, category, excerpt, icon_key, published_at
+        'SELECT id, title, category, excerpt, image_path, icon_key, published_at
          FROM news_posts
-         ORDER BY published_at DESC
-         LIMIT 6'
+         ORDER BY published_at DESC, id DESC
+         LIMIT 24'
     );
     $news = [];
     foreach ($newsStmt->fetchAll() as $n) {
@@ -205,6 +227,7 @@ try {
             'category' => (string) $n['category'],
             'title' => (string) $n['title'],
             'excerpt' => (string) $n['excerpt'],
+            'image_path' => (string) ($n['image_path'] ?? ''),
             'icon_key' => (string) ($n['icon_key'] ?? 'home'),
         ];
     }
