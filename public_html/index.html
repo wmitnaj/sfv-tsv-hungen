@@ -432,11 +432,12 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
     </div>
     <form class="card" id="cf">
       <h3 style="font-size:26px">Nachricht an den SFV</h3>
+      <input type="text" id="cWeb" name="website" style="display:none" tabindex="-1" autocomplete="off">
       <label for="cn">Dein Name</label><input id="cn" type="text" required>
       <label for="ce">E-Mail-Adresse</label><input id="ce" type="email" required>
       <label for="cm">Anliegen</label><textarea id="cm" rows="4" required placeholder="z. B. Firmen-Spende, Fördermitgliedschaft oder Frage zu einem Projekt"></textarea>
-      <div style="margin-top:18px"><button class="btn">Nachricht senden</button></div>
-      <p class="note" id="cfo"></p>
+      <div style="margin-top:18px"><button class="btn" id="cfBtn">Nachricht senden</button></div>
+      <p class="note" id="cfo" style="font-weight:600"></p>
     </form>
   </div></div>
 </section>
@@ -535,6 +536,35 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
             <div style="margin-top:16px"><button class="btn green" style="width:100%">Offline-Spende speichern →</button></div>
           </form>
         </div>
+        <div class="admin-grid" style="margin-top:20px" id="adminCmsGrid">
+          <form class="card" id="newEventForm">
+            <h3 style="margin-bottom:6px">Neuen Arbeitseinsatz anlegen</h3>
+            <p class="note" style="margin:0 0 10px">Erscheint sofort für alle eingeloggten Mitglieder im Tab „Arbeitseinsätze“.</p>
+            <label for="eTitle">Event-Titel</label><input id="eTitle" type="text" placeholder="z. B. Arbeitseinsatz Rasenplatz" required>
+            <label for="eDate">Datum</label><input id="eDate" type="text" placeholder="JJJJ-MM-TT (z. B. 2027-04-10)" pattern="\d{4}-\d{2}-\d{2}" required>
+            <label for="eLoc">Ort</label><input id="eLoc" type="text" placeholder="z. B. Am Grassee 10, Hungen">
+            <label for="eDesc">Kurzbeschreibung</label><input id="eDesc" type="text" placeholder="Was steht an?">
+            <div style="border-top:1px solid var(--edge);margin-top:14px;padding-top:10px">
+              <strong style="font-size:13.5px;color:var(--g)">Erste Schicht</strong>
+              <label for="sTitle">Schicht-Name</label><input id="sTitle" type="text" placeholder="z. B. Aufbau &amp; Werkzeuge" required>
+              <label for="sTime">Uhrzeit</label><input id="sTime" type="text" placeholder="z. B. 09:00 – 12:00 Uhr" required>
+              <label for="sSlots">Benötigte Helfer</label><input id="sSlots" type="number" min="1" max="200" value="4" required>
+            </div>
+            <div style="margin-top:16px"><button class="btn green" style="width:100%">Arbeitseinsatz speichern →</button></div>
+          </form>
+
+          <form class="card" id="newNewsForm">
+            <h3 style="margin-bottom:6px">Neue Meldung (Aktuelles)</h3>
+            <p class="note" style="margin:0 0 10px">Erscheint direkt auf der Startseite und unter „Aktuelles“.</p>
+            <label for="nTitle">Überschrift</label><input id="nTitle" type="text" placeholder="z. B. Richtfest-Termin steht fest!" required>
+            <label for="nCat">Kategorie</label><input id="nCat" type="text" value="Vereinsheim" required>
+            <label for="nIcon">Symbol</label>
+            <select id="nIcon"><option value="home">Vereinsheim / Bau</option><option value="event">Event / Arbeitseinsatz</option><option value="jersey">Trikots / Förderung</option></select>
+            <label for="nExcerpt">Kurztext</label><textarea id="nExcerpt" rows="4" minlength="5" placeholder="Kurzer Ankündigungstext für Mitglieder und Besucher..." required></textarea>
+            <div style="margin-top:16px"><button class="btn green" style="width:100%">Meldung veröffentlichen →</button></div>
+          </form>
+        </div>
+
         <div class="card" style="margin-top:20px" id="allUsersCard">
           <h3 style="margin-bottom:10px">Alle registrierten Mitglieder</h3>
           <div class="tblwrap">
@@ -543,6 +573,11 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
               <tbody id="allUsersBody"></tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card" style="margin-top:20px" id="contactMsgsCard">
+          <h3 style="margin-bottom:10px">Eingegangene Kontaktanfragen</h3>
+          <div id="contactMsgsList"><p class="note">Keine Anfragen vorhanden.</p></div>
         </div>
       </div>
     </div>
@@ -779,6 +814,8 @@ async function logout(){
   }
   currentUser=null;
   adminUsersCache=[];
+  internalDonorsLive=null;
+  internalEventsLive=null;
   updateAuthUI();
   toast('Erfolgreich abgemeldet.');
 }
@@ -795,11 +832,16 @@ function updateAuthUI(){
     $('loggedUser').textContent=`Angemeldet als: ${currentUser.name}`;
     $('loggedRole').textContent=currentUser.role==='admin'?'[Vorstand / Admin]':'[SFV-Mitglied]';
     $('adminTabBtn').style.display=currentUser.role==='admin'?'inline-flex':'none';
-    renderShifts();
-    renderInternalDonors();
-    if(currentUser.role==='admin' && authBackendActive){
-      loadAdminUsers();
+    if(authBackendActive){
+      loadInternalShifts();
+      loadInternalDonors();
+      if(currentUser.role==='admin'){
+        loadAdminUsers();
+        loadContactMessages();
+      }
     } else {
+      renderShifts();
+      renderInternalDonors();
       renderPending();
       renderAllUsers();
     }
@@ -892,25 +934,113 @@ window.adminToggleBlock=(id,act)=>adminUserAction({action:act,user_id:id},act===
 window.adminSetRole=(id,role)=>adminUserAction({action:'set_role',user_id:id,role},role==='admin'?'Als Admin berechtigt.':'Auf Mitglied zurückgestuft.');
 window.adminDeleteUser=(id,name)=>{if(confirm(`${name} wirklich dauerhaft löschen (DSGVO)?`))adminUserAction({action:'delete',user_id:id},`${name} wurde gelöscht.`);};
 
+let internalDonorsLive=null;
+let internalEventsLive=null;
+
+async function loadInternalShifts(){
+  if(!authBackendActive||!currentUser)return;
+  try{
+    const res=await fetch('./api/internal.php?action=shifts',{credentials:'same-origin'});
+    if(!res.ok)return;
+    const data=await res.json();
+    internalEventsLive=Array.isArray(data.events)?data.events:[];
+    renderShifts();
+  }catch(_e){}
+}
+
+async function loadInternalDonors(){
+  if(!authBackendActive||!currentUser)return;
+  try{
+    const res=await fetch('./api/internal.php?action=donors',{credentials:'same-origin'});
+    if(!res.ok)return;
+    const data=await res.json();
+    internalDonorsLive=Array.isArray(data.donors)?data.donors:[];
+    renderInternalDonors();
+  }catch(_e){}
+}
+
+async function loadContactMessages(){
+  const card=$('contactMsgsCard');
+  const list=$('contactMsgsList');
+  if(!card||!list)return;
+  if(!authBackendActive||!currentUser||currentUser.role!=='admin'){card.style.display='none';return;}
+  card.style.display='block';
+  try{
+    const res=await fetch('./api/contact.php',{credentials:'same-origin'});
+    if(!res.ok)return;
+    const data=await res.json();
+    const msgs=Array.isArray(data.messages)?data.messages:[];
+    list.innerHTML=msgs.length?msgs.map(m=>`
+      <div class="pending-row" style="align-items:flex-start">
+        <div style="flex:1">
+          <b>${esc(m.name)}</b> <span class="note" style="margin:0">(${esc(m.email)} · ${esc(m.date)})</span>
+          <p style="font-size:14px;margin-top:4px;white-space:pre-line">${esc(m.message)}</p>
+        </div>
+        <button type="button" class="btn sm soft" onclick="deleteContactMsg(${m.id})">Erledigt</button>
+      </div>`).join(''):'<p class="note">Aktuell keine offenen Kontaktanfragen.</p>';
+  }catch(_e){}
+}
+
+window.deleteContactMsg=async id=>{
+  try{
+    const res=await fetch('./api/admin_content.php?action=delete_contact',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({contact_id:id})
+    });
+    if(res.ok){toast('Anfrage als erledigt entfernt.');loadContactMessages();}
+  }catch(_e){}
+};
+
+window.deleteEvent=async evId=>{
+  if(!confirm('Diesen Arbeitseinsatz samt Schichten wirklich löschen?'))return;
+  try{
+    const res=await fetch('./api/admin_content.php?action=delete_event',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({event_id:Number(evId)})
+    });
+    if(res.ok){toast('Arbeitseinsatz gelöscht.');loadInternalShifts();}
+    else{const d=await res.json();toast(d.error||'Löschen fehlgeschlagen.');}
+  }catch(_e){toast('Verbindungsfehler.');}
+};
+
 function renderShifts(){
   if(!currentUser)return;
-  $('tab-shifts').innerHTML=EVENTS.map(ev=>`
-    <div class="event-card">
+  const isAdmin=currentUser.role==='admin';
+  const sourceEvents=internalEventsLive!==null?internalEventsLive:EVENTS;
+  if(!sourceEvents.length){
+    $('tab-shifts').innerHTML='<div class="card"><p class="note">Aktuell sind keine Arbeitseinsätze geplant.</p></div>';
+    return;
+  }
+  $('tab-shifts').innerHTML=sourceEvents.map(ev=>{
+    const evDate=ev.event_date||ev.date||'';
+    const evDesc=ev.description!==undefined?ev.description:(ev.desc||'');
+    return `<div class="event-card">
       <div class="event-head">
         <div>
-          <div class="event-meta">${esc(ev.date)} · ${esc(ev.location)}</div>
+          <div class="event-meta">${esc(evDate)} · ${esc(ev.location)}</div>
           <h3 style="margin-top:4px">${esc(ev.title)}</h3>
-          <p class="note" style="margin-top:4px">${esc(ev.desc)}</p>
+          <p class="note" style="margin-top:4px">${esc(evDesc)}</p>
         </div>
+        ${(isAdmin&&authBackendActive)?`<button type="button" class="btn sm soft" onclick="deleteEvent(${ev.id})">Event löschen</button>`:''}
       </div>
       <div class="shift-grid">
-        ${ev.shifts.map(sh=>{
-          const joined=sh.helpers.includes(currentUser.name);
-          const full=sh.helpers.length>=sh.needed;
+        ${(ev.shifts||[]).map(sh=>{
+          const isLive=internalEventsLive!==null;
+          const helpers=sh.helpers||[];
+          const needed=isLive?sh.slots_needed:sh.needed;
+          const timeLbl=isLive?sh.time_range:sh.time;
+          const joined=isLive?!!sh.joined:helpers.includes(currentUser.name);
+          const full=helpers.length>=needed;
           return `<div class="shift">
-            <div class="shift-top"><strong>${esc(sh.title)}</strong><span class="shift-slots ${full?'full':''}">${sh.helpers.length} / ${sh.needed} Helfer</span></div>
-            <div style="font-size:13px;color:var(--mut)">🕒 ${esc(sh.time)}</div>
-            <div class="helpers">${sh.helpers.length?sh.helpers.map(h=>`<span class="helper-chip ${h===currentUser.name?'me':''}">${esc(h)}</span>`).join(''):'<span class="note" style="margin:0">Noch keine Helfer eingetragen</span>'}</div>
+            <div class="shift-top"><strong>${esc(sh.title)}</strong><span class="shift-slots ${full?'full':''}">${helpers.length} / ${needed} Helfer</span></div>
+            <div style="font-size:13px;color:var(--mut)">🕒 ${esc(timeLbl)}</div>
+            <div class="helpers">${helpers.length?helpers.map(h=>{
+              const hName=typeof h==='string'?h:h.name;
+              const isMe=typeof h==='string'?(h===currentUser.name):(Number(h.user_id)===Number(currentUser.id));
+              return `<span class="helper-chip ${isMe?'me':''}">${esc(hName)}</span>`;
+            }).join(''):'<span class="note" style="margin:0">Noch keine Helfer eingetragen</span>'}</div>
             <div style="margin-top:auto">
               ${joined
                 ? `<button type="button" class="btn sm soft" style="width:100%" onclick="toggleShift('${ev.id}','${sh.id}')">Austragen</button>`
@@ -919,10 +1049,27 @@ function renderShifts(){
           </div>`;
         }).join('')}
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
-window.toggleShift=(evId,shId)=>{
+window.toggleShift=async(evId,shId)=>{
+  if(authBackendActive){
+    try{
+      const res=await fetch('./api/internal.php?action=toggle_shift',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+        body:JSON.stringify({shift_id:Number(shId)})
+      });
+      const data=await res.json();
+      if(!res.ok){toast(data.error||'Konnte nicht gespeichert werden.');return;}
+      internalEventsLive=Array.isArray(data.events)?data.events:internalEventsLive;
+      renderShifts();
+      toast(data.message||'Gespeichert.');
+    }catch(_e){toast('Verbindungsfehler.');}
+    return;
+  }
   const ev=EVENTS.find(e=>e.id===evId),sh=ev.shifts.find(s=>s.id===shId);
   const idx=sh.helpers.indexOf(currentUser.name);
   if(idx>-1){sh.helpers.splice(idx,1);toast(`Du wurdest aus „${sh.title}“ ausgetragen.`);}
@@ -933,11 +1080,12 @@ window.toggleShift=(evId,shId)=>{
 function renderInternalDonors(){
   const q=($('donorSearch').value||'').toLowerCase();
   const visLabel={public:['Öffentlich','vis-public'],internal:['Nur intern','vis-internal'],anonymous:['Anonym','vis-anon']};
-  const rows=DONATIONS.filter(d=>`${d.name} ${d.dept} ${d.items} ${d.src}`.toLowerCase().includes(q));
-  $('internalDonorsBody').innerHTML=rows.map(d=>{
-    const [vl,vc]=visLabel[d.vis];
+  const srcList=internalDonorsLive!==null?internalDonorsLive:DONATIONS;
+  const rows=srcList.filter(d=>`${d.name} ${d.dept} ${d.items} ${d.src}`.toLowerCase().includes(q));
+  $('internalDonorsBody').innerHTML=rows.length?rows.map(d=>{
+    const [vl,vc]=visLabel[d.vis]||[d.vis,'vis-anon'];
     return `<tr><td>${esc(d.date)}</td><td><b>${esc(d.vis==='anonymous'?'Anonym (DSGVO)':d.name)}</b></td><td>${esc(d.dept)}</td><td>${esc(d.items)}</td><td><span class="badge-vis ${vc}">${vl}</span></td><td>${esc(d.src)}</td><td class="n"><b>${fmt(d.amount)}</b></td></tr>`;
-  }).join('');
+  }).join(''):'<tr><td colspan="7" class="note">Keine passenden Einträge gefunden.</td></tr>';
 }
 
 function renderPending(){
@@ -963,6 +1111,11 @@ window.approveUser=(id,ok)=>{
 };
 
 window.exportCSV=()=>{
+  if(authBackendActive){
+    window.location.href='./api/internal.php?action=donors_csv';
+    toast('CSV-Spenderliste wird aus MySQL geladen...');
+    return;
+  }
   const lines=['Datum;Spender;Abteilung;Bauteile;Sichtbarkeit;Quelle;Betrag'].concat(
     DONATIONS.map(d=>`${d.date};"${d.vis==='anonymous'?'Anonym':d.name}";"${d.dept}";"${d.items}";${d.vis};"${d.src}";${d.amount}`)
   );
@@ -1075,9 +1228,24 @@ $('regForm').addEventListener('submit',async e=>{
     btn.disabled=false;
   }
 });
-$('offlineForm').addEventListener('submit',e=>{
+$('offlineForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const amt=Number($('oAmt').value)||0,nm=$('oName').value.trim(),dp=$('oDept').value,vs=$('oVis').value;
+  if(authBackendActive){
+    try{
+      const res=await fetch('./api/admin_content.php?action=offline_donation',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+        body:JSON.stringify({donor_name:nm,amount_eur:amt,department:dp,visibility:vs,item_summary:'Offline-/Barspende',item_count:1})
+      });
+      const data=await res.json();
+      if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
+      $('offlineForm').reset();$('oAmt').value=250;
+      await Promise.all([loadLiveData(),loadInternalDonors()]);
+      toast(`Offline-Spende über ${fmt(amt)} in MySQL gespeichert!`);
+    }catch(_e){toast('Verbindungsfehler.');}
+    return;
+  }
   offlineTotal+=amt;donorsCount++;teamBase[dp][1]+=amt;
   if(livePublicWall!==null && vs==='public'){livePublicWall.unshift({name:nm,dept:dp,items:'Offline-/Barspende',amount:amt,date:'14.12.2026'});}
   if(liveTicker!==null && vs==='public'){liveTicker.unshift({name:nm,dept:dp,items:'Offline-/Barspende',amount:amt,date:'14.12.2026'});}
@@ -1086,7 +1254,77 @@ $('offlineForm').addEventListener('submit',e=>{
   $('offlineForm').reset();$('oAmt').value=250;
   toast(`Offline-Spende über ${fmt(amt)} zum Live-Stand addiert!`);
 });
-$('cf').addEventListener('submit',e=>{e.preventDefault();$('cfo').textContent='Demo-Modus: Im Live-Betrieb wird deine Nachricht über Hostinger SMTP an info@sfv-tsv-hungen.de gesendet.';toast('Nachricht (Demo) gesendet')});
+
+$('newEventForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  try{
+    const res=await fetch('./api/admin_content.php?action=create_event',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({
+        title:$('eTitle').value.trim(),
+        event_date:$('eDate').value.trim(),
+        location:$('eLoc').value.trim(),
+        description:$('eDesc').value.trim(),
+        shifts:[{title:$('sTitle').value.trim(),time_range:$('sTime').value.trim(),slots_needed:Number($('sSlots').value)||4}]
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Event konnte nicht gespeichert werden.');return;}
+    $('newEventForm').reset();$('sSlots').value=4;
+    await loadInternalShifts();
+    toast('Arbeitseinsatz in MySQL gespeichert!');
+  }catch(_e){toast('Verbindungsfehler.');}
+});
+
+$('newNewsForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  try{
+    const res=await fetch('./api/admin_content.php?action=create_news',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({
+        title:$('nTitle').value.trim(),
+        category:$('nCat').value.trim(),
+        icon_key:$('nIcon').value,
+        excerpt:$('nExcerpt').value.trim()
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Meldung konnte nicht gespeichert werden.');return;}
+    $('newNewsForm').reset();$('nCat').value='Vereinsheim';
+    await loadLiveData();
+    toast('Meldung veröffentlicht!');
+  }catch(_e){toast('Verbindungsfehler.');}
+});
+
+$('cf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const out=$('cfo');
+  if(!authBackendActive){
+    out.textContent='Demo-Modus: Im Live-Betrieb wird deine Nachricht in MySQL gespeichert.';
+    toast('Nachricht (Demo) gesendet');
+    return;
+  }
+  const btn=$('cfBtn');btn.disabled=true;out.textContent='';
+  try{
+    const res=await fetch('./api/contact.php',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({name:$('cn').value.trim(),email:$('ce').value.trim(),message:$('cm').value.trim(),website:$('cWeb').value})
+    });
+    const data=await res.json();
+    if(!res.ok){out.style.color='#991b1b';out.textContent=data.error||'Senden fehlgeschlagen.';return;}
+    out.style.color='var(--g)';out.textContent=data.message||'Nachricht gespeichert!';
+    $('cf').reset();
+    toast('Nachricht gesendet!');
+    if(currentUser&&currentUser.role==='admin')loadContactMessages();
+  }catch(_e){
+    out.style.color='#991b1b';out.textContent='Server nicht erreichbar.';
+  }finally{btn.disabled=false;}
+});
 
 $('menu').onclick=()=>{const o=$('nav').classList.toggle('open');$('menu').setAttribute('aria-expanded',o)};
 addEventListener('scroll',()=>document.querySelector('header').classList.toggle('scrolled',scrollY>8),{passive:true});
