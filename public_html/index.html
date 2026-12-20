@@ -77,6 +77,13 @@ section.page.on.enter{animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid #e4eaf2;padding-top:16px}
 .trio b{display:block;font-weight:800;font-stretch:72%;font-size:26px;line-height:1.1}
 .trio span{font-size:13px;color:#525d6b}
+.prog-visual{background:#f3f6fa;border:1px solid #e4eaf2;border-radius:16px;padding:18px;margin-top:4px}
+.prog-visual-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.prog-visual-pct{font-weight:900;font-stretch:72%;font-size:clamp(34px,4.5vw,48px);line-height:1;color:var(--g)}
+.prog-visual-tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#e8f1fc;color:var(--g)}
+.prog-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.prog-step{background:#fff;border:1px solid #dfe5ee;border-radius:10px;padding:8px 6px;text-align:center;font-size:12px;font-weight:700;color:#64748b}
+.prog-step.hit{background:var(--g);border-color:var(--g);color:#fff}
 
 /* Ticker */
 .ticker{overflow:hidden;white-space:nowrap;border-block:1px solid var(--edge);background:var(--bg);padding:13px 0;font-size:14.5px;position:relative}
@@ -308,29 +315,30 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
   <div class="band hero"><div class="in">
     <div>
       <div class="pill-live"><i></i> Aktuelle Hauptaktion · Sportförderverein TSV Hungen</div>
-      <h1>Gemeinsam bauen: unser neues Vereinsheim</h1>
-      <p class="lead">Der Sportförderverein (SFV) sammelt für die Projekte unseres TSV 1848 Hungen. Stifte jetzt Bauteile vom Ziegel bis zur Theke, punkte für deine Abteilung und sichere dir deine Plakette an der Spenderwand.</p>
+      <h1 id="heroTitle">Gemeinsam bauen: unser neues Vereinsheim</h1>
+      <p class="lead" id="heroLead">Der Sportförderverein (SFV) sammelt für die Projekte unseres TSV 1848 Hungen. Stifte jetzt Bauteile vom Ziegel bis zur Theke, punkte für deine Abteilung und sichere dir deine Plakette an der Spenderwand.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn" href="#shop">Zum Förder-Shop <span class="arr">→</span></a>
+        <a class="btn" id="heroShopBtn" href="#shop">Zum Förder-Shop <span class="arr">→</span></a>
         <a class="btn line" href="#tabelle">Abteilungstabelle</a>
       </div>
     </div>
     <div class="board" aria-label="Spendenstand">
       <div class="sync-note"><span id="syncStatus"><b>● Live-Stand</b> via twingle.de API</span><span>inkl. Offline-Spenden</span></div>
       <svg id="house" viewBox="0 0 610 250" role="img" aria-label="Das Vereinsheim füllt sich mit dem Spendenstand"></svg>
+      <div class="prog-visual" id="progressVisual" style="display:none"></div>
       <div class="score"><b id="raised"></b><span id="goal"></span></div>
       <div class="bar"><i id="bar"></i></div>
       <div class="trio">
         <div><b id="donors"></b><span>Spenden eingegangen</span></div>
-        <div><b id="parts"></b><span>Bauteile gestiftet</span></div>
+        <div><b id="parts"></b><span id="partsLabel">Bauteile gestiftet</span></div>
         <div><b id="lead"></b><span>führt die Tabelle</span></div>
       </div>
     </div>
   </div></div>
 
-  <div class="ticker" aria-label="Neueste öffentliche Spenden"><div class="tr" id="tickerTrack"></div></div>
+  <div class="ticker" id="tickerBand" aria-label="Neueste öffentliche Spenden"><div class="tr" id="tickerTrack"></div></div>
 
-  <div class="band"><div class="in">
+  <div class="band" id="teaserBand"><div class="in">
     <div class="head">
       <div><h2>Beliebt im Förder-Shop</h2><p>Wähle deine Förderartikel oder Bauteile aus – beim Abschluss geht es direkt weiter zur sicheren Zahlung über unseren externen Spendenpartner (inkl. Spendenquittung).</p></div>
       <a class="link" href="#shop">Alle Förderartikel ansehen →</a>
@@ -999,7 +1007,13 @@ function renderCampaigns(){
 
 function renderTicker(){
   const pub=liveTicker!==null?liveTicker:DONATIONS.filter(d=>d.vis==='public').slice(0,6);
-  if(!pub.length){$('tickerTrack').innerHTML='';return;}
+  const tb=$('tickerBand');
+  if(!pub.length){
+    if(tb)tb.style.display='none';
+    $('tickerTrack').innerHTML='';
+    return;
+  }
+  if(tb)tb.style.display='';
   const items=pub.map(d=>`<span><b>${esc(d.name)}</b> hat ${esc(d.items)} gestiftet · ${esc(d.dept)}</span>`).join('');
   $('tickerTrack').innerHTML=items+items;
 }
@@ -1107,6 +1121,8 @@ const renderShop=()=>{
       <p class="note" style="margin-top:12px">Tipp für den Vorstand: Unter <i>Intern → Vorstand / Admin</i> könnt ihr bei Bedarf jederzeit eigene Förderartikel (z. B. Trikots, Bälle oder Bauteile) anlegen.</p>
     </div>`;
   }
+  const teaserBand=$('teaserBand');
+  if(teaserBand)teaserBand.style.display=ITEMS.length?'':'none';
   const teaserIdx=ITEMS.length>=8?[0,2,3,7]:ITEMS.map((_,i)=>i).slice(0,4);
   $('teaser').innerHTML=teaserIdx.map(i=>card(ITEMS[i],i,0,sold)).join('');
 };
@@ -1160,9 +1176,9 @@ function renderTable(){
   if(featuredCampaignData && liveCampaignsData.length){
     const featTbl=liveDeptTablesByCamp[String(featuredCampaignData.id)]||[];
     const leadRow=featTbl.slice().sort((a,b)=>b.amount_eur-a.amount_eur)[0];
-    $('lead').textContent=leadRow?leadRow.department:(rows[0]?rows[0][0]:'—');
+    $('lead').textContent=(leadRow && leadRow.amount_eur>0)?leadRow.department:'—';
   }else{
-    $('lead').textContent=rows.length?rows[0][0]:'—';
+    $('lead').textContent=(rows[0] && rows[0][2]>0)?rows[0][0]:'—';
   }
 }
 
@@ -1181,15 +1197,43 @@ function renderWall(){
 }
 
 function renderBoard(){
-  const r=raised(),p=r/GOAL;
+  const r=featuredCampaignData&&liveCampaignsData.length?Math.round(featuredCampaignData.raised_eur||0):raised();
+  const p=GOAL>0?r/GOAL:0;
+  const pct=Math.min(100,Math.round(p*100));
+  const isClubhouse=!featuredCampaignData || featuredCampaignData.visual_type==='clubhouse';
+
+  if(featuredCampaignData){
+    const ht=$('heroTitle'),hl=$('heroLead'),hb=$('heroShopBtn');
+    if(ht)ht.textContent=featuredCampaignData.title;
+    if(hl)hl.textContent=featuredCampaignData.subtitle||'Unterstütze unsere aktuelle Förderaktion des Sportfördervereins TSV 1848 Hungen – jede Spende fließt direkt in den Sport.';
+    if(hb)hb.innerHTML=(ITEMS.length?(isClubhouse?'Zum Bauteil-Shop':'Zum Förder-Shop'):'Jetzt unterstützen')+' <span class="arr">→</span>';
+  }
+
   $('raised').textContent=fmt(r);
-  $('goal').textContent=`von ${fmt(GOAL)} · ${Math.round(p*100)} %`;
-  $('bar').style.width=Math.min(100,p*100)+'%';
-  $('house').innerHTML=houseSVG(p);
+  $('goal').textContent=`von ${fmt(GOAL)} · ${pct} %`;
+  $('bar').style.width=pct+'%';
+
+  const houseEl=$('house'),progEl=$('progressVisual'),partsLbl=$('partsLabel');
+  if(isClubhouse){
+    if(houseEl){houseEl.style.display='block';houseEl.innerHTML=houseSVG(p);}
+    if(progEl)progEl.style.display='none';
+    if(partsLbl)partsLbl.textContent='Bauteile gestiftet';
+  }else{
+    if(houseEl)houseEl.style.display='none';
+    if(progEl){
+      progEl.style.display='block';
+      const steps=[['Start',0],['25 %',25],['50 %',50],['Ziel 100 %',100]];
+      const tag=featuredCampaignData?featuredCampaignData.title:'Förderaktion';
+      progEl.innerHTML=`<div class="prog-visual-top"><div class="prog-visual-pct">${pct} %</div><span class="prog-visual-tag">${esc(tag)}</span></div><div class="prog-steps">${steps.map(([lbl,t])=>`<div class="prog-step${pct>=t?' hit':''}">${lbl}</div>`).join('')}</div>`;
+    }
+    if(partsLbl)partsLbl.textContent=ITEMS.length?'Artikel gestiftet':'Spendenpakete';
+  }
+
   $('donors').textContent=donorsCount;
-  $('parts').textContent=sold.reduce((a,b)=>a+b,0).toLocaleString('de-DE');
+  const partsVal=ITEMS.length?sold.reduce((a,b)=>a+b,0):((featuredCampaignData&&featuredCampaignData.parts_count)||0);
+  $('parts').textContent=partsVal.toLocaleString('de-DE');
   if(CAMPAIGNS.length){
-    CAMPAIGNS[0].pct=Math.min(100,Math.round(p*100));
+    CAMPAIGNS[0].pct=pct;
     CAMPAIGNS[0].meta=`${fmt(r)} / ${fmt(GOAL)}`;
   }
   renderCampaigns();
@@ -2333,6 +2377,9 @@ const route=()=>{
     if(match)selectShopCampaign(match.id,true);
     show('shop');scrollTo(0,0);return;
   }
+  if(h==='shop' && featuredCampaignData && liveCampaignsData.length && Number(selectedShopCampaignId)!==Number(featuredCampaignData.id)){
+    selectShopCampaign(featuredCampaignData.id,true);
+  }
   if(h==='tabelle'){show('shop');setTimeout(()=>$('tabelle').scrollIntoView({behavior:'smooth'}),40);return}
   if(h==='kontaktBlock'){show('verein');setTimeout(()=>$('kontaktBlock').scrollIntoView({behavior:'smooth'}),40);return}
   show($('p-'+h)?h:'start');scrollTo(0,0);
@@ -2379,7 +2426,7 @@ async function loadLiveData(){
     if(data.featured_campaign){
       featuredCampaignData=data.featured_campaign;
       GOAL=Math.max(1,Math.round(data.featured_campaign.goal_eur||180000));
-      if(typeof data.featured_campaign.donors_count==='number' && data.featured_campaign.donors_count>0){
+      if(typeof data.featured_campaign.donors_count==='number'){
         donorsCount=data.featured_campaign.donors_count;
       }
       if($('tcGoal'))$('tcGoal').value=GOAL;
