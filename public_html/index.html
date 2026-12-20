@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SFV TSV Hungen – Sportförderverein | Förder-Shop &amp; Interner Bereich</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='50' cy='42' r='31'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect x='18' y='10' width='64' height='33.5' fill='%230d4ea6'/%3E%3Crect x='18' y='43.5' width='64' height='32' fill='%2311161d'/%3E%3Cg fill='%23fff'%3E%3Cpolygon points='37.5,29.5 41.2,21.2 44.9,29.5'/%3E%3Cpolygon points='45.2,29.5 50,17 54.8,29.5'/%3E%3Cpolygon points='55.1,29.5 58.8,21.2 62.5,29.5'/%3E%3Crect x='37.5' y='29.5' width='25' height='8.5'/%3E%3Cpolygon points='37.5,38 62.5,38 57.2,41.6 42.8,41.6'/%3E%3Crect x='42.8' y='41.4' width='14.4' height='12.6'/%3E%3Cpolygon points='42.8,53.5 57.2,53.5 63.4,59.2 63.4,63.2 36.6,63.2 36.6,59.2'/%3E%3Crect x='35' y='65.1' width='30' height='2.6'/%3E%3C/g%3E%3Cg transform='translate(50 58) rotate(-42)'%3E%3Cpath d='M-5 -6H5V1C5 4.5 2.7 7 0 8C-2.7 7 -5 4.5 -5 1Z' fill='%23facc15'/%3E%3Crect x='-5' y='-6' width='10' height='6.5' fill='%23dc2626'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M16.2 44.5C19.2 44.5 21.5 47.2 21.8 51.8 22.3 58.6 25.2 65.8 31.2 71.2 37.2 76.6 43.4 79.4 47.2 84.8 48.8 87.1 49.4 90.2 49.4 94H37.8C36.2 90.5 32.8 87.2 27.6 83.2 19.4 76.8 14.4 68.5 13.8 55.6 13.5 49.8 14.1 44.5 16.2 44.5Z' fill='%230d4ea6'/%3E%3Cpath d='M83.8 44.5C80.8 44.5 78.5 47.2 78.2 51.8 77.7 58.6 74.8 65.8 68.8 71.2 62.8 76.6 56.6 79.4 52.8 84.8 51.2 87.1 50.6 90.2 50.6 94H62.2C63.8 90.5 67.2 87.2 72.4 83.2 80.6 76.8 85.6 68.5 86.2 55.6 86.5 49.8 85.9 44.5 83.8 44.5Z' fill='%2311161d'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="./assets/sfv-logo-c.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -27,6 +27,9 @@ header.scrolled{box-shadow:0 6px 24px -12px rgba(0,0,0,.25)}
 .hd{max-width:1240px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px max(5vw,20px);min-height:72px;position:relative}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;font-stretch:72%;font-size:22px;line-height:1}
 .brand small{display:block;font-size:11px;font-weight:600;font-stretch:100%;color:var(--mut);margin-top:2px;letter-spacing:.02em}
+.brand-badge{position:relative;width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:0 0 auto;border:1.5px solid light-dark(var(--edge),rgba(255,255,255,.22));box-shadow:light-dark(0 2px 8px rgba(13,78,166,.12),0 3px 14px rgba(0,0,0,.45))}
+.brand-badge img{display:block;width:46px;height:46px;border-radius:50%;object-fit:contain}
+.brand-badge .hat-overlay{position:absolute;left:-6px;right:-6px;top:-12px;width:calc(100% + 12px);height:30px;pointer-events:none;overflow:visible}
 nav{display:flex;gap:2px;margin-left:auto;align-items:center}
 nav a{text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 13px;border-radius:999px;color:var(--mut);transition:color .2s,background .2s,transform .2s;white-space:nowrap}
 nav a:hover,nav a.on{color:var(--ink);background:var(--soft)}
@@ -377,61 +380,25 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
 <header><div class="hd">
   <a class="brand" href="#start">
-    <svg width="50" height="54" viewBox="0 -10 100 108" aria-hidden="true">
-      <defs>
-        <clipPath id="sfvLogoClip"><circle cx="50" cy="42" r="31"/></clipPath>
-        <clipPath id="sfvTowerShieldClip"><path d="M-5 -6 H5 V1 C5 4.6 2.7 7.1 0 8.2 C-2.7 7.1 -5 4.6 -5 1 Z"/></clipPath>
-      </defs>
-      <g clip-path="url(#sfvLogoClip)">
-        <rect x="18" y="10" width="64" height="33.5" fill="#0d4ea6"/>
-        <rect x="18" y="43.5" width="64" height="32" fill="#11161d"/>
-        <g fill="#ffffff">
-          <polygon points="37.5,29.5 41.2,21.2 44.9,29.5"/>
-          <polygon points="45.2,29.5 50,17 54.8,29.5"/>
-          <polygon points="55.1,29.5 58.8,21.2 62.5,29.5"/>
-          <rect x="37.5" y="29.5" width="25" height="8.5" rx="0.5"/>
-          <polygon points="37.5,38 62.5,38 57.2,41.6 42.8,41.6"/>
-          <rect x="42.8" y="41.4" width="14.4" height="12.6"/>
-          <polygon points="42.8,53.5 57.2,53.5 63.4,59.2 63.4,63.2 36.6,63.2 36.6,59.2"/>
-          <rect x="35" y="65.1" width="30" height="2.6" rx="0.4"/>
+    <span class="brand-badge">
+      <img src="./assets/sfv-logo-c.png" alt="SFV TSV Hungen" width="46" height="46">
+      <svg class="hat-overlay" viewBox="0 0 100 44" aria-hidden="true">
+        <g class="santa-hat">
+          <path d="M38 24C44 4 68 2 84 19L74 25C63 14 52 14 46 25Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" stroke-linejoin="round"/>
+          <ellipse cx="56" cy="25.5" rx="20" ry="5.5" fill="#fff" stroke="#dfe5ee" stroke-width="1.2"/>
+          <circle cx="85" cy="20" r="5.2" fill="#fff" stroke="#dfe5ee" stroke-width="1.2"/>
         </g>
-        <g fill="#11161d">
-          <path d="M40.3 35.6 v-2.2 a1.3 1.3 0 0 1 2.6 0 v2.2 z"/>
-          <path d="M48.7 35.6 v-2.2 a1.3 1.3 0 0 1 2.6 0 v2.2 z"/>
-          <path d="M57.1 35.6 v-2.2 a1.3 1.3 0 0 1 2.6 0 v2.2 z"/>
-          <rect x="48.5" y="44.2" width="3" height="5" rx="0.4"/>
+        <g class="jester-hat">
+          <path d="M33 24C28 9 16 6 13 15C21 15 26 19 30 25Z" fill="#06b6d4" stroke="#0e7490" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M40 24C41 7 53 2 63 13C53 14 49 18 47 25Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M51 25C60 8 76 6 85 18C74 18 66 20 60 27Z" fill="#ec4899" stroke="#be185d" stroke-width="1.2" stroke-linejoin="round"/>
+          <rect x="29" y="22.5" width="42" height="5.8" rx="2.9" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+          <circle cx="13" cy="15" r="3.8" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+          <circle cx="63" cy="13" r="3.8" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
+          <circle cx="85.5" cy="18.5" r="3.8" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
         </g>
-        <g transform="translate(50 58) rotate(-42) scale(0.95)">
-          <g clip-path="url(#sfvTowerShieldClip)">
-            <rect x="-6" y="-7" width="12" height="7.6" fill="#dc2626"/>
-            <rect x="-6" y="0.6" width="12" height="9" fill="#facc15"/>
-          </g>
-        </g>
-      </g>
-      <circle cx="50" cy="42" r="31" fill="none" stroke="color-mix(in srgb,var(--ink) 22%,transparent)" stroke-width="1.6"/>
-      <g fill="light-dark(#0d4ea6,#3b82f6)">
-        <path d="M16.2 44.5 C19.2 44.5 21.5 47.2 21.8 51.8 C22.3 58.6 25.2 65.8 31.2 71.2 C37.2 76.6 43.4 79.4 47.2 84.8 C48.8 87.1 49.4 90.2 49.4 94 H37.8 C36.2 90.5 32.8 87.2 27.6 83.2 C19.4 76.8 14.4 68.5 13.8 55.6 C13.5 49.8 14.1 44.5 16.2 44.5 Z"/>
-        <path d="M23.5 57.5 C26.6 64.5 31.8 69.8 39.2 74.2 C43.2 76.6 45.8 78.6 47.6 81.2 C46.4 81.5 44.8 80.7 42.2 79 C34.8 74.2 28.4 69.4 23.2 61.5 Z" fill="var(--bg)"/>
-      </g>
-      <g fill="var(--ink)" transform="translate(100 0) scale(-1 1)">
-        <path d="M16.2 44.5 C19.2 44.5 21.5 47.2 21.8 51.8 C22.3 58.6 25.2 65.8 31.2 71.2 C37.2 76.6 43.4 79.4 47.2 84.8 C48.8 87.1 49.4 90.2 49.4 94 H37.8 C36.2 90.5 32.8 87.2 27.6 83.2 C19.4 76.8 14.4 68.5 13.8 55.6 C13.5 49.8 14.1 44.5 16.2 44.5 Z"/>
-        <path d="M23.5 57.5 C26.6 64.5 31.8 69.8 39.2 74.2 C43.2 76.6 45.8 78.6 47.6 81.2 C46.4 81.5 44.8 80.7 42.2 79 C34.8 74.2 28.4 69.4 23.2 61.5 Z" fill="var(--bg)"/>
-      </g>
-      <g class="santa-hat">
-        <path d="M40 12C45 -6 66 -8 81 8L72 13C62 3 52 3 47 13Z" fill="#dc2626" stroke="#991b1b" stroke-width="1.4" stroke-linejoin="round"/>
-        <ellipse cx="56" cy="13.5" rx="19" ry="5.2" fill="#fff" stroke="#dfe5ee" stroke-width="1.2"/>
-        <circle cx="82" cy="9" r="5" fill="#fff" stroke="#dfe5ee" stroke-width="1.2"/>
-      </g>
-      <g class="jester-hat">
-        <path d="M35 12C30 -2 19 -5 16 4C23 4 28 7 32 13Z" fill="#06b6d4" stroke="#0e7490" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M41 12C42 -4 53 -9 62 2C53 3 49 7 47 13Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.2" stroke-linejoin="round"/>
-        <path d="M51 13C59 -3 74 -5 82 7C72 7 64 9 59 15Z" fill="#ec4899" stroke="#be185d" stroke-width="1.2" stroke-linejoin="round"/>
-        <rect x="31" y="10.5" width="38" height="5.5" rx="2.75" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
-        <circle cx="16" cy="4" r="3.6" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
-        <circle cx="62" cy="2" r="3.6" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
-        <circle cx="82.5" cy="7.5" r="3.6" fill="#fbbf24" stroke="#b45309" stroke-width="1"/>
-      </g>
-    </svg>
+      </svg>
+    </span>
     <span>SFV TSV Hungen<small>Sportförderverein des TSV 1848 Hungen</small></span>
   </a>
   <button class="menu" id="menu" aria-label="Menü" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
