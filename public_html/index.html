@@ -571,7 +571,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
     <div class="card" id="resetPwCard" style="display:none;max-width:520px;margin:0 auto">
       <h3 id="rpTitle" style="font-size:26px;margin-bottom:6px">Passwort festlegen</h3>
       <p class="note" id="rpIntro" style="margin-top:0">Link wird geprüft …</p>
-      <div id="rpState" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;font-weight:600;padding:12px 14px;border-radius:10px;margin:12px 0"></div>
+      <div id="rpState" style="display:none;background:light-dark(#fef2f2,#2c1012);border:1px solid light-dark(#fecaca,#7f1d1d);color:light-dark(#991b1b,#fca5a5);font-size:13.5px;font-weight:600;padding:12px 14px;border-radius:10px;margin:12px 0"></div>
       <form id="resetPwForm" style="display:none">
         <label for="rpNew">Neues Passwort (mind. 8 Zeichen)</label>
         <input id="rpNew" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
@@ -595,7 +595,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
         <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" placeholder="vorstand@sfv-tsv-hungen.de" required>
         <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Dein Passwort" required>
         <div style="margin-top:18px"><button class="btn green" id="loginBtn" style="width:100%">Einloggen</button></div>
-        <div style="text-align:center;margin-top:10px"><button type="button" id="forgotPwTrigger" onclick="toggleForgotPw(true)" style="background:none;border:0;color:var(--g);font:600 13.5px Archivo,sans-serif;cursor:pointer;text-decoration:underline;display:none">Passwort vergessen?</button></div>
+        <div style="text-align:center;margin-top:10px"><button type="button" id="forgotPwTrigger" onclick="toggleForgotPw(true)" style="background:none;border:0;color:var(--acc-ink);font:600 13.5px Archivo,sans-serif;cursor:pointer;text-decoration:underline;display:none">Passwort vergessen?</button></div>
         <div class="demo-box" id="demoBox">
           <strong>Offline-Demo (nur ohne Backend):</strong>
           <div class="demo-btns">
@@ -743,7 +743,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                     <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang anlegen &amp; Einladung senden →</button></div>
                     <p class="note" id="cuOut" style="font-weight:600;margin-top:10px"></p>
                   </form>
-                  <div id="cuFallbackBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a"></div>
+                  <div id="cuFallbackBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:light-dark(#fffbeb,#2b210a);border:1px solid light-dark(#fde68a,#78350f);color:light-dark(#92400e,#fcd34d)"></div>
                 </div>
               </div>
             </div>
@@ -755,7 +755,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                 <p class="note" style="margin:0 0 16px">Hier legst du genau fest, was <b>Gast / Helfer</b> und <b>SFV-Mitglieder</b> im internen Bereich sehen und tun dürfen. Alle Einschränkungen werden auch direkt im Backend (API) durchgesetzt.</p>
 
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
-                  <div style="border:1px solid var(--edge);border-radius:16px;padding:18px;background:#f8fafc">
+                  <div style="border:1px solid var(--edge);border-radius:16px;padding:18px;background:var(--soft);color:var(--ink)">
                     <h4 style="margin:0 0 4px;font-size:17px">👤 Gast / Helfer</h4>
                     <p class="note" style="margin:0 0 12px">Für Nicht-Mitglieder, Eltern oder Unterstützer, die gezielt mithelfen.</p>
                     <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-guest-view_shifts" data-role="guest" data-perm="view_shifts" onchange="syncPermDeps('guest')" style="width:auto;margin:2px 0 0"> Arbeitseinsätze ansehen</label>
@@ -766,7 +766,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                     <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-export_donors_csv" data-role="guest" data-perm="export_donors_csv" style="width:auto;margin:2px 0 0"> Spenderliste als CSV exportieren</label>
                   </div>
 
-                  <div style="border:1px solid var(--edge);border-radius:16px;padding:18px;background:#f8fafc">
+                  <div style="border:1px solid var(--edge);border-radius:16px;padding:18px;background:var(--soft);color:var(--ink)">
                     <h4 style="margin:0 0 4px;font-size:17px">🏅 SFV-Mitglied</h4>
                     <p class="note" style="margin:0 0 12px">Reguläre Mitglieder des Sportfördervereins.</p>
                     <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-member-view_shifts" data-role="member" data-perm="view_shifts" onchange="syncPermDeps('member')" style="width:auto;margin:2px 0 0"> Arbeitseinsätze ansehen</label>
@@ -778,7 +778,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                   </div>
                 </div>
 
-                <div style="margin-top:16px;padding:12px 14px;border-radius:12px;background:#e8f1fc;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13.5px">
+                <div style="margin-top:16px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--g) 14%,var(--soft));border:1px solid color-mix(in srgb,var(--g) 38%,var(--edge));color:var(--ink);font-size:13.5px">
                   <strong>⚙️ Vorstand / Admin:</strong> Vorstandsmitglieder haben immer vollen Zugriff auf alle internen Bereiche und Verwaltungseinstellungen (nicht einschränkbar).
                 </div>
 
@@ -1647,14 +1647,14 @@ function renderMailStatus(){
   if(!authBackendActive){box.style.display='none';return;}
   box.style.display='block';
   if(mailConfigured){
-    box.style.background='#ecfdf5';
-    box.style.border='1px solid #a7f3d0';
-    box.style.color='#065f46';
+    box.style.background='light-dark(#ecfdf5,#0a2920)';
+    box.style.border='1px solid light-dark(#a7f3d0,#14532d)';
+    box.style.color='light-dark(#065f46,#86efac)';
     box.textContent='✅ E-Mail-Versand über info@sfv-tsv-hungen.de ist aktiv – neue Mitglieder erhalten automatisch einen 48h-Einladungslink.';
   } else {
-    box.style.background='#fffbeb';
-    box.style.border='1px solid #fde68a';
-    box.style.color='#92400e';
+    box.style.background='light-dark(#fffbeb,#2b210a)';
+    box.style.border='1px solid light-dark(#fde68a,#78350f)';
+    box.style.color='light-dark(#92400e,#fcd34d)';
     box.textContent='⚠️ E-Mail-Versand ist noch inaktiv (SMTP-Passwort fehlt in config.php). Beim Anlegen wird dir stattdessen ein kopierbarer 48h-Einladungslink angezeigt.';
   }
 }
@@ -1664,7 +1664,7 @@ function showFallbackInviteLink(url,email){
   if(!box)return;
   if(!url){box.style.display='none';box.innerHTML='';return;}
   box.style.display='block';
-  box.innerHTML=`<div style="font-size:13.5px;font-weight:700;color:#92400e;margin-bottom:6px">📋 Einladungs-Link für ${esc(email||'neuen Zugang')} (48 Stunden gültig)</div><div class="note" style="margin:0 0 8px;color:#78350f">Da der automatische E-Mail-Versand noch nicht aktiv ist, kannst du diesen Einmal-Link direkt kopieren und verschicken:</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="cuFallbackInput" readonly value="${esc(url)}" style="flex:1;min-width:220px;background:#fff;font-size:12.5px"><button type="button" class="btn sm" onclick="copyInviteLink()">📋 Link kopieren</button></div>`;
+  box.innerHTML=`<div style="font-size:13.5px;font-weight:700;color:light-dark(#92400e,#fcd34d);margin-bottom:6px">📋 Einladungs-Link für ${esc(email||'neuen Zugang')} (48 Stunden gültig)</div><div class="note" style="margin:0 0 8px;color:light-dark(#78350f,#fde68a)">Da der automatische E-Mail-Versand noch nicht aktiv ist, kannst du diesen Einmal-Link direkt kopieren und verschicken:</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="cuFallbackInput" readonly value="${esc(url)}" style="flex:1;min-width:220px;background:var(--bg);color:var(--ink);font-size:12.5px"><button type="button" class="btn sm" onclick="copyInviteLink()">📋 Link kopieren</button></div>`;
 }
 
 window.copyInviteLink=async()=>{
@@ -1962,7 +1962,7 @@ function renderAllUsers(){
       actions.push(`<button type="button" class="btn sm green" onclick="adminToggleBlock(${u.id},'unblock')">Aktivieren</button>`);
     }
     if(u.status==='active' && !isSelf){
-      actions.push(`<select aria-label="Rolle ändern" onchange="adminSetRole(${u.id},this.value)" style="min-height:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--edge);font:600 12.5px Archivo,sans-serif;background:#fff;width:auto">
+      actions.push(`<select aria-label="Rolle ändern" onchange="adminSetRole(${u.id},this.value)" style="min-height:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--edge);font:600 12.5px Archivo,sans-serif;background:var(--bg);color:var(--ink);width:auto">
         <option value="guest"${u.role==='guest'?' selected':''}>Gast / Helfer</option>
         <option value="member"${u.role==='member'?' selected':''}>SFV-Mitglied</option>
         <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
