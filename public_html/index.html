@@ -730,6 +730,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
             <button type="button" class="admin-nav-btn" data-ap="twingle"><span>💳 twingle &amp; Spenden</span></button>
             <button type="button" class="admin-nav-btn" data-ap="contacts"><span>✉️ Kontaktanfragen</span><span class="admin-nav-badge" id="badgeContacts" style="display:none">0</span></button>
             <button type="button" class="admin-nav-btn" data-ap="theme"><span>🎨 Design &amp; Saison</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="audit"><span>📜 Protokoll</span></button>
           </aside>
 
           <div class="admin-panels">
@@ -1100,6 +1101,43 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                     <span class="note" id="seasonSaveNote" style="margin:0"></span>
                   </div>
                 </form>
+              </div>
+            </div>
+
+            <!-- Panel 8: Vorstands-Protokoll -->
+            <div class="admin-panel" id="ap-audit">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>Was wird protokolliert?</b> Alle wichtigen Änderungen im Vorstand-/Admin-Bereich: Mitglieder (Freischaltung, Sperre, Löschung, Rollen &amp; Rechte), Offline-Spenden, Förderaktionen &amp; Artikel, News, Arbeitseinsätze und Saison-Design.</li>
+                    <li><b>DSGVO-sparsam:</b> Es werden nur Zeitpunkt, Name des Admins, Bereich und eine kurze Beschreibung gespeichert – <b>keine Passwörter, keine IP-Adressen</b> und kein Tracking normaler Besucher.</li>
+                    <li><b>Nur lesbar:</b> Die Tabelle zeigt automatisch die neuesten bis zu 500 Einträge und lässt sich nicht manuell verändern.</li>
+                  </ul>
+                </div>
+              </details>
+              <div class="card">
+                <h3 style="margin-bottom:6px">Vorstands-Protokoll (Änderungsverlauf)</h3>
+                <p class="note" style="margin:0 0 14px">Nachvollziehbare Übersicht, wer im Vorstandsbereich wann welche Änderung vorgenommen hat.</p>
+                <div class="filter-row" style="gap:8px;flex-wrap:wrap">
+                  <select id="auditCatFilter" onchange="loadAuditLog()" style="max-width:220px;min-height:42px;padding:8px 12px;border-radius:10px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 14px Archivo,sans-serif">
+                    <option value="">Alle Bereiche</option>
+                    <option value="users">Mitglieder &amp; Rechte</option>
+                    <option value="donations">Spenden &amp; twingle</option>
+                    <option value="campaigns">Förderaktionen</option>
+                    <option value="news">News</option>
+                    <option value="events">Arbeitseinsätze</option>
+                    <option value="settings">Design &amp; Einstellungen</option>
+                  </select>
+                  <input id="auditSearch" type="text" placeholder="Nach Name oder Änderung suchen..." style="max-width:280px;flex:1;min-width:180px">
+                  <button type="button" class="btn sm soft" onclick="loadAuditLog()">🔄 Aktualisieren</button>
+                </div>
+                <div class="tblwrap">
+                  <table>
+                    <thead><tr><th style="white-space:nowrap">Zeitpunkt</th><th>Vorstand</th><th>Bereich</th><th>Änderung</th></tr></thead>
+                    <tbody id="auditLogBody"><tr><td colspan="4" class="note">Öffne diesen Tab im Live-Backend, um das Protokoll zu laden.</td></tr></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -1967,6 +2005,7 @@ function updateAuthUI(){
       if(isAdmin){
         loadAdminUsers();
         loadContactMessages();
+        loadAuditLog();
         renderAdminCampaigns();
         renderAdminItems();
         renderAdminNews();
@@ -2489,10 +2528,53 @@ window.openInternTab=t=>{
   document.querySelectorAll('#internTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
   ['shifts','donors','admin'].forEach(k=>$('tab-'+k).style.display=k===t?'block':'none');
 };
+let auditLogCache=[];
+const AUDIT_CAT_LABELS={users:'Mitglieder',donations:'Spenden',campaigns:'Förderaktionen',news:'News',events:'Arbeitseinsätze',settings:'Einstellungen'};
+const AUDIT_CAT_STYLES={
+  users:'background:light-dark(#e8f1fc,#102542);color:light-dark(#0d4ea6,#93c5fd)',
+  donations:'background:light-dark(#ecfdf5,#0a2920);color:light-dark(#065f46,#86efac)',
+  campaigns:'background:light-dark(#fef3c7,#2f2108);color:light-dark(#92400e,#fcd34d)',
+  news:'background:light-dark(#f3e8ff,#2a1640);color:light-dark(#6b21a8,#d8b4fe)',
+  events:'background:light-dark(#e0f2fe,#082f49);color:light-dark(#075985,#7dd3fc)',
+  settings:'background:var(--soft);color:var(--ink)'
+};
+function renderAuditLog(){
+  const body=$('auditLogBody');
+  if(!body)return;
+  if(!authBackendActive){
+    body.innerHTML='<tr><td colspan="4" class="note">Nur im Live-Backend verfügbar.</td></tr>';
+    return;
+  }
+  const q=(($('auditSearch')&&$('auditSearch').value)||'').trim().toLowerCase();
+  const rows=q?auditLogCache.filter(r=>`${r.actor_name} ${r.summary} ${AUDIT_CAT_LABELS[r.category]||r.category}`.toLowerCase().includes(q)):auditLogCache;
+  body.innerHTML=rows.length?rows.map(r=>{
+    const lbl=AUDIT_CAT_LABELS[r.category]||r.category;
+    const st=AUDIT_CAT_STYLES[r.category]||AUDIT_CAT_STYLES.settings;
+    return `<tr><td style="white-space:nowrap;font-size:13.5px;color:var(--mut)">${esc(r.date)}</td><td><b>${esc(r.actor_name)}</b></td><td><span class="badge-vis" style="${st}">${esc(lbl)}</span></td><td>${esc(r.summary)}</td></tr>`;
+  }).join(''):'<tr><td colspan="4" class="note">Keine passenden Protokoll-Einträge gefunden.</td></tr>';
+}
+async function loadAuditLog(){
+  if(!authBackendActive||!currentUser||currentUser.role!=='admin')return;
+  const cat=($('auditCatFilter')&&$('auditCatFilter').value)||'';
+  const body=$('auditLogBody');
+  try{
+    const qs=new URLSearchParams({action:'audit_log'});
+    if(cat)qs.set('category',cat);
+    const res=await fetch(`./api/admin_content.php?${qs.toString()}`,{credentials:'same-origin'});
+    if(!res.ok){if(body)body.innerHTML='<tr><td colspan="4" class="note">Protokoll konnte nicht geladen werden.</td></tr>';return;}
+    const data=await res.json();
+    auditLogCache=Array.isArray(data.entries)?data.entries:[];
+    renderAuditLog();
+  }catch(_e){
+    if(body)body.innerHTML='<tr><td colspan="4" class="note">Verbindungsfehler beim Laden des Protokolls.</td></tr>';
+  }
+}
+
 window.openAdminSection=key=>{
   document.querySelectorAll('#adminSubNav .admin-nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.ap===key));
   document.querySelectorAll('#tab-admin .admin-panel').forEach(p=>p.classList.toggle('on',p.id==='ap-'+key));
   if(key==='campaigns' && typeof closeCampaignDetail==='function')closeCampaignDetail();
+  if(key==='audit')loadAuditLog();
 };
 $('internTabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab');if(!b)return;
@@ -2503,6 +2585,7 @@ if($('adminSubNav'))$('adminSubNav').addEventListener('click',e=>{
   openAdminSection(b.dataset.ap);
 });
 $('donorSearch').addEventListener('input',renderInternalDonors);
+if($('auditSearch'))$('auditSearch').addEventListener('input',renderAuditLog);
 
 $('changePwForm').addEventListener('submit',async e=>{
   e.preventDefault();

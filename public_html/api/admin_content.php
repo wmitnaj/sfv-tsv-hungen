@@ -13,12 +13,25 @@ sfv_require_preview_gate();
 sfv_start_auth_session();
 $admin = sfv_require_admin();
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+$method = (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$action = (string) ($_GET['action'] ?? '');
+
+if ($method === 'GET' && $action === 'audit_log') {
+    try {
+        $cat = trim((string) ($_GET['category'] ?? ''));
+        $q = trim((string) ($_GET['q'] ?? ''));
+        sfv_json(['entries' => sfv_fetch_audit_log(sfv_db(), $cat, $q, 200)]);
+    } catch (Throwable $e) {
+        error_log('[SFV API admin_content.php audit_log] ' . $e->getMessage());
+        sfv_error('Protokoll konnte nicht geladen werden.', 500);
+    }
+}
+
+if ($method !== 'POST') {
     sfv_error('Methode nicht erlaubt.', 405);
 }
 
 sfv_require_csrf();
-$action = (string) ($_GET['action'] ?? '');
 
 function sfv_validate_news_image_path(string $path): ?string
 {
@@ -184,6 +197,7 @@ try {
             throw $txErr;
         }
 
+        sfv_log_admin_action($pdo, $admin, 'donations', 'offline_donation', "Offline-Spende nachgebucht: {$amountEur} € ({$storedName}, {$department}, {$visibility})");
         sfv_json(['ok' => true, 'id' => $newId], 201);
     }
 
@@ -254,6 +268,7 @@ try {
             throw $txErr;
         }
 
+        sfv_log_admin_action($pdo, $admin, 'events', 'create_event', "Arbeitseinsatz angelegt: {$title} ({$eventDate})");
         sfv_json(['ok' => true, 'event_id' => $eventId], 201);
     }
 
@@ -262,7 +277,11 @@ try {
         if ($eventId <= 0) {
             sfv_error('Ungültige Event-ID.', 400);
         }
+        $selEv = $pdo->prepare('SELECT title FROM work_events WHERE id = :id LIMIT 1');
+        $selEv->execute(['id' => $eventId]);
+        $evTitle = (string) ($selEv->fetchColumn() ?: "#{$eventId}");
         $pdo->prepare('DELETE FROM work_events WHERE id = :id')->execute(['id' => $eventId]);
+        sfv_log_admin_action($pdo, $admin, 'events', 'delete_event', "Arbeitseinsatz gelöscht: {$evTitle}");
         sfv_json(['ok' => true]);
     }
 
@@ -299,6 +318,7 @@ try {
             'sn' => $slotsNeeded,
         ]);
 
+        sfv_log_admin_action($pdo, $admin, 'events', 'add_shift', "Schicht hinzugefügt: {$title} ({$timeRange}, {$slotsNeeded} Helfer)");
         sfv_json(['ok' => true, 'shift_id' => (int) $pdo->lastInsertId()], 201);
     }
 
@@ -307,7 +327,11 @@ try {
         if ($shiftId <= 0) {
             sfv_error('Ungültige Schicht-ID.', 400);
         }
+        $selSh = $pdo->prepare('SELECT title FROM work_shifts WHERE id = :id LIMIT 1');
+        $selSh->execute(['id' => $shiftId]);
+        $shTitle = (string) ($selSh->fetchColumn() ?: "#{$shiftId}");
         $pdo->prepare('DELETE FROM work_shifts WHERE id = :id')->execute(['id' => $shiftId]);
+        sfv_log_admin_action($pdo, $admin, 'events', 'delete_shift', "Schicht gelöscht: {$shTitle}");
         sfv_json(['ok' => true]);
     }
 
@@ -345,6 +369,7 @@ try {
             'aid' => $admin['id'],
         ]);
 
+        sfv_log_admin_action($pdo, $admin, 'news', 'create_news', "Neue Meldung veröffentlicht: {$title}");
         sfv_json(['ok' => true, 'news_id' => (int) $pdo->lastInsertId()], 201);
     }
 
@@ -402,6 +427,7 @@ try {
             sfv_delete_news_image_file($oldImage);
         }
 
+        sfv_log_admin_action($pdo, $admin, 'news', 'update_news', "Meldung bearbeitet: {$title}");
         sfv_json(['ok' => true, 'news_id' => $newsId]);
     }
 
@@ -410,14 +436,17 @@ try {
         if ($newsId <= 0) {
             sfv_error('Ungültige News-ID.', 400);
         }
-        $sel = $pdo->prepare('SELECT image_path FROM news_posts WHERE id = :id LIMIT 1');
+        $sel = $pdo->prepare('SELECT title, image_path FROM news_posts WHERE id = :id LIMIT 1');
         $sel->execute(['id' => $newsId]);
-        $img = $sel->fetchColumn();
+        $newsRow = $sel->fetch();
+        $newsTitle = $newsRow ? (string) ($newsRow['title'] ?? "#{$newsId}") : "#{$newsId}";
+        $img = $newsRow ? ($newsRow['image_path'] ?? '') : '';
 
         $pdo->prepare('DELETE FROM news_posts WHERE id = :id')->execute(['id' => $newsId]);
         if (is_string($img) && $img !== '') {
             sfv_delete_news_image_file($img);
         }
+        sfv_log_admin_action($pdo, $admin, 'news', 'delete_news', "Meldung gelöscht: {$newsTitle}");
         sfv_json(['ok' => true]);
     }
 
@@ -427,6 +456,7 @@ try {
             sfv_error('Ungültige Nachrichten-ID.', 400);
         }
         $pdo->prepare('DELETE FROM contact_messages WHERE id = :id')->execute(['id' => $contactId]);
+        sfv_log_admin_action($pdo, $admin, 'settings', 'delete_contact', "Kontaktanfrage gelöscht (ID #{$contactId})");
         sfv_json(['ok' => true]);
     }
 
@@ -462,6 +492,7 @@ try {
             'id' => $campaignId,
         ]);
 
+        sfv_log_admin_action($pdo, $admin, 'donations', 'update_twingle', "twingle-Verknüpfung aktualisiert (Ziel: {$goalEur} €)");
         sfv_json(['ok' => true, 'campaign_id' => $campaignId]);
     }
 
@@ -525,6 +556,7 @@ try {
             throw $txErr;
         }
 
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'create_campaign', "Neue Förderaktion angelegt: {$title} (Ziel: {$goalEur} €)");
         sfv_json(['ok' => true, 'campaign_id' => $newCid], 201);
     }
 
@@ -584,6 +616,7 @@ try {
             'id' => $campaignId,
         ]);
 
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'update_campaign', "Förderaktion bearbeitet: {$title}");
         sfv_json(['ok' => true, 'campaign_id' => $campaignId]);
     }
 
@@ -592,9 +625,10 @@ try {
         if ($campaignId <= 0) {
             sfv_error('Ungültige Kampagnen-ID.', 400);
         }
-        $chk = $pdo->prepare('SELECT id FROM campaigns WHERE id = :id LIMIT 1');
+        $chk = $pdo->prepare('SELECT id, title FROM campaigns WHERE id = :id LIMIT 1');
         $chk->execute(['id' => $campaignId]);
-        if (!$chk->fetch()) {
+        $featRow = $chk->fetch();
+        if (!$featRow) {
             sfv_error('Förderaktion wurde nicht gefunden.', 404);
         }
 
@@ -611,6 +645,7 @@ try {
             throw $txErr;
         }
 
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'set_featured', "Hauptaktion umgestellt auf: {$featRow['title']}");
         sfv_json(['ok' => true, 'campaign_id' => $campaignId]);
     }
 
@@ -625,15 +660,17 @@ try {
             sfv_error('Mindestens eine Förderaktion muss bestehen bleiben.', 400);
         }
 
+        $deletedCampTitle = "#{$campaignId}";
         $pdo->beginTransaction();
         try {
-            $chk = $pdo->prepare('SELECT id, is_featured FROM campaigns WHERE id = :id LIMIT 1');
+            $chk = $pdo->prepare('SELECT id, title, is_featured FROM campaigns WHERE id = :id LIMIT 1');
             $chk->execute(['id' => $campaignId]);
             $row = $chk->fetch();
             if (!$row) {
                 $pdo->rollBack();
                 sfv_error('Förderaktion wurde nicht gefunden.', 404);
             }
+            $deletedCampTitle = (string) ($row['title'] ?? "#{$campaignId}");
 
             $wasFeatured = ((int) $row['is_featured']) === 1;
             $pdo->prepare('DELETE FROM campaigns WHERE id = :id')->execute(['id' => $campaignId]);
@@ -655,6 +692,7 @@ try {
             throw $txErr;
         }
 
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'delete_campaign', "Förderaktion gelöscht: {$deletedCampTitle}");
         sfv_json(['ok' => true]);
     }
 
@@ -706,6 +744,7 @@ try {
             'sort' => $nextSort,
         ]);
 
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'create_item', "Förderartikel angelegt: {$name} ({$priceEur} €, {$totalQty} Stk.)");
         sfv_json(['ok' => true, 'item_id' => (int) $pdo->lastInsertId()], 201);
     }
 
@@ -757,6 +796,7 @@ try {
             'id' => $itemId,
         ]);
 
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'update_item', "Förderartikel bearbeitet: {$name} ({$priceEur} €)");
         sfv_json(['ok' => true, 'item_id' => $itemId]);
     }
 
@@ -765,7 +805,11 @@ try {
         if ($itemId <= 0) {
             sfv_error('Ungültige Bauteil-ID.', 400);
         }
+        $selIt = $pdo->prepare('SELECT name FROM campaign_items WHERE id = :id LIMIT 1');
+        $selIt->execute(['id' => $itemId]);
+        $itemName = (string) ($selIt->fetchColumn() ?: "#{$itemId}");
         $pdo->prepare('DELETE FROM campaign_items WHERE id = :id')->execute(['id' => $itemId]);
+        sfv_log_admin_action($pdo, $admin, 'campaigns', 'delete_item', "Förderartikel gelöscht: {$itemName}");
         sfv_json(['ok' => true]);
     }
 
@@ -796,6 +840,7 @@ try {
         $upsert->execute(['k' => 'seasonal_theme', 'v' => $theme]);
         $upsert->execute(['k' => 'seasonal_greeting', 'v' => $greeting]);
 
+        sfv_log_admin_action($pdo, $admin, 'settings', 'update_theme', "Saison-Design gespeichert: {$theme}" . ($greeting !== '' ? ' (eigener Gruß aktiv)' : ''));
         sfv_json([
             'ok' => true,
             'site_settings' => [

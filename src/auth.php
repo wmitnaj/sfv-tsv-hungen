@@ -374,3 +374,124 @@ function sfv_send_password_link_mail(string $to, string $name, string $role, str
 
     return sfv_send_mail($to, $subject, $body);
 }
+
+/**
+ * Stellt sicher, dass die Tabelle admin_audit_log auch auf bestehenden DBs existiert.
+ */
+function sfv_ensure_audit_table(PDO $pdo): void
+{
+    static $done = false;
+    if ($done) {
+        return;
+    }
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS admin_audit_log (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            actor_id INT UNSIGNED DEFAULT NULL,
+            actor_name VARCHAR(120) NOT NULL,
+            category VARCHAR(40) NOT NULL,
+            action_key VARCHAR(60) NOT NULL,
+            summary VARCHAR(255) NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_audit_created (created_at),
+            INDEX idx_audit_cat (category, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+    $done = true;
+}
+
+/**
+ * Protokolliert eine schreibende Vorstands-Aktion (DSGVO-sparend: ohne Passwörter/IPs).
+ * Begrenzt die Tabelle automatisch auf die neuesten 500 Einträge.
+ */
+function sfv_log_admin_action(PDO $pdo, array $admin, string $category, string $actionKey, string $summary): void
+{
+    try {
+        sfv_ensure_audit_table($pdo);
+
+        $actorId = isset($admin['id']) ? (int) $admin['id'] : null;
+        $actorName = mb_substr(trim((string) ($admin['name'] ?? 'Admin')), 0, 120);
+        if ($actorName === '') {
+            $actorName = 'Admin';
+        }
+        $cat = mb_substr(trim($category), 0, 40);
+        $act = mb_substr(trim($actionKey), 0, 60);
+        $sum = mb_substr(trim($summary), 0, 255);
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO admin_audit_log (actor_id, actor_name, category, action_key, summary)
+             VALUES (:aid, :aname, :cat, :act, :sum)'
+        );
+        $stmt->execute([
+            'aid' => ($actorId !== null && $actorId > 0) ? $actorId : null,
+            'aname' => $actorName,
+            'cat' => $cat,
+            'act' => $act,
+            'sum' => $sum,
+        ]);
+
+        // Automatisch auf die neuesten 500 Einträge begrenzen
+        $pdo->exec(
+            'DELETE FROM admin_audit_log
+             WHERE id NOT IN (
+                 SELECT id FROM (
+                     SELECT id FROM admin_audit_log ORDER BY id DESC LIMIT 500
+                 ) AS keep_ids
+             )'
+        );
+    } catch (Throwable $e) {
+        error_log('[SFV Audit] ' . $e->getMessage());
+    }
+}
+
+/**
+ * Liest das Vorstands-Protokoll (neueste zuerst) mit optionalem Bereichs- und Textfilter.
+ */
+function sfv_fetch_audit_log(PDO $pdo, string $category = '', string $search = '', int $limit = 200): array
+{
+    sfv_ensure_audit_table($pdo);
+
+    $allowedCats = ['users', 'donations', 'campaigns', 'news', 'events', 'settings'];
+    $lim = max(1, min(500, $limit));
+    $where = [];
+    $params = [];
+
+    if ($category !== '' && in_array($category, $allowedCats, true)) {
+        $where[] = 'category = :cat';
+        $params['cat'] = $category;
+    }
+
+    $q = trim($search);
+    if ($q !== '') {
+        $where[] = '(actor_name LIKE :q1 OR summary LIKE :q2)';
+        $like = '%' . $q . '%';
+        $params['q1'] = $like;
+        $params['q2'] = $like;
+    }
+
+    $sql = 'SELECT id, actor_name, category, action_key, summary, created_at
+            FROM admin_audit_log';
+    if ($where) {
+        $sql .= ' WHERE ' . implode(' AND ', $where);
+    }
+    $sql .= ' ORDER BY id DESC LIMIT ' . $lim;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll();
+
+    $out = [];
+    foreach ($rows as $r) {
+        $out[] = [
+            'id' => (int) $r['id'],
+            'date' => date('d.m.Y H:i', strtotime((string) $r['created_at'])),
+            'actor_name' => (string) $r['actor_name'],
+            'category' => (string) $r['category'],
+            'action_key' => (string) $r['action_key'],
+            'summary' => (string) $r['summary'],
+        ];
+    }
+
+    return $out;
+}

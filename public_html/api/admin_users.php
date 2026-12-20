@@ -64,6 +64,7 @@ try {
         if ($action === 'update_role_permissions') {
             $perms = is_array($data['permissions'] ?? null) ? $data['permissions'] : [];
             $saved = sfv_save_role_permissions($pdo, $perms);
+            sfv_log_admin_action($pdo, $admin, 'users', 'update_role_permissions', 'Rollen & Rechte für Gast / Mitglied aktualisiert');
             sfv_json([
                 'ok' => true,
                 'role_permissions' => $saved,
@@ -130,6 +131,8 @@ try {
                 );
             }
 
+            sfv_log_admin_action($pdo, $admin, 'users', 'create_user', "Neuen Zugang angelegt: {$name} ({$email}) als " . sfv_role_label($role));
+
             $payload = sfv_list_users_payload($pdo);
             $payload['ok'] = true;
             $payload['user_id'] = $newId;
@@ -170,6 +173,7 @@ try {
                 'Dein SFV-Zugang wurde freigeschaltet',
                 "Hallo {$target['name']},\n\ndein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. wurde soeben durch den Vorstand freigeschaltet (Rolle: " . sfv_role_label($finalRole) . ").\n\nDu kannst dich ab sofort unter " . sfv_base_url() . "/#intern anmelden."
             );
+            sfv_log_admin_action($pdo, $admin, 'users', 'approve', "Zugang freigeschaltet: {$target['name']} ({$target['email']}) als " . sfv_role_label($finalRole));
         } elseif ($action === 'resend_invite') {
             if ($target['status'] !== 'active') {
                 sfv_error('Nur für aktive Benutzer kann ein Einladungs-Link gesendet werden.', 400);
@@ -186,23 +190,28 @@ try {
             if (!$mailSent) {
                 $fallbackLink = sfv_build_password_link($token);
             }
+            sfv_log_admin_action($pdo, $admin, 'users', 'resend_invite', "Neuen 48h-Passwort-Link erzeugt für {$target['name']} ({$target['email']})");
         } elseif ($action === 'reject') {
             if ($target['status'] !== 'pending') {
                 sfv_error('Nur wartende Registrierungen können abgelehnt werden.', 400);
             }
             $pdo->prepare('DELETE FROM users WHERE id = :id AND status = "pending"')->execute(['id' => $userId]);
+            sfv_log_admin_action($pdo, $admin, 'users', 'reject', "Registrierung abgelehnt: {$target['name']} ({$target['email']})");
         } elseif ($action === 'block') {
             if ($userId === $admin['id']) {
                 sfv_error('Du kannst deinen eigenen Admin-Zugang nicht sperren.', 400);
             }
             $pdo->prepare('UPDATE users SET status = "blocked" WHERE id = :id')->execute(['id' => $userId]);
+            sfv_log_admin_action($pdo, $admin, 'users', 'block', "Zugang gesperrt: {$target['name']} ({$target['email']})");
         } elseif ($action === 'unblock') {
             $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
+            sfv_log_admin_action($pdo, $admin, 'users', 'unblock', "Zugang wieder aktiviert: {$target['name']} ({$target['email']})");
         } elseif ($action === 'delete') {
             if ($userId === $admin['id']) {
                 sfv_error('Du kannst deinen eigenen Admin-Zugang nicht löschen.', 400);
             }
             $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $userId]);
+            sfv_log_admin_action($pdo, $admin, 'users', 'delete', "Benutzer dauerhaft gelöscht: {$target['name']} ({$target['email']})");
         } elseif ($action === 'set_role') {
             $role = (string) ($data['role'] ?? '');
             if (!in_array($role, ['guest', 'member', 'admin'], true)) {
@@ -218,6 +227,7 @@ try {
                 }
             }
             $pdo->prepare('UPDATE users SET role = :role WHERE id = :id')->execute(['role' => $role, 'id' => $userId]);
+            sfv_log_admin_action($pdo, $admin, 'users', 'set_role', "Rolle geändert: {$target['name']} → " . sfv_role_label($role));
         } else {
             sfv_error('Unbekannte Admin-Aktion.', 400);
         }
