@@ -23,9 +23,8 @@ $data = sfv_read_json();
 try {
     $pdo = sfv_db();
     $requestedItems = $data['items'] ?? [];
-    if (!is_array($requestedItems) || count($requestedItems) === 0) {
-        sfv_error('Dein Spendenkorb ist leer.', 400);
-    }
+    $customAmountEur = (int) ($data['custom_amount_eur'] ?? 0);
+    $requestedCampaignId = (int) ($data['campaign_id'] ?? 0);
 
     $department = trim((string) ($data['department'] ?? 'Allgemein'));
     if ($department === '') {
@@ -45,65 +44,87 @@ try {
         $donorName = 'Anonym';
     }
 
-    // Aktive Hauptkampagne laden
-    $camp = $pdo->query(
-        'SELECT id, title, external_form_url FROM campaigns ORDER BY is_featured DESC, FIELD(status, "active", "upcoming", "archived"), id ASC LIMIT 1'
-    )->fetch();
+    // Gewählte Kampagne laden (oder Fallback: Hauptkampagne)
+    if ($requestedCampaignId > 0) {
+        $campStmt = $pdo->prepare(
+            'SELECT id, title, status, external_form_url FROM campaigns WHERE id = :id LIMIT 1'
+        );
+        $campStmt->execute(['id' => $requestedCampaignId]);
+        $camp = $campStmt->fetch();
+    } else {
+        $camp = $pdo->query(
+            'SELECT id, title, status, external_form_url FROM campaigns ORDER BY is_featured DESC, FIELD(status, "active", "upcoming", "archived"), id ASC LIMIT 1'
+        )->fetch();
+    }
 
     if (!$camp) {
-        sfv_error('Keine aktive Spendenaktion gefunden.', 404);
+        sfv_error('Spendenaktion wurde nicht gefunden.', 404);
+    }
+    if ((string) ($camp['status'] ?? 'active') === 'archived') {
+        sfv_error('Diese Förderaktion ist bereits abgeschlossen.', 400);
     }
 
     $cid = (int) $camp['id'];
-    $catalogStmt = $pdo->prepare('SELECT id, name, price_cents, total_qty, sold_offset FROM campaign_items WHERE campaign_id = :cid');
-    $catalogStmt->execute(['cid' => $cid]);
-
-    $byId = [];
-    $byName = [];
-    foreach ($catalogStmt->fetchAll() as $row) {
-        $byId[(int) $row['id']] = $row;
-        $byName[mb_strtolower((string) $row['name'])] = $row;
-    }
-
-    // Serverseitige Preisberechnung (nie Client-Summen vertrauen!)
     $totalCents = 0;
     $totalCount = 0;
-    $summaryParts = [];
+    $itemSummary = '';
 
-    foreach ($requestedItems as $req) {
-        if (!is_array($req)) {
-            continue;
-        }
-        $qty = max(0, min(500, (int) ($req['qty'] ?? 0)));
-        if ($qty <= 0) {
-            continue;
+    if (is_array($requestedItems) && count($requestedItems) > 0) {
+        $catalogStmt = $pdo->prepare('SELECT id, name, price_cents, total_qty, sold_offset FROM campaign_items WHERE campaign_id = :cid');
+        $catalogStmt->execute(['cid' => $cid]);
+
+        $byId = [];
+        $byName = [];
+        foreach ($catalogStmt->fetchAll() as $row) {
+            $byId[(int) $row['id']] = $row;
+            $byName[mb_strtolower((string) $row['name'])] = $row;
         }
 
-        $item = null;
-        if (!empty($req['id']) && isset($byId[(int) $req['id']])) {
-            $item = $byId[(int) $req['id']];
-        } elseif (!empty($req['name'])) {
-            $key = mb_strtolower(trim((string) $req['name']));
-            if (isset($byName[$key])) {
-                $item = $byName[$key];
+        // Serverseitige Preisberechnung (nie Client-Summen vertrauen!)
+        $summaryParts = [];
+
+        foreach ($requestedItems as $req) {
+            if (!is_array($req)) {
+                continue;
             }
+            $qty = max(0, min(500, (int) ($req['qty'] ?? 0)));
+            if ($qty <= 0) {
+                continue;
+            }
+
+            $item = null;
+            if (!empty($req['id']) && isset($byId[(int) $req['id']])) {
+                $item = $byId[(int) $req['id']];
+            } elseif (!empty($req['name'])) {
+                $key = mb_strtolower(trim((string) $req['name']));
+                if (isset($byName[$key])) {
+                    $item = $byName[$key];
+                }
+            }
+
+            if (!$item) {
+                continue;
+            }
+
+            $priceCents = (int) $item['price_cents'];
+            $totalCents += $priceCents * $qty;
+            $totalCount += $qty;
+            $summaryParts[] = "{$qty}× " . $item['name'];
         }
 
-        if (!$item) {
-            continue;
+        if ($totalCents <= 0 || $totalCount <= 0) {
+            sfv_error('Keine gültigen Bauteile für diese Förderaktion im Spendenkorb gefunden.', 400);
         }
 
-        $priceCents = (int) $item['price_cents'];
-        $totalCents += $priceCents * $qty;
-        $totalCount += $qty;
-        $summaryParts[] = "{$qty}× " . $item['name'];
+        $itemSummary = mb_substr(implode(', ', $summaryParts), 0, 255);
+    } elseif ($customAmountEur >= 1 && $customAmountEur <= 1000000) {
+        $totalCents = $customAmountEur * 100;
+        $totalCount = 1;
+        $itemSummary = mb_substr('Freie Spende (' . $camp['title'] . ')', 0, 255);
+    } else {
+        sfv_error('Bitte wähle mindestens ein Bauteil oder einen Spendenbetrag (ab 1 €).', 400);
     }
 
-    if ($totalCents <= 0 || $totalCount <= 0) {
-        sfv_error('Keine gültigen Bauteile im Spendenkorb gefunden.', 400);
-    }
-
-    $itemSummary = mb_substr(implode(', ', $summaryParts), 0, 255);
     $intentCode = 'sfv_' . bin2hex(random_bytes(6));
 
     $pdo->prepare(
@@ -132,6 +153,8 @@ try {
         sfv_json([
             'ok' => true,
             'mode' => 'twingle_redirect',
+            'campaign_id' => $cid,
+            'campaign_title' => (string) $camp['title'],
             'intent_code' => $intentCode,
             'amount_eur' => $amountEur,
             'item_summary' => $itemSummary,
@@ -142,10 +165,12 @@ try {
     sfv_json([
         'ok' => true,
         'mode' => 'preview_saved',
+        'campaign_id' => $cid,
+        'campaign_title' => (string) $camp['title'],
         'intent_code' => $intentCode,
         'amount_eur' => $amountEur,
         'item_summary' => $itemSummary,
-        'message' => 'Dein Spendenpaket wurde vorgemerkt! Sobald twingle.de freigeschaltet und die Formular-URL im Vorstand-Tab eingetragen ist, öffnet sich hier automatisch das vorausgefüllte Spendenformular.',
+        'message' => 'Dein Spendenpaket wurde für „' . $camp['title'] . '“ vorgemerkt! Sobald twingle.de freigeschaltet und die Formular-URL im Vorstand-Tab eingetragen ist, öffnet sich hier automatisch das vorausgefüllte Spendenformular.',
     ], 201);
 } catch (Throwable $e) {
     error_log('[SFV API donate_intent.php] ' . $e->getMessage());

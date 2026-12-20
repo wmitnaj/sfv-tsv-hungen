@@ -22,11 +22,13 @@ try {
     )->fetchAll();
 
     // Aggregierte Spenden-Summen je Kampagne aus donations_cache
+    // Hinweis: api_cents trennt Online-Spenden von Offline-Spenden, damit offline_cents nicht doppelt gezählt wird.
     $totalsByCampaign = [];
     $totalsStmt = $pdo->query(
         'SELECT campaign_id,
                 COUNT(*) AS tx_count,
                 COALESCE(SUM(amount_cents), 0) AS total_cents,
+                COALESCE(SUM(CASE WHEN source = "api" THEN amount_cents ELSE 0 END), 0) AS api_cents,
                 COALESCE(SUM(item_count), 0) AS total_items
          FROM donations_cache
          GROUP BY campaign_id'
@@ -35,6 +37,7 @@ try {
         $totalsByCampaign[(int) $row['campaign_id']] = [
             'tx_count' => (int) $row['tx_count'],
             'total_cents' => (int) $row['total_cents'],
+            'api_cents' => (int) $row['api_cents'],
             'total_items' => (int) $row['total_items'],
         ];
     }
@@ -64,9 +67,9 @@ try {
     $featured = null;
     foreach ($campaignsRaw as $c) {
         $cid = (int) $c['id'];
-        $agg = $totalsByCampaign[$cid] ?? ['tx_count' => 0, 'total_cents' => 0, 'total_items' => 0];
+        $agg = $totalsByCampaign[$cid] ?? ['tx_count' => 0, 'total_cents' => 0, 'api_cents' => 0, 'total_items' => 0];
         $goalEur = round(((int) $c['goal_cents']) / 100, 2);
-        $raisedEur = round((((int) $c['offline_cents']) + $agg['total_cents']) / 100, 2);
+        $raisedEur = round((((int) $c['offline_cents']) + $agg['api_cents']) / 100, 2);
         $pct = $goalEur > 0 ? min(100, (int) round(($raisedEur / $goalEur) * 100)) : 0;
 
         $entry = [
@@ -232,6 +235,44 @@ try {
         ];
     }
 
+    $departmentTablesByCampaign = [];
+    $allDeptStmt = $pdo->query(
+        'SELECT campaign_id,
+                COALESCE(NULLIF(department, ""), "Allgemein") AS department,
+                COALESCE(SUM(item_count), 0) AS parts,
+                COALESCE(SUM(amount_cents), 0) AS amount_cents
+         FROM donations_cache
+         GROUP BY campaign_id, COALESCE(NULLIF(department, ""), "Allgemein")
+         ORDER BY campaign_id ASC, amount_cents DESC'
+    );
+    foreach ($allDeptStmt->fetchAll() as $d) {
+        $dcid = (int) $d['campaign_id'];
+        $departmentTablesByCampaign[$dcid][] = [
+            'department' => (string) $d['department'],
+            'parts' => (int) $d['parts'],
+            'amount_eur' => (int) round(((int) $d['amount_cents']) / 100),
+        ];
+    }
+
+    // Öffentliche Spenderwände je Kampagne — STRIKT NUR visibility = 'public'!
+    $publicWallsByCampaign = [];
+    $allWallsStmt = $pdo->query(
+        'SELECT campaign_id, donor_name, department, item_summary, amount_cents, donated_at
+         FROM donations_cache
+         WHERE visibility = "public"
+         ORDER BY campaign_id ASC, amount_cents DESC, donated_at DESC'
+    );
+    foreach ($allWallsStmt->fetchAll() as $w) {
+        $wcid = (int) $w['campaign_id'];
+        $publicWallsByCampaign[$wcid][] = [
+            'name' => (string) ($w['donor_name'] ?? ''),
+            'dept' => (string) ($w['department'] ?? 'Allgemein'),
+            'items' => (string) ($w['item_summary'] ?? 'Unterstützung'),
+            'amount' => (int) round(((int) $w['amount_cents']) / 100),
+            'date' => date('d.m.Y', strtotime((string) $w['donated_at'])),
+        ];
+    }
+
     sfv_json([
         'source' => 'mysql',
         'generated_at' => date(DATE_ATOM),
@@ -239,7 +280,9 @@ try {
         'campaigns' => $campaigns,
         'items' => $items,
         'department_table' => $departmentTable,
+        'department_tables_by_campaign' => (object) $departmentTablesByCampaign,
         'public_wall' => $publicWall,
+        'public_walls_by_campaign' => (object) $publicWallsByCampaign,
         'ticker' => $ticker,
         'news' => $news,
     ]);

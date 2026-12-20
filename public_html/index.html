@@ -198,8 +198,15 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .demo-btns{display:flex;flex-wrap:wrap;gap:8px}
 .intern-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;background:var(--soft);border:1px solid var(--edge);border-radius:18px;padding:16px 20px;margin-bottom:24px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.tab{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--mut);font:700 14.5px Archivo,sans-serif;cursor:pointer}
+.tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--mut);font:700 14.5px Archivo,sans-serif;cursor:pointer;line-height:1.1}
 .tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.basket-camp{display:inline-flex;align-items:center;gap:6px;width:100%;font-size:13px;font-weight:700;color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 28%,transparent);border-radius:10px;padding:8px 11px;margin:8px 0 4px}
+.shop-camp-stats{margin-top:16px;padding:14px 18px;border-radius:16px;background:var(--soft);border:1px solid var(--edge);max-width:560px}
+.shop-camp-stats .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;flex-wrap:wrap}
+.shop-camp-stats .bar{margin:8px 0 0;height:8px}
+.free-amount-card{grid-column:1/-1;border:1px solid var(--edge);border-radius:20px;padding:26px;background:var(--bg)}
+.free-amount-card .chips{margin:14px 0 10px}
+.free-amount-card .chips button{min-height:42px;padding:0 18px;font-size:15px}
 .event-card{border:1px solid var(--edge);border-radius:20px;padding:22px;background:var(--bg);margin-bottom:18px}
 .event-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
 .event-meta{font-size:13.5px;color:var(--g);font-weight:700}
@@ -349,10 +356,12 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 <!-- ==================== SPENDENAKTIONEN & SHOP ==================== -->
 <section class="page" id="p-shop">
   <div class="band" style="padding-bottom:28px"><div class="in head" style="margin:0">
-    <div>
-      <span style="font-size:13px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em">Aktuelle Hauptaktion · Sportförderverein</span>
-      <h1 style="margin-top:4px">Bauteil-Shop: Neues Vereinsheim</h1>
-      <p>Stelle dein Paket zusammen. Ab 250 € gibt es eine silberne, ab 1.000 € eine goldene Plakette. Die Zahlung läuft sicher über <b>twingle.de</b>.</p>
+    <div style="width:100%">
+      <span id="shopBadge" style="font-size:13px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em">Aktuelle Hauptaktion · Sportförderverein</span>
+      <h1 id="shopTitle" style="margin-top:4px">Bauteil-Shop: Neues Vereinsheim</h1>
+      <p id="shopLead">Stelle dein Paket zusammen. Ab 250 € gibt es eine silberne, ab 1.000 € eine goldene Plakette. Die Zahlung läuft sicher über <b>twingle.de</b>.</p>
+      <div class="tabs" id="shopCampSwitch" style="margin:18px 0 0;display:none"></div>
+      <div class="shop-camp-stats" id="shopCampStats" style="display:none"></div>
     </div>
   </div></div>
 
@@ -360,6 +369,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
     <div class="items" id="items"></div>
     <aside class="basket" aria-live="polite">
       <h3 style="font-size:26px">Dein Spendenkorb</h3>
+      <div class="basket-camp" id="basketCampBanner" style="display:none"></div>
       <ul id="lines"></ul>
       <div class="sum"><span>Gesamtbetrag</span><b id="sum">0 €</b></div>
 
@@ -542,7 +552,9 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
           </div>
           <form class="card" id="offlineForm">
             <h3 style="margin-bottom:6px">Offline- / Barspende nachbuchen</h3>
-            <p class="note" style="margin:0 0 10px">Addiert Barspenden oder direkte Banküberweisungen sofort zum Live-Stand des Vereinsheims.</p>
+            <p class="note" style="margin:0 0 10px">Addiert Barspenden oder direkte Banküberweisungen sofort zum Live-Stand der gewählten Förderaktion.</p>
+            <label for="oCamp">Förderaktion</label>
+            <select id="oCamp"></select>
             <label for="oName">Name des Spenders</label><input id="oName" type="text" placeholder="z. B. Vereinsfest-Kasse / Firma XY" required>
             <label for="oAmt">Betrag (€)</label><input id="oAmt" type="number" min="5" value="250" required>
             <label for="oDept">Abteilung</label>
@@ -803,6 +815,22 @@ let PENDING_USERS=[
 ];
 
 let cart=ITEMS.map(()=>0),team=TEAMS[0],myTeam=null,donorsCount=214;
+let selectedShopCampaignId=null;
+let shopItems=[];
+let shopSold=[];
+let customDonationAmt=0;
+let liveDeptTablesByCamp={};
+let liveWallsByCamp={};
+let liveIconMap={
+  brick:'<path d="M6 30h52v14H6zM6 44h52v12H6zM19 30v14M45 30v14M32 44v12"/><path d="M14 18h40v12H14zM32 18v12" opacity=".5"/>',
+  roof:'<path d="M6 46L32 14l26 32"/><path d="M14 38h36M20 30h24M26 22h12"/>',
+  window:'<rect x="14" y="10" width="36" height="44" rx="2"/><path d="M32 10v44M14 32h36"/><path d="M19 27l8-12" opacity=".5"/>',
+  bench:'<path d="M8 36h48M12 36v14M52 36v14M8 30h48"/><path d="M16 12v18M28 12v18M40 12v18M52 12v18" opacity=".5"/>',
+  shower:'<path d="M20 56V14h18v6"/><path d="M30 20h16l-3 6H33z"/><path d="M34 32l-2 6M40 32v8M46 32l2 6" opacity=".6"/>',
+  chair:'<path d="M22 8v30h22M22 38v18M44 38v18M22 30h22"/>',
+  trophy:'<rect x="14" y="6" width="36" height="52" rx="2"/><path d="M14 40h36"/><path d="M25 16h14v6a7 7 0 0 1-14 0zM32 29v4M27 34h10"/>',
+  bar:'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>'
+};
 let currentUser=null; // {id?, name, email?, role: 'member'|'admin'}
 let authBackendActive=false;
 let csrfToken='';
@@ -856,45 +884,170 @@ function renderTicker(){
   $('tickerTrack').innerHTML=items+items;
 }
 
-const card=(it,i,full)=>{
-  const left=it[2]-sold[i];
-  const pct=it[2]>0?Math.min(100,sold[i]/it[2]*100):0;
-  return `<div class="item"><div class="ic">${I(it[3])}</div><h3>${esc(it[0])}</h3><div class="pr">${fmt(it[1])}</div><div class="stock"><i><b style="width:${pct}%"></b></i>${left>0?`noch ${left.toLocaleString('de-DE')} von ${it[2].toLocaleString('de-DE')} frei`:'vergriffen'}</div>${full?`<div class="qty"><button data-d="-1" data-i="${i}" aria-label="${esc(it[0])} weniger">−</button><span id="q${i}">${cart[i]}</span><button data-d="1" data-i="${i}" aria-label="${esc(it[0])} mehr">+</button></div>`:`<div class="qty"><button class="add" data-add="${i}">In den Korb</button></div>`}</div>`;
+const getActiveShopCampaign=()=>{
+  if(liveCampaignsData.length){
+    const bySel=liveCampaignsData.find(c=>Number(c.id)===Number(selectedShopCampaignId));
+    if(bySel)return bySel;
+    const feat=liveCampaignsData.find(c=>c.is_featured);
+    if(feat)return feat;
+    return liveCampaignsData[0];
+  }
+  return featuredCampaignData;
+};
+
+const getShopItems=()=>liveCampaignsData.length?shopItems:ITEMS;
+const getShopSold=()=>liveCampaignsData.length?shopSold:sold;
+
+function syncShopHeader(){
+  const camp=getActiveShopCampaign();
+  const badge=$('shopBadge'),title=$('shopTitle'),lead=$('shopLead');
+  const sw=$('shopCampSwitch'),stats=$('shopCampStats'),banner=$('basketCampBanner');
+  const selectable=liveCampaignsData.filter(c=>c.status!=='archived');
+  if(sw){
+    if(selectable.length>1){
+      sw.style.display='flex';
+      sw.innerHTML=selectable.map(c=>`<button type="button" class="tab${camp&&Number(c.id)===Number(camp.id)?' on':''}" onclick="selectShopCampaign(${c.id})">${c.is_featured?'★ ':''}${esc(c.title)}</button>`).join('');
+    }else{
+      sw.style.display='none';
+      sw.innerHTML='';
+    }
+  }
+  if(camp){
+    if(badge)badge.textContent=camp.is_featured?'Aktuelle Hauptaktion · Sportförderverein':'Förderaktion · Sportförderverein';
+    if(title)title.textContent=(camp.items&&camp.items.length?'Bauteil-Shop: ':'Spendenaktion: ')+camp.title;
+    if(lead)lead.innerHTML=(camp.subtitle?esc(camp.subtitle)+' ':'')+'Die Zahlung läuft sicher über <b>twingle.de</b> (inkl. Spendenquittung).';
+    if(stats){
+      const rEur=Math.round(camp.raised_eur||0),gEur=Math.round(camp.goal_eur||0),pct=Math.min(100,Math.round(camp.pct||0));
+      stats.style.display='block';
+      stats.innerHTML=`<div class="row"><span><b>${fmt(rEur)}</b> von ${fmt(gEur)} erreicht</span><span style="color:var(--g);font-weight:700">${pct} %</span></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+    }
+    if(banner){
+      banner.style.display='inline-flex';
+      banner.textContent='Für Aktion: '+camp.title;
+    }
+  }else{
+    if(stats)stats.style.display='none';
+    if(banner)banner.style.display='none';
+  }
+}
+
+window.selectShopCampaign=(campId,keepHash)=>{
+  const camp=liveCampaignsData.find(c=>Number(c.id)===Number(campId));
+  if(!camp)return;
+  selectedShopCampaignId=Number(camp.id);
+  shopItems=(Array.isArray(camp.items)?camp.items:[]).map(it=>[it.name,it.price,it.total,liveIconMap[it.icon_key]||liveIconMap.brick,it.id]);
+  shopSold=(Array.isArray(camp.items)?camp.items:[]).map(it=>it.sold);
+  cart=shopItems.map(()=>0);
+  customDonationAmt=0;
+  if($('thx'))$('thx').innerHTML='';
+  syncShopHeader();
+  renderShop();renderCart();renderTable();renderWall();
+  if(!keepHash && camp.slug){
+    const targetHash=camp.is_featured?'#shop':'#shop/'+encodeURIComponent(camp.slug);
+    if(location.hash!==targetHash)history.replaceState(null,'',targetHash);
+  }
+};
+
+window.setCustomAmount=val=>{
+  customDonationAmt=Math.max(0,Math.min(1000000,Math.round(Number(val)||0)));
+  const inp=$('customAmtInput');
+  if(inp && document.activeElement!==inp)inp.value=customDonationAmt>0?String(customDonationAmt):'';
+  document.querySelectorAll('.free-amount-card .chips button').forEach(btn=>{
+    const v=Number(btn.dataset.amt||0);
+    btn.setAttribute('aria-pressed',v===customDonationAmt?'true':'false');
+  });
+  renderCart();
+};
+
+const card=(it,i,full,sArr)=>{
+  const arr=sArr||sold;
+  const left=it[2]-arr[i];
+  const pct=it[2]>0?Math.min(100,arr[i]/it[2]*100):0;
+  return `<div class="item"><div class="ic">${I(it[3])}</div><h3>${esc(it[0])}</h3><div class="pr">${fmt(it[1])}</div><div class="stock"><i><b style="width:${pct}%"></b></i>${left>0?`noch ${left.toLocaleString('de-DE')} von ${it[2].toLocaleString('de-DE')} frei`:'vergriffen'}</div>${full?`<div class="qty"><button data-d="-1" data-i="${i}" aria-label="${esc(it[0])} weniger">−</button><span id="q${i}">${cart[i]||0}</span><button data-d="1" data-i="${i}" aria-label="${esc(it[0])} mehr">+</button></div>`:`<div class="qty"><button class="add" data-add="${i}">In den Korb</button></div>`}</div>`;
 };
 const renderShop=()=>{
-  $('items').innerHTML=ITEMS.map((it,i)=>card(it,i,1)).join('')||'<p class="note">Für diese Aktion wurden noch keine Bauteile oder Spendenpakete angelegt.</p>';
+  const curItems=getShopItems(),curSold=getShopSold();
+  if(curItems.length){
+    $('items').innerHTML=curItems.map((it,i)=>card(it,i,1,curSold)).join('');
+  }else{
+    const camp=getActiveShopCampaign();
+    const presets=[10,25,50,100,250];
+    $('items').innerHTML=`<div class="free-amount-card">
+      <h3 style="font-size:26px">Freier Spendenbetrag</h3>
+      <p class="note" style="margin-top:6px;font-size:15px">Für <b>${esc(camp?camp.title:'diese Aktion')}</b> sind aktuell keine einzelnen Bauteile angelegt – unterstütze sie einfach direkt mit deinem Wunschbetrag:</p>
+      <div class="chips">${presets.map(p=>`<button type="button" data-amt="${p}" aria-pressed="${customDonationAmt===p}" onclick="setCustomAmount(${p})">${fmt(p)}</button>`).join('')}</div>
+      <label for="customAmtInput">Oder eigenen Betrag eingeben (€)</label>
+      <input id="customAmtInput" type="number" min="1" max="1000000" step="1" placeholder="z. B. 75" value="${customDonationAmt>0?customDonationAmt:''}" oninput="setCustomAmount(this.value)" style="max-width:240px">
+      <p class="note" style="margin-top:12px">Tipp für den Vorstand: Unter <i>Intern → Vorstand / Admin</i> könnt ihr bei Bedarf jederzeit eigene Spendenpakete oder Bauteile für diese Aktion ergänzen.</p>
+    </div>`;
+  }
   const teaserIdx=ITEMS.length>=8?[0,2,3,7]:ITEMS.map((_,i)=>i).slice(0,4);
-  $('teaser').innerHTML=teaserIdx.map(i=>card(ITEMS[i],i,0)).join('');
+  $('teaser').innerHTML=teaserIdx.map(i=>card(ITEMS[i],i,0,sold)).join('');
 };
-const cartSum=()=>ITEMS.reduce((a,it,i)=>a+cart[i]*it[1],0);
+const cartSum=()=>{
+  const curItems=getShopItems();
+  return curItems.length?curItems.reduce((a,it,i)=>a+(cart[i]||0)*it[1],0):customDonationAmt;
+};
 
 function renderCart(){
-  const s=cartSum(),n=cart.reduce((a,b)=>a+b,0);
-  ITEMS.forEach((_,i)=>{const q=$('q'+i);if(q)q.textContent=cart[i]});
+  const curItems=getShopItems();
+  const s=cartSum();
+  const n=curItems.length?cart.reduce((a,b)=>a+b,0):(customDonationAmt>0?1:0);
+  if(curItems.length){
+    curItems.forEach((_,i)=>{const q=$('q'+i);if(q)q.textContent=cart[i]||0});
+  }
   $('cc').textContent=n;
-  $('lines').innerHTML=ITEMS.map((it,i)=>cart[i]?`<li><span>${cart[i]} × ${it[0]}</span><b>${fmt(cart[i]*it[1])}</b></li>`:'').join('')||'<li style="color:var(--mut)">Noch leer. Tippe auf + bei einem Bauteil.</li>';
+  if(curItems.length){
+    $('lines').innerHTML=curItems.map((it,i)=>cart[i]?`<li><span>${cart[i]} × ${esc(it[0])}</span><b>${fmt(cart[i]*it[1])}</b></li>`:'').join('')||'<li style="color:var(--mut)">Noch leer. Tippe auf + bei einem Bauteil.</li>';
+  }else{
+    const camp=getActiveShopCampaign();
+    $('lines').innerHTML=customDonationAmt>0
+      ? `<li><span>Freie Spende (${esc(camp?camp.title:'Aktion')})</span><b>${fmt(customDonationAmt)}</b></li>`
+      : '<li style="color:var(--mut)">Wähle links einen Spendenbetrag aus.</li>';
+  }
   $('sum').textContent=fmt(s);
   const [t,tn]=tierOf(s),vis=$('vis').value;
   $('plq').className='plq t'+t;
   $('tier').textContent=t?`${tn} · ${vis==='public'?'Öffentliche Spenderwand':vis==='internal'?'Nur interne SFV-Liste':'Anonym'}`:tn;
   $('pn').textContent=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Dein Name');
-  $('pd').textContent=n?`spendet für ${team}`:'Leg ein Bauteil in den Korb';
-  $('pay').disabled=!n;
+  $('pd').textContent=s>0?`spendet für ${team}`:(curItems.length?'Leg ein Bauteil in den Korb':'Wähle einen Betrag');
+  $('pay').disabled=s<=0;
 }
 
 function renderTable(){
-  const rows=TEAMS.map(t=>[t,...teamBase[t]]).sort((a,b)=>b[2]-a[2]);
+  const camp=getActiveShopCampaign();
+  const nextTeams={};
+  TEAMS.forEach(t=>nextTeams[t]=[0,0]);
+  if(camp && liveCampaignsData.length){
+    const tbl=liveDeptTablesByCamp[String(camp.id)]||[];
+    tbl.forEach(row=>{nextTeams[row.department]=[row.parts,row.amount_eur];});
+  }else{
+    TEAMS.forEach(t=>{if(teamBase[t])nextTeams[t]=teamBase[t];});
+  }
+  const rows=TEAMS.map(t=>[t,...nextTeams[t]]).sort((a,b)=>b[2]-a[2]);
   const max=Math.max(1,rows.length?rows[0][2]:1);
   $('tab').innerHTML=rows.map((r,i)=>`<tr${r[0]===myTeam?' class="me"':''}><td class="pl">${i+1}</td><td><b>${esc(r[0])}</b></td><td class="n">${r[1]}</td><td class="n">${fmt(r[2])}</td><td class="hide"><div class="mbar"><i style="width:${r[2]/max*100}%"></i></div></td></tr>`).join('');
-  $('lead').textContent=rows.length?rows[0][0]:'—';
+  if(featuredCampaignData && liveCampaignsData.length){
+    const featTbl=liveDeptTablesByCamp[String(featuredCampaignData.id)]||[];
+    const leadRow=featTbl.slice().sort((a,b)=>b.amount_eur-a.amount_eur)[0];
+    $('lead').textContent=leadRow?leadRow.department:(rows[0]?rows[0][0]:'—');
+  }else{
+    $('lead').textContent=rows.length?rows[0][0]:'—';
+  }
 }
 
 function renderWall(){
-  const pub=livePublicWall!==null?livePublicWall:DONATIONS.filter(d=>d.vis==='public');
-  $('wall').innerHTML=pub.map(w=>{
+  const camp=getActiveShopCampaign();
+  let pub;
+  if(camp && liveCampaignsData.length){
+    pub=liveWallsByCamp[String(camp.id)]||[];
+  }else{
+    pub=livePublicWall!==null?livePublicWall:DONATIONS.filter(d=>d.vis==='public');
+  }
+  $('wall').innerHTML=pub.length?pub.map(w=>{
     const [t,tn]=tierOf(w.amount);
     return `<div class="plq t${t}"><div class="tier">${tn}</div><div class="nm">${esc(w.name)}</div><div class="ds">${esc(w.dept)} · ${fmt(w.amount)}</div></div>`;
-  }).join('');
+  }).join(''):'<p class="note">Für diese Förderaktion gibt es noch keine öffentlichen Spender-Einträge.</p>';
 }
 
 function renderBoard(){
@@ -1300,40 +1453,52 @@ window.exportCSV=()=>{
 /* ---- EVENTS & ROUTING ---- */
 $('team').innerHTML=TEAMS.map(t=>`<button type="button" aria-pressed="${t==team}">${t}</button>`).join('');
 $('team').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;team=b.textContent;[...$('team').children].forEach(x=>x.setAttribute('aria-pressed',x==b));renderCart()});
-$('items').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const i=+b.dataset.i;cart[i]=Math.max(0,Math.min(ITEMS[i][2]-sold[i],cart[i]+ +b.dataset.d));renderCart();if(+b.dataset.d>0)toast(ITEMS[i][0]+' im Korb')});
-$('teaser').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;const i=+a.dataset.add;cart[i]=Math.min(ITEMS[i][2]-sold[i],cart[i]+1);renderCart();toast(ITEMS[i][0]+' im Korb');location.hash='shop'});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const i=+b.dataset.i;const curItems=getShopItems(),curSold=getShopSold();cart[i]=Math.max(0,Math.min(curItems[i][2]-curSold[i],(cart[i]||0)+ +b.dataset.d));renderCart();if(+b.dataset.d>0)toast(curItems[i][0]+' im Korb')});
+$('teaser').addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(!a)return;const i=+a.dataset.add;if(featuredCampaignData && liveCampaignsData.length && Number(selectedShopCampaignId)!==Number(featuredCampaignData.id)){selectShopCampaign(featuredCampaignData.id,true);}const curItems=getShopItems(),curSold=getShopSold();cart[i]=Math.min(curItems[i][2]-curSold[i],(cart[i]||0)+1);renderCart();toast(curItems[i][0]+' im Korb');location.hash='shop'});
 $('nm').addEventListener('input',renderCart);
 $('vis').addEventListener('change',renderCart);
 
 let featuredCampaignData=null;
 
 $('pay').addEventListener('click',async()=>{
-  const s=cartSum(),n=cart.reduce((a,b)=>a+b,0),vis=$('vis').value;
+  const curItems=getShopItems();
+  const camp=getActiveShopCampaign();
+  const s=cartSum(),n=curItems.length?cart.reduce((a,b)=>a+b,0):(customDonationAmt>0?1:0),vis=$('vis').value;
   const nm=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Anonym');
-  const selectedItems=ITEMS.map((it,i)=>cart[i]?{id:it[4]||undefined,name:it[0],qty:cart[i]}:null).filter(Boolean);
-  const summary=ITEMS.map((it,i)=>cart[i]?`${cart[i]}× ${it[0]}`:'').filter(Boolean).join(', ');
+  const selectedItems=curItems.length?curItems.map((it,i)=>cart[i]?{id:it[4]||undefined,name:it[0],qty:cart[i]}:null).filter(Boolean):[];
+  const summary=curItems.length?curItems.map((it,i)=>cart[i]?`${cart[i]}× ${it[0]}`:'').filter(Boolean).join(', '):`Freie Spende (${camp?camp.title:'Aktion'})`;
 
-  if(authBackendActive && selectedItems.length){
+  if(authBackendActive && s>0){
     const btn=$('pay');
     btn.disabled=true;
     try{
+      const payload={
+        campaign_id:camp?Number(camp.id):0,
+        items:selectedItems,
+        department:team,
+        donor_name:nm,
+        visibility:vis
+      };
+      if(!selectedItems.length && customDonationAmt>0)payload.custom_amount_eur=customDonationAmt;
       const res=await fetch('./api/donate_intent.php',{
         method:'POST',credentials:'same-origin',
         headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
-        body:JSON.stringify({items:selectedItems,department:team,donor_name:nm,visibility:vis})
+        body:JSON.stringify(payload)
       });
       const data=await res.json();
       if(!res.ok){toast(data.error||'Spendenpaket konnte nicht vorbereitet werden.');btn.disabled=false;return;}
+      const targetName=data.campaign_title||(camp?camp.title:'Förderaktion');
       if(data.mode==='twingle_redirect' && data.redirect_url){
-        $('thx').innerHTML=`<div class="thanks"><b>Fast geschafft, ${esc(nm)}!</b> Dein Paket (${fmt(data.amount_eur)}, Kennung <code>${esc(data.intent_code)}</code>) wurde vorbereitet.<div style="margin-top:10px"><a class="btn" href="${esc(data.redirect_url)}" target="_blank" rel="noopener">Jetzt sicher bei twingle.de zahlen →</a></div></div>`;
+        $('thx').innerHTML=`<div class="thanks"><b>Fast geschafft, ${esc(nm)}!</b> Dein Paket für <b>${esc(targetName)}</b> (${fmt(data.amount_eur)}, Kennung <code>${esc(data.intent_code)}</code>) wurde vorbereitet.<div style="margin-top:10px"><a class="btn" href="${esc(data.redirect_url)}" target="_blank" rel="noopener">Jetzt sicher bei twingle.de zahlen →</a></div></div>`;
         toast('Weiterleitung zu twingle.de bereit!');
       } else {
-        $('thx').innerHTML=`<div class="thanks"><b>Vorgemerkt, ${esc(nm)}!</b> ${esc(data.message)}<br><small style="opacity:.85">Vormerk-Kennung (tw_cid): <code>${esc(data.intent_code)}</code> · Betrag: ${fmt(data.amount_eur)}</small></div>`;
+        $('thx').innerHTML=`<div class="thanks"><b>Vorgemerkt für „${esc(targetName)}“, ${esc(nm)}!</b> ${esc(data.message)}<br><small style="opacity:.85">Vormerk-Kennung (tw_cid): <code>${esc(data.intent_code)}</code> · Betrag: ${fmt(data.amount_eur)}</small></div>`;
         confetti();
         toast('Spendenpaket für twingle.de vorgemerkt!');
       }
       cart=cart.map(()=>0);
-      renderCart();
+      customDonationAmt=0;
+      renderShop();renderCart();
     }catch(_e){
       toast('Verbindungsfehler beim Vorbereiten der Spende.');
       btn.disabled=false;
@@ -1341,7 +1506,7 @@ $('pay').addEventListener('click',async()=>{
     return;
   }
 
-  ITEMS.forEach((_,i)=>sold[i]+=cart[i]);
+  ITEMS.forEach((_,i)=>sold[i]+=cart[i]||0);
   teamBase[team][0]+=n;teamBase[team][1]+=s;myTeam=team;donorsCount++;
   if(livePublicWall!==null && vis==='public'){livePublicWall.unshift({name:nm,dept:team,items:summary,amount:s,date:'14.12.2026'});}
   if(liveTicker!==null && vis==='public'){liveTicker.unshift({name:nm,dept:team,items:summary,amount:s,date:'14.12.2026'});}
@@ -1436,12 +1601,14 @@ $('regForm').addEventListener('submit',async e=>{
 $('offlineForm').addEventListener('submit',async e=>{
   e.preventDefault();
   const amt=Number($('oAmt').value)||0,nm=$('oName').value.trim(),dp=$('oDept').value,vs=$('oVis').value;
+  const campSel=$('oCamp');
+  const reqCid=campSel&&campSel.value?Number(campSel.value):0;
   if(authBackendActive){
     try{
       const res=await fetch('./api/admin_content.php?action=offline_donation',{
         method:'POST',credentials:'same-origin',
         headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
-        body:JSON.stringify({donor_name:nm,amount_eur:amt,department:dp,visibility:vs,item_summary:'Offline-/Barspende',item_count:1})
+        body:JSON.stringify({campaign_id:reqCid,donor_name:nm,amount_eur:amt,department:dp,visibility:vs,item_summary:'Offline-/Barspende',item_count:1})
       });
       const data=await res.json();
       if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
@@ -1884,6 +2051,12 @@ const show=pg=>{
 };
 const route=()=>{
   const h=(location.hash||'#start').slice(1);
+  if(h.startsWith('shop/')){
+    const slug=decodeURIComponent(h.slice(5));
+    const match=liveCampaignsData.find(c=>c.slug===slug);
+    if(match)selectShopCampaign(match.id,true);
+    show('shop');scrollTo(0,0);return;
+  }
   if(h==='tabelle'){show('shop');setTimeout(()=>$('tabelle').scrollIntoView({behavior:'smooth'}),40);return}
   if(h==='kontaktBlock'){show('verein');setTimeout(()=>$('kontaktBlock').scrollIntoView({behavior:'smooth'}),40);return}
   show($('p-'+h)?h:'start');scrollTo(0,0);
@@ -1925,16 +2098,7 @@ async function loadLiveData(){
     const data=await res.json();
     if(!data||data.source!=='mysql')return;
 
-    const iconMap={
-      brick:'<path d="M6 30h52v14H6zM6 44h52v12H6zM19 30v14M45 30v14M32 44v12"/><path d="M14 18h40v12H14zM32 18v12" opacity=".5"/>',
-      roof:'<path d="M6 46L32 14l26 32"/><path d="M14 38h36M20 30h24M26 22h12"/>',
-      window:'<rect x="14" y="10" width="36" height="44" rx="2"/><path d="M32 10v44M14 32h36"/><path d="M19 27l8-12" opacity=".5"/>',
-      bench:'<path d="M8 36h48M12 36v14M52 36v14M8 30h48"/><path d="M16 12v18M28 12v18M40 12v18M52 12v18" opacity=".5"/>',
-      shower:'<path d="M20 56V14h18v6"/><path d="M30 20h16l-3 6H33z"/><path d="M34 32l-2 6M40 32v8M46 32l2 6" opacity=".6"/>',
-      chair:'<path d="M22 8v30h22M22 38v18M44 38v18M22 30h22"/>',
-      trophy:'<rect x="14" y="6" width="36" height="52" rx="2"/><path d="M14 40h36"/><path d="M25 16h14v6a7 7 0 0 1-14 0zM32 29v4M27 34h10"/>',
-      bar:'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>'
-    };
+    const iconMap=liveIconMap;
 
     if(data.featured_campaign){
       featuredCampaignData=data.featured_campaign;
@@ -1954,7 +2118,6 @@ async function loadLiveData(){
         ITEMS.push([it.name,it.price,it.total,iconMap[it.icon_key]||iconMap.brick,it.id]);
         sold.push(it.sold);
       });
-      cart=ITEMS.map(()=>0);
       const itemsSum=ITEMS.reduce((s,it,i)=>s+sold[i]*it[1],0);
       if(data.featured_campaign && typeof data.featured_campaign.raised_eur==='number'){
         offlineTotal=Math.max(0,Math.round(data.featured_campaign.raised_eur-itemsSum));
@@ -1971,6 +2134,7 @@ async function loadLiveData(){
           archived:['Abgeschlossen · 100 %','done']
         };
         const [stLabel,stCls]=statusMap[c.status]||['Aktiv',''];
+        const href=c.status==='active'?(c.is_featured?'#shop':'#shop/'+encodeURIComponent(c.slug)):'#aktuelles';
         CAMPAIGNS.push({
           status:stLabel,
           cls:stCls,
@@ -1978,10 +2142,42 @@ async function loadLiveData(){
           desc:c.subtitle||'',
           pct:c.pct||0,
           meta:`${fmt(Math.round(c.raised_eur||0))} / ${fmt(Math.round(c.goal_eur||0))}`,
-          cta:c.status==='active'?'Zum Shop →':c.status==='archived'?'Erfolgsbericht →':'In Vorbereitung',
-          href:c.status==='active'?'#shop':'#aktuelles'
+          cta:c.status==='active'?'Zum Shop / Spenden →':c.status==='archived'?'Erfolgsbericht →':'In Vorbereitung',
+          href
         });
       });
+
+      const oCamp=$('oCamp');
+      if(oCamp){
+        const prevO=oCamp.value;
+        oCamp.innerHTML=liveCampaignsData.map(c=>`<option value="${c.id}">${esc(c.title)}${c.is_featured?' ★':''}</option>`).join('');
+        if(prevO && liveCampaignsData.some(c=>String(c.id)===String(prevO)))oCamp.value=prevO;
+        else if(featuredCampaignData)oCamp.value=String(featuredCampaignData.id);
+      }
+
+      // Falls URL bereits auf #shop/<slug> zeigt, genau diese Kampagne wählen
+      const h=(location.hash||'').slice(1);
+      if(h.startsWith('shop/')){
+        const slug=decodeURIComponent(h.slice(5));
+        const match=liveCampaignsData.find(c=>c.slug===slug);
+        if(match)selectedShopCampaignId=Number(match.id);
+      }
+      if(!selectedShopCampaignId || !liveCampaignsData.some(c=>Number(c.id)===Number(selectedShopCampaignId))){
+        selectedShopCampaignId=featuredCampaignData?Number(featuredCampaignData.id):(liveCampaignsData[0]?Number(liveCampaignsData[0].id):null);
+      }
+      const activeCamp=getActiveShopCampaign();
+      if(activeCamp){
+        shopItems=(Array.isArray(activeCamp.items)?activeCamp.items:[]).map(it=>[it.name,it.price,it.total,iconMap[it.icon_key]||iconMap.brick,it.id]);
+        shopSold=(Array.isArray(activeCamp.items)?activeCamp.items:[]).map(it=>it.sold);
+        cart=shopItems.map(()=>0);
+      }
+    }
+
+    if(data.department_tables_by_campaign && typeof data.department_tables_by_campaign==='object'){
+      liveDeptTablesByCamp=data.department_tables_by_campaign;
+    }
+    if(data.public_walls_by_campaign && typeof data.public_walls_by_campaign==='object'){
+      liveWallsByCamp=data.public_walls_by_campaign;
     }
 
     if(Array.isArray(data.department_table)){
@@ -2015,7 +2211,7 @@ async function loadLiveData(){
         :'<b>● Live aus MySQL-Datenbank</b> · twingle.de bereit';
     }
 
-    renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
+    syncShopHeader();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
     if(currentUser && currentUser.role==='admin'){
       renderAdminCampaigns();
       renderAdminItems();

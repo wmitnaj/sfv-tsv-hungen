@@ -140,9 +140,19 @@ try {
         $amountCents = $amountEur * 100;
         $storedName = $visibility === 'anonymous' ? 'Anonym' : $donorName;
 
-        $cid = (int) $pdo->query('SELECT id FROM campaigns ORDER BY is_featured DESC, id ASC LIMIT 1')->fetchColumn();
-        if ($cid <= 0) {
-            sfv_error('Keine aktive Spendenaktion vorhanden.', 400);
+        $reqCid = (int) ($data['campaign_id'] ?? 0);
+        if ($reqCid > 0) {
+            $chkCamp = $pdo->prepare('SELECT id FROM campaigns WHERE id = :id LIMIT 1');
+            $chkCamp->execute(['id' => $reqCid]);
+            $cid = (int) $chkCamp->fetchColumn();
+            if ($cid <= 0) {
+                sfv_error('Ausgewählte Förderaktion wurde nicht gefunden.', 404);
+            }
+        } else {
+            $cid = (int) $pdo->query('SELECT id FROM campaigns ORDER BY is_featured DESC, id ASC LIMIT 1')->fetchColumn();
+            if ($cid <= 0) {
+                sfv_error('Keine aktive Spendenaktion vorhanden.', 400);
+            }
         }
 
         $pdo->beginTransaction();
