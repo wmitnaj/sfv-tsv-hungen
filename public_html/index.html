@@ -347,6 +347,23 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 .cart-fab .fab-badge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;border:2px solid var(--bg);font:800 12.5px/1 Archivo,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.28)}
 .cart-fab .fab-badge.bump{animation:bump .38s cubic-bezier(.2,1.4,.3,1)}
 
+/* Admin Help & Info-Tooltips */
+.admin-help{margin-bottom:16px;border:1px solid var(--edge);border-left:3px solid var(--g);border-radius:14px;background:var(--soft);color:var(--ink);overflow:hidden}
+.admin-help summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:13.5px;user-select:none}
+.admin-help summary::-webkit-details-marker{display:none}
+.admin-help summary .ah-chev{font-size:12px;font-weight:600;color:var(--acc-ink);transition:transform .2s;white-space:nowrap}
+.admin-help[open] summary{border-bottom:1px solid var(--edge)}
+.admin-help[open] summary .ah-chev{transform:rotate(180deg)}
+.admin-help .ah-body{padding:12px 16px 14px;font-size:13.5px;line-height:1.55;color:var(--mut)}
+.admin-help ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.admin-help li b,.admin-help li strong{color:var(--ink)}
+.info-tip{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:999px;border:1px solid color-mix(in srgb,var(--g) 45%,var(--edge));background:color-mix(in srgb,var(--g) 12%,var(--soft));color:var(--acc-ink);font:800 11.5px/1 Archivo,sans-serif;cursor:pointer;vertical-align:middle;margin-left:5px;padding:0;flex:0 0 auto;transition:background .15s,transform .15s,color .15s}
+.info-tip:hover,.info-tip:focus-visible{background:var(--g);color:#fff;border-color:var(--g)}
+.info-popover{position:fixed;z-index:120;max-width:min(320px,calc(100vw - 24px));background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--g) 45%,var(--edge));border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;box-shadow:0 18px 42px -10px rgba(0,0,0,.45);display:none}
+.info-popover.open{display:block;animation:pageIn .18s ease-out}
+.info-popover-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;font-weight:800;font-size:13px;color:var(--acc-ink)}
+.info-popover-close{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
+
 @media(max-width:1160px){.shop,.shop-head-grid{grid-template-columns:minmax(0,1fr) 340px;gap:22px}nav a{font-size:14px;padding:8px 10px}nav a.cart{padding:8px 13px}}
 @media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}.cart-fab{display:inline-flex}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:980px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
@@ -718,6 +735,18 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
           <div class="admin-panels">
             <!-- Panel 1: Mitglieder -->
             <div class="admin-panel on" id="ap-users">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>Wartende Nutzer-Freischaltungen:</b> Wer sich selbst registriert hat, landet erst hier. Erst nach Klick auf „Als Mitglied“ oder „Als Gast“ kann die Person sich einloggen.</li>
+                    <li><b>Rollen-Auswahl in der Tabelle:</b> Über das Dropdown kannst du aktive Personen jederzeit zwischen <i>Gast / Helfer</i>, <i>SFV-Mitglied</i> und <i>Admin</i> umstellen.</li>
+                    <li><b>✉️ Passwort-Link:</b> Schickt der Person einen einmaligen Link per E-Mail (48 Stunden gültig), mit dem sie ihr Passwort selbst festlegen oder zurücksetzen kann – ganz ohne Passwort per WhatsApp.</li>
+                    <li><b>Sperren vs. Löschen (DSGVO):</b> „Sperren“ pausiert den Zugang vorübergehend; „Löschen“ entfernt das Konto dauerhaft.</li>
+                    <li><b>Neues Mitglied / Admin direkt anlegen:</b> Legt das Konto sofort als „Aktiv“ an und verschickt automatisch einen 48h-Einladungslink.</li>
+                  </ul>
+                </div>
+              </details>
               <div class="card">
                 <h3 style="margin-bottom:10px">Wartende Nutzer-Freischaltungen</h3>
                 <p class="note" style="margin:0 0 12px">Neue Registrierungen können erst nach Klick auf „Freischalten“ den internen Bereich sehen.</p>
@@ -728,7 +757,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                 <h3 style="margin-bottom:10px">Alle registrierten Mitglieder</h3>
                 <div class="tblwrap">
                   <table>
-                    <thead><tr><th>Name</th><th>E-Mail</th><th>Abteilung</th><th>Rolle</th><th>Status</th><th>Aktionen</th></tr></thead>
+                    <thead><tr><th>Name</th><th>E-Mail</th><th>Abteilung</th><th>Rolle</th><th>Status</th><th>Aktionen <button type="button" class="info-tip" data-title="Aktionen in der Mitgliederliste" data-tip="Sperren: Zugang pausieren (jederzeit wieder aktivierbar). Rollen-Dropdown: Rechte sofort ändern. ✉️ Passwort-Link: sendet einen einmaligen 48h-Link per E-Mail, damit die Person ihr Passwort selbst neu setzen kann. Löschen: entfernt das Konto dauerhaft (DSGVO)." aria-label="Hilfe zu Aktionen">i</button></th></tr></thead>
                     <tbody id="allUsersBody"></tbody>
                   </table>
                 </div>
@@ -753,7 +782,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                         </div>
                       </div>
                     </div>
-                    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;font-size:13.5px"><input type="checkbox" id="cuManualPw" style="width:auto;margin:0"> Optional: Start-Passwort manuell vergeben (statt Einladungs-Link)</label>
+                    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;font-size:13.5px"><input type="checkbox" id="cuManualPw" style="width:auto;margin:0"> <span>Optional: Start-Passwort manuell vergeben (statt Einladungs-Link) <button type="button" class="info-tip" data-title="Einladungs-Link vs. Start-Passwort" data-tip="Empfohlen (Haken aus): Die Person bekommt automatisch eine E-Mail mit einem einmaligen 48h-Link und wählt ihr Passwort selbst. Nur anhaken, wenn du bewusst selbst ein Start-Passwort vergeben und persönlich weitergeben möchtest." aria-label="Hilfe zum Start-Passwort">i</button></span></label>
                     <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang anlegen &amp; Einladung senden →</button></div>
                     <p class="note" id="cuOut" style="font-weight:600;margin-top:10px"></p>
                   </form>
@@ -764,6 +793,16 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 1b: Rollen & Rechte -->
             <div class="admin-panel" id="ap-roles">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>Gast / Helfer vs. SFV-Mitglied:</b> Für Nicht-Mitglieder (z. B. Eltern oder Helfer) sollten aus Datenschutzgründen nur die Arbeitseinsätze offen bleiben – ohne fremde Helfernamen und ohne interne Spenderliste.</li>
+                    <li><b>Sofort wirksam &amp; sicher:</b> Nach Klick auf „Rechte speichern“ gelten die Einstellungen sofort für alle Nutzer dieser Rolle – sowohl im Menü als auch direkt in der Backend-API.</li>
+                    <li><b>Vorstand / Admin:</b> Diese Rolle hat immer vollen Zugriff und kann nicht versehentlich ausgesperrt werden.</li>
+                  </ul>
+                </div>
+              </details>
               <div class="card">
                 <h3 style="margin-bottom:6px">Rollen &amp; Berechtigungen verwalten</h3>
                 <p class="note" style="margin:0 0 16px">Hier legst du genau fest, was <b>Gast / Helfer</b> und <b>SFV-Mitglieder</b> im internen Bereich sehen und tun dürfen. Alle Einschränkungen werden auch direkt im Backend (API) durchgesetzt.</p>
@@ -774,9 +813,9 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                     <p class="note" style="margin:0 0 12px">Für Nicht-Mitglieder, Eltern oder Unterstützer, die gezielt mithelfen.</p>
                     <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-guest-view_shifts" data-role="guest" data-perm="view_shifts" onchange="syncPermDeps('guest')" style="width:auto;margin:2px 0 0"> Arbeitseinsätze ansehen</label>
                     <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-join_shifts" data-role="guest" data-perm="join_shifts" style="width:auto;margin:2px 0 0"> Für Schichten eintragen &amp; austragen</label>
-                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-view_shift_helpers" data-role="guest" data-perm="view_shift_helpers" style="width:auto;margin:2px 0 0"> Namen anderer Helfer sehen</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-view_shift_helpers" data-role="guest" data-perm="view_shift_helpers" style="width:auto;margin:2px 0 0"> <span>Namen anderer Helfer sehen <button type="button" class="info-tip" data-title="Namen anderer Helfer" data-tip="Aus (DSGVO-Empfehlung für Gäste): Es wird nur angezeigt, wie viele Plätze belegt sind (z. B. 2 / 4) und ob man selbst eingetragen ist – keine fremden Namen." aria-label="Hilfe zu Helfernamen">i</button></span></label>
                     <div style="border-top:1px solid var(--edge);margin:12px 0"></div>
-                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-guest-view_donors" data-role="guest" data-perm="view_donors" onchange="syncPermDeps('guest')" style="width:auto;margin:2px 0 0"> Interne Spenderliste sehen (DSGVO!)</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-guest-view_donors" data-role="guest" data-perm="view_donors" onchange="syncPermDeps('guest')" style="width:auto;margin:2px 0 0"> <span>Interne Spenderliste sehen (DSGVO!) <button type="button" class="info-tip" data-title="Interne Spenderliste (DSGVO)" data-tip="Enthält Klarnamen und Beträge auch von Personen, die nicht öffentlich auf der Spenderwand stehen möchten. Für Gäste sollte dies aus Datenschutzgründen ausgeschaltet bleiben." aria-label="Hilfe zur Spenderliste">i</button></span></label>
                     <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-export_donors_csv" data-role="guest" data-perm="export_donors_csv" style="width:auto;margin:2px 0 0"> Spenderliste als CSV exportieren</label>
                   </div>
 
@@ -806,6 +845,16 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 2: Förderaktionen & Förderartikel (Master-Detail) -->
             <div class="admin-panel" id="ap-campaigns">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>★ Als Hauptaktion:</b> Legt fest, welche Aktion groß oben auf der Startseite und zuerst im Förder-Shop angezeigt wird.</li>
+                    <li><b>Bearbeiten →:</b> Öffnet eine einzelne Aktion. Dort pflegst du sowohl ihre Stammdaten als auch ihre eigenen Förderartikel (z. B. Ziegel, Trikots oder Bälle).</li>
+                    <li><b>Ohne Förderartikel = Freie Spende:</b> Hat eine Aktion keine Artikel, können Besucher einfach einen freien Betrag wählen.</li>
+                  </ul>
+                </div>
+              </details>
               <!-- Übersicht -->
               <div id="campListView">
                 <div class="card" id="campaignsAdminCard">
@@ -844,10 +893,10 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                         <select id="campStatus"><option value="active">Aktiv</option><option value="upcoming" selected>Demnächst</option><option value="archived">Abgeschlossen</option></select>
                       </div>
                       <div>
-                        <label for="campVisual">Darstellung</label>
+                        <label for="campVisual">Darstellung <button type="button" class="info-tip" data-title="Darstellung auf der Startseite" data-tip="Vereinsheim-Grafik: füllt das illustrierte Vereinsheim passend zum Spendenstand und nennt Artikel „Bauteile“. Fortschrittsbalken: neutrales Balken- und Meilenstein-Design, ideal für Trikots, Geräte oder andere Aktionen." aria-label="Hilfe zur Darstellung">i</button></label>
                         <select id="campVisual"><option value="progress">Fortschrittsbalken</option><option value="clubhouse">Vereinsheim-Grafik</option></select>
                       </div>
-                      <div><label for="campPid">twingle Projekt-ID (optional)</label><input id="campPid" type="text" placeholder="z. B. 12345"></div>
+                      <div><label for="campPid">twingle Projekt-ID (optional) <button type="button" class="info-tip" data-title="twingle Projekt-ID" data-tip="Nur nötig, wenn ihr bei twingle.de ein eigenes Projekt für diese Aktion angelegt habt. Bleibt das Feld leer, wird euer allgemeines SFV-Spendenkonto genutzt." aria-label="Hilfe zur Projekt-ID">i</button></label><input id="campPid" type="text" placeholder="z. B. 12345"></div>
                     </div>
                     <div style="margin-top:12px">
                       <label for="campUrl" style="margin-top:0">twingle Spendenformular-URL (optional)</label>
@@ -876,7 +925,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                       <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Jugend-Trikot oder Ziegelstein" required></div>
                       <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
                       <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
-                      <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
+                      <div><label for="itSold">Bereits vergeben <button type="button" class="info-tip" data-title="Bereits vergeben" data-tip="Zählt automatisch mit, wie viele Stück schon weg sind (z. B. durch Barspenden außerhalb der Website). Im Shop wird „noch X von Y frei“ daraus berechnet." aria-label="Hilfe zu Bereits vergeben">i</button></label><input id="itSold" type="number" min="0" value="0" required></div>
                       <div>
                         <label for="itIcon">Symbol</label>
                         <select id="itIcon">
@@ -908,6 +957,16 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 3: News -->
             <div class="admin-panel" id="ap-news">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>Wo erscheinen Meldungen?</b> Die neuesten Beiträge stehen sofort auf der Startseite und vollständig unter „Aktuelles“.</li>
+                    <li><b>Foto (optional):</b> JPG, PNG oder WebP bis max. 3 MB. Ohne Foto wird automatisch ein passendes Vereins-Symbol angezeigt.</li>
+                    <li><b>Bearbeiten &amp; Löschen:</b> Weiter unten in der Liste kannst du bestehende Meldungen jederzeit ändern oder entfernen (ein hochgeladenes Foto wird beim Löschen automatisch mitbereinigt).</li>
+                  </ul>
+                </div>
+              </details>
               <form class="card" id="newNewsForm">
                 <h3 style="margin-bottom:6px">Meldungen (Aktuelles) verwalten</h3>
                 <p class="note" style="margin:0 0 10px">Erscheint direkt auf der Startseite und unter „Aktuelles“ – optional mit Foto (JPG, PNG, WebP, max. 3 MB).</p>
@@ -931,6 +990,16 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 4: Arbeitseinsätze -->
             <div class="admin-panel" id="ap-events">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>Neuen Einsatz starten:</b> Hier legst du den Arbeitseinsatz direkt zusammen mit der ersten Schicht an (Datum im Format <code>JJJJ-MM-TT</code>).</li>
+                    <li><b>Weitere Schichten &amp; Löschen:</b> Zusätzliche Schichten hinzufügen, einzelne Schichten entfernen oder ein komplettes Event löschen geht direkt an den Karten im Tab <b>„Arbeitseinsätze planen“</b>.</li>
+                    <li><b>Sichtbarkeit:</b> Ob Gäste die Namen anderer Helfer sehen dürfen, stellst du unter <b>„Rollen &amp; Rechte“</b> ein.</li>
+                  </ul>
+                </div>
+              </details>
               <form class="card" id="newEventForm">
                 <h3 style="margin-bottom:6px">Neuen Arbeitseinsatz anlegen</h3>
                 <p class="note" style="margin:0 0 10px">Erscheint sofort für alle eingeloggten Mitglieder im Tab „Arbeitseinsätze“.</p>
@@ -955,13 +1024,23 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 5: twingle & Offline-Spenden -->
             <div class="admin-panel" id="ap-twingle">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>twingle.de verknüpfen:</b> Sobald euer Konto freigeschaltet ist, tragt Projekt-ID und Formular-URL ein. Ab dann leitet der Förder-Shop Spender sicher zu twingle weiter (inkl. Spendenquittung).</li>
+                    <li><b>Offline- / Barspende nachbuchen:</b> Für Bargeld vom Vereinsfest oder direkte Banküberweisungen – wird sofort zum Live-Stand der gewählten Förderaktion addiert.</li>
+                    <li><b>Sichtbarkeit (DSGVO):</b> „Öffentlich &amp; Intern“ erscheint auf der Spenderwand, „Nur intern“ nur nach Login, und „Anonym“ versteckt den Namen überall.</li>
+                  </ul>
+                </div>
+              </details>
               <div class="card" id="twingleConfigCard">
                 <h3 style="margin-bottom:6px">twingle.de &amp; Hauptkampagne verknüpfen</h3>
                 <p class="note" style="margin:0 0 12px">Sobald euer twingle.de-Konto freigeschaltet ist, tragt hier Projekt-ID und Formular-URL ein – ab diesem Moment leitet der Förder-Shop automatisch mit vorausgefülltem Betrag &amp; Kennung zu twingle weiter.</p>
                 <form id="twingleConfigForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
                   <div><label for="tcGoal">Spendenziel (€)</label><input id="tcGoal" type="number" min="100" value="180000" required></div>
-                  <div><label for="tcPid">twingle Projekt-ID (optional)</label><input id="tcPid" type="text" placeholder="z. B. 12345"></div>
-                  <div><label for="tcUrl">twingle Spendenformular-URL</label><input id="tcUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/..."></div>
+                  <div><label for="tcPid">twingle Projekt-ID (optional) <button type="button" class="info-tip" data-title="twingle Projekt-ID" data-tip="Die ID eures Hauptprojekts bei twingle.de (zu finden im twingle-Backend). Wird für die API-Synchronisierung der Spendenzahlen genutzt." aria-label="Hilfe zur Projekt-ID">i</button></label><input id="tcPid" type="text" placeholder="z. B. 12345"></div>
+                  <div><label for="tcUrl">twingle Spendenformular-URL <button type="button" class="info-tip" data-title="Spendenformular-URL" data-tip="Die direkte https-Adresse eures Spendenformulars bei twingle.de. Sobald sie eingetragen ist, werden Spender automatisch mit vorausgefülltem Betrag weitergeleitet." aria-label="Hilfe zur Formular-URL">i</button></label><input id="tcUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/..."></div>
                   <div><button class="btn green" style="width:100%">Einstellungen speichern</button></div>
                 </form>
               </div>
@@ -975,7 +1054,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                 <label for="oAmt">Betrag (€)</label><input id="oAmt" type="number" min="5" value="250" required>
                 <label for="oDept">Abteilung</label>
                 <select id="oDept"><option>Fußball</option><option>Handball</option><option>Volleyball</option><option>Leichtathletik</option><option>Turnen &amp; Kids</option><option>Fitness &amp; Gesundheit</option></select>
-                <label for="oVis">Sichtbarkeit</label>
+                <label for="oVis">Sichtbarkeit <button type="button" class="info-tip" data-title="Sichtbarkeit (DSGVO)" data-tip="Öffentlich & Intern: auf der öffentlichen Spenderwand und in der internen Liste. Nur intern: nur für berechtigte Mitglieder sichtbar. Anonym: zählt zum Betrag, aber der Name wird nirgendwo gespeichert/angezeigt." aria-label="Hilfe zur Sichtbarkeit">i</button></label>
                 <select id="oVis"><option value="public">Öffentlich &amp; Intern</option><option value="internal">Nur intern</option><option value="anonymous">Anonym</option></select>
                 <div style="margin-top:16px"><button class="btn green" style="width:100%">Offline-Spende speichern →</button></div>
               </form>
@@ -983,6 +1062,15 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 6: Kontaktanfragen -->
             <div class="admin-panel" id="ap-contacts">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li>Alle Nachrichten aus dem öffentlichen Kontaktformular werden hier chronologisch (neueste zuerst) gespeichert.</li>
+                    <li>Bei aktivem E-Mail-Versand erhält die Benachrichtigungsadresse des Vorstands zusätzlich automatisch eine Kopie per E-Mail.</li>
+                  </ul>
+                </div>
+              </details>
               <div class="card" id="contactMsgsCard">
                 <h3 style="margin-bottom:10px">Eingegangene Kontaktanfragen</h3>
                 <div id="contactMsgsList"><p class="note">Keine Anfragen vorhanden.</p></div>
@@ -991,12 +1079,21 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
             <!-- Panel 7: Design & Saison -->
             <div class="admin-panel" id="ap-theme">
+              <details class="admin-help">
+                <summary><span>💡 Hilfe zu diesem Bereich</span><span class="ah-chev">▾</span></summary>
+                <div class="ah-body">
+                  <ul>
+                    <li><b>Erst testen, dann live schalten:</b> Ein Klick auf eine Kachel zeigt dir sofort eine Vorschau – für alle anderen Besucher ändert sich erst etwas nach Klick auf <b>„Design speichern &amp; live schalten“</b>.</li>
+                    <li><b>Zurück zum Standard:</b> Wähle jederzeit „Standard (TSV-Blau)“ und speichere, um alle saisonalen Deko-Elemente wieder auszublenden.</li>
+                  </ul>
+                </div>
+              </details>
               <div class="card">
                 <h3 style="margin-bottom:6px">Erscheinungsbild &amp; Saison-Themen</h3>
                 <p class="note" style="margin:0 0 10px">Schalte hier mit einem Klick dezente saisonale Design-Akzente über eurem TSV-Blau ein oder zurück auf das neutrale Standard-Design. Klick auf eine Kachel zeigt sofort eine Vorschau – erst mit „Speichern“ wird sie für alle Besucher übernommen.</p>
                 <form id="seasonForm">
                   <div class="season-grid" id="seasonGrid"></div>
-                  <label for="seasonGreetingInput">Eigener Saison-Gruß im Kopfbereich (optional)</label>
+                  <label for="seasonGreetingInput">Eigener Saison-Gruß im Kopfbereich (optional) <button type="button" class="info-tip" data-title="Saison-Gruß" data-tip="Wird bei aktivem Saison-Thema als kleines Gruß-Badge oben auf der Startseite angezeigt. Wenn du das Feld leer lässt, erscheint ein passender Standard-Gruß." aria-label="Hilfe zum Saison-Gruß">i</button></label>
                   <input id="seasonGreetingInput" type="text" maxlength="160" placeholder="z. B. Frohe Weihnachten &amp; guten Rutsch wünscht der SFV!">
                   <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
                     <button type="submit" class="btn green" id="seasonSaveBtn">Design speichern &amp; live schalten →</button>
@@ -1037,6 +1134,8 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
   </svg>
   <b class="fab-badge" id="fabCount">0</b>
 </button>
+
+<div class="info-popover" id="infoPopover" role="dialog" aria-live="polite"></div>
 
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2025,7 +2124,7 @@ function renderAllUsers(){
         <option value="member"${u.role==='member'?' selected':''}>SFV-Mitglied</option>
         <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
       </select>`);
-      actions.push(`<button type="button" class="btn sm soft" onclick="adminResendInvite(${u.id})">✉️ Link senden</button>`);
+      actions.push(`<button type="button" class="btn sm soft" title="Sendet einen einmaligen 48h-Link per E-Mail, mit dem die Person ihr Passwort selbst festlegen oder zurücksetzen kann." onclick="adminResendInvite(${u.id})">✉️ Passwort-Link</button>`);
     }
     if(!isSelf){
       actions.push(`<button type="button" class="btn sm soft" onclick="adminDeleteUser(${u.id})">Löschen</button>`);
@@ -3331,6 +3430,39 @@ $('seasonForm').addEventListener('submit',async e=>{
 });
 
 syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();authInitPromise=initAuth();route();loadLiveData();
+let activeInfoTipBtn=null;
+function closeInfoPopover(){
+  const pop=$('infoPopover');
+  if(pop)pop.classList.remove('open');
+  activeInfoTipBtn=null;
+}
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.info-tip');
+  const pop=$('infoPopover');
+  if(!pop)return;
+  if(btn){
+    e.preventDefault();
+    e.stopPropagation();
+    if(activeInfoTipBtn===btn&&pop.classList.contains('open')){closeInfoPopover();return;}
+    activeInfoTipBtn=btn;
+    const title=btn.dataset.title||'Kurz erklärt';
+    const tip=btn.dataset.tip||'';
+    pop.innerHTML=`<div class="info-popover-head"><span>ℹ️ ${esc(title)}</span><button type="button" class="info-popover-close" aria-label="Schließen" onclick="closeInfoPopover()">×</button></div><div>${esc(tip)}</div>`;
+    pop.classList.add('open');
+    const r=btn.getBoundingClientRect();
+    const pr=pop.getBoundingClientRect();
+    let left=r.left+(r.width/2)-(pr.width/2);
+    left=Math.max(12,Math.min(left,innerWidth-pr.width-12));
+    let top=r.bottom+8;
+    if(top+pr.height>innerHeight-12){top=Math.max(12,r.top-pr.height-8);}
+    pop.style.left=Math.round(left)+'px';
+    pop.style.top=Math.round(top)+'px';
+    return;
+  }
+  if(!e.target.closest('#infoPopover'))closeInfoPopover();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeInfoPopover();});
+addEventListener('scroll',()=>{if(activeInfoTipBtn)closeInfoPopover();},{passive:true});
 if('IntersectionObserver' in window && $('shopBasket')){
   new IntersectionObserver(entries=>{
     basketInView=!!(entries[0]&&entries[0].isIntersecting);
