@@ -296,7 +296,8 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 .season-snow i{position:absolute;top:-12px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 0 6px rgba(255,255,255,.55);animation:snowFall var(--sd,9s) linear var(--sdl,0s) infinite}
 @keyframes snowFall{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.95}88%{opacity:.85}100%{transform:translate3d(var(--sx,26px),620px,0);opacity:0}}
 .santa-hat{display:none}
-.season-lights{position:absolute;left:0;right:0;bottom:-29px;height:30px;display:none;pointer-events:none;overflow:hidden;z-index:21}
+main{position:relative}
+.season-lights{position:absolute;left:0;right:0;top:-1px;height:30px;display:none;pointer-events:none;overflow:hidden;z-index:6}
 .season-lights svg{display:block;width:2520px;min-width:100%;height:30px}
 .season-lights .bulb-g{animation:twinkle 2.6s ease-in-out var(--tl,0s) infinite;transform-box:fill-box;transform-origin:center}
 @keyframes twinkle{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
@@ -314,7 +315,9 @@ html[data-season="christmas"] .shop-camp-stats{border-top:3px solid #f59e0b}
 .season-confetti i{position:absolute;top:-14px;border-radius:2px;opacity:.82;animation:confettiDrift var(--cd,10s) linear var(--cdl,0s) infinite}
 @keyframes confettiDrift{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.85}90%{opacity:.8}100%{transform:translate3d(var(--cx,30px),640px,0) rotate(var(--cr,540deg));opacity:0}}
 .jester-hat{display:none}
-.season-bunting{position:absolute;left:0;right:0;bottom:-29px;height:30px;display:none;pointer-events:none;overflow:hidden;z-index:21}
+.season-bunting{position:absolute;left:0;right:0;top:-1px;height:30px;display:none;pointer-events:none;overflow:hidden;z-index:6}
+html[data-season="christmas"] main>.page>.band:first-child,html[data-season="carnival"] main>.page>.band:first-child{padding-top:max(54px,clamp(44px,6.5vw,92px))}
+html[data-season="christmas"] .shop-head-band,html[data-season="carnival"] .shop-head-band{padding-top:max(50px,clamp(38px,4.5vw,56px))}
 .season-bunting svg{display:block;width:2520px;min-width:100%;height:30px}
 html[data-season="carnival"] .season-confetti{display:block}
 html[data-season="carnival"] .jester-hat{display:block}
@@ -386,9 +389,11 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
     <a href="#intern" class="intern-link" id="navIntern"><span class="dot"></span><span id="navInternLabel">Intern</span></a>
     <a class="cart" href="#shop">Förder-Shop <b id="cc">0</b></a>
   </nav>
-</div><div class="season-lights" id="seasonLights" aria-hidden="true"></div><div class="season-bunting" id="seasonBunting" aria-hidden="true"></div></header>
+</div></header>
 
 <main>
+<div class="season-lights" id="seasonLights" aria-hidden="true"></div>
+<div class="season-bunting" id="seasonBunting" aria-hidden="true"></div>
 <!-- ==================== START ==================== -->
 <section class="page" id="p-start">
   <div class="band hero"><div class="season-snow" id="seasonSnow" aria-hidden="true"></div><div class="season-confetti" id="seasonConfetti" aria-hidden="true"></div><div class="in">
