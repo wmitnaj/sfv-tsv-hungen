@@ -239,6 +239,16 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .cms-edit-banner.show{display:flex}
 .cms-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:10px;cursor:pointer}
 .cms-check input{width:auto;margin:0}
+.admin-shell{display:grid;grid-template-columns:235px minmax(0,1fr);gap:22px;align-items:start}
+.admin-nav{background:var(--soft);border:1px solid var(--edge);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:4px;position:sticky;top:92px}
+.admin-nav-title{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);padding:8px 12px 6px}
+.admin-nav-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;min-height:42px;padding:8px 12px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);font:700 14px Archivo,sans-serif;cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.admin-nav-btn:hover{background:var(--bg);border-color:var(--edge)}
+.admin-nav-btn.on{background:var(--g);color:#fff;border-color:var(--g)}
+.admin-nav-badge{min-width:22px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:800;display:inline-grid;place-items:center;background:var(--g);color:#fff}
+.admin-nav-btn.on .admin-nav-badge{background:#fff;color:var(--g)}
+.admin-panel{display:none}
+.admin-panel.on{display:block;animation:pageIn .28s cubic-bezier(.2,.8,.2,1)}
 
 footer{background:#090d14;color:#b6c1cf}
 footer .in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
@@ -264,7 +274,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 @keyframes wave{to{transform:translateX(260px)}}
 
 @media(max-width:1020px){.hero .in,.shop,.auth-grid,.admin-grid{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}}
-@media(max-width:860px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(max-width:860px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}.admin-shell{grid-template-columns:minmax(0,1fr)}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:38px;padding:6px 12px;font-size:13.5px}}
 @media(max-width:600px){.news,.campaigns,.team-grid{grid-template-columns:minmax(0,1fr)}.board{padding:18px}.trio b{font-size:21px}th,td{padding:10px 8px;font-size:13.5px}.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -564,194 +574,229 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 
       <!-- Tab 3: Admin -->
       <div id="tab-admin" style="display:none">
-        <div class="admin-grid">
-          <div class="card">
-            <h3 style="margin-bottom:10px">Wartende Nutzer-Freischaltungen</h3>
-            <p class="note" style="margin:0 0 12px">Neue Registrierungen können erst nach Klick auf „Freischalten“ den internen Bereich sehen.</p>
-            <div id="pendingList"></div>
-          </div>
-          <form class="card" id="offlineForm">
-            <h3 style="margin-bottom:6px">Offline- / Barspende nachbuchen</h3>
-            <p class="note" style="margin:0 0 10px">Addiert Barspenden oder direkte Banküberweisungen sofort zum Live-Stand der gewählten Förderaktion.</p>
-            <label for="oCamp">Förderaktion</label>
-            <select id="oCamp"></select>
-            <label for="oName">Name des Spenders</label><input id="oName" type="text" placeholder="z. B. Vereinsfest-Kasse / Firma XY" required>
-            <label for="oAmt">Betrag (€)</label><input id="oAmt" type="number" min="5" value="250" required>
-            <label for="oDept">Abteilung</label>
-            <select id="oDept"><option>Fußball</option><option>Handball</option><option>Volleyball</option><option>Leichtathletik</option><option>Turnen &amp; Kids</option><option>Fitness &amp; Gesundheit</option></select>
-            <label for="oVis">Sichtbarkeit</label>
-            <select id="oVis"><option value="public">Öffentlich &amp; Intern</option><option value="internal">Nur intern</option><option value="anonymous">Anonym</option></select>
-            <div style="margin-top:16px"><button class="btn green" style="width:100%">Offline-Spende speichern →</button></div>
-          </form>
-        </div>
-        <div class="admin-grid" style="margin-top:20px" id="adminCmsGrid">
-          <form class="card" id="newEventForm">
-            <h3 style="margin-bottom:6px">Neuen Arbeitseinsatz anlegen</h3>
-            <p class="note" style="margin:0 0 10px">Erscheint sofort für alle eingeloggten Mitglieder im Tab „Arbeitseinsätze“.</p>
-            <label for="eTitle">Event-Titel</label><input id="eTitle" type="text" placeholder="z. B. Arbeitseinsatz Rasenplatz" required>
-            <label for="eDate">Datum</label><input id="eDate" type="text" placeholder="JJJJ-MM-TT (z. B. 2027-04-10)" pattern="\d{4}-\d{2}-\d{2}" required>
-            <label for="eLoc">Ort</label><input id="eLoc" type="text" placeholder="z. B. Am Grassee 10, Hungen">
-            <label for="eDesc">Kurzbeschreibung</label><input id="eDesc" type="text" placeholder="Was steht an?">
-            <div style="border-top:1px solid var(--edge);margin-top:14px;padding-top:10px">
-              <strong style="font-size:13.5px;color:var(--g)">Erste Schicht</strong>
-              <label for="sTitle">Schicht-Name</label><input id="sTitle" type="text" placeholder="z. B. Aufbau &amp; Werkzeuge" required>
-              <label for="sTime">Uhrzeit</label><input id="sTime" type="text" placeholder="z. B. 09:00 – 12:00 Uhr" required>
-              <label for="sSlots">Benötigte Helfer</label><input id="sSlots" type="number" min="1" max="200" value="4" required>
-            </div>
-            <div style="margin-top:16px"><button class="btn green" style="width:100%">Arbeitseinsatz speichern →</button></div>
-          </form>
+        <div class="admin-shell">
+          <aside class="admin-nav" id="adminSubNav" aria-label="Vorstands-Menü">
+            <div class="admin-nav-title">Vorstand / Admin</div>
+            <button type="button" class="admin-nav-btn on" data-ap="users"><span>👥 Mitglieder</span><span class="admin-nav-badge" id="badgePending" style="display:none">0</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="campaigns"><span>🎯 Förderaktionen</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="news"><span>📰 News verwalten</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="events"><span>🛠️ Arbeitseinsätze</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="twingle"><span>💳 twingle &amp; Spenden</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="contacts"><span>✉️ Kontaktanfragen</span><span class="admin-nav-badge" id="badgeContacts" style="display:none">0</span></button>
+          </aside>
 
-          <form class="card" id="newNewsForm">
-            <h3 style="margin-bottom:6px">Meldungen (Aktuelles) verwalten</h3>
-            <p class="note" style="margin:0 0 10px">Erscheint direkt auf der Startseite und unter „Aktuelles“ – optional mit Foto (JPG, PNG, WebP, max. 3 MB).</p>
-            <div class="cms-edit-banner" id="newsEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="newsCancelEdit">Abbrechen</button></div>
-            <input type="hidden" id="nEditId" value="">
-            <input type="hidden" id="nCurrentImg" value="">
-            <label for="nTitle">Überschrift</label><input id="nTitle" type="text" placeholder="z. B. Richtfest-Termin steht fest!" required>
-            <label for="nCat">Kategorie</label><input id="nCat" type="text" value="Vereinsheim" required>
-            <label for="nIcon">Symbol (falls kein Foto)</label>
-            <select id="nIcon"><option value="home">Vereinsheim / Bau</option><option value="event">Event / Arbeitseinsatz</option><option value="jersey">Trikots / Förderung</option></select>
-            <label for="nImg">Foto hochladen (optional)</label><input id="nImg" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;font-size:14px">
-            <div id="nImgInfo" class="note" style="margin-top:6px;display:none"></div>
-            <label for="nExcerpt">Kurztext</label><textarea id="nExcerpt" rows="4" minlength="5" placeholder="Kurzer Ankündigungstext für Mitglieder und Besucher..." required></textarea>
-            <div style="margin-top:16px"><button class="btn green" id="nSubmitBtn" style="width:100%">Meldung veröffentlichen →</button></div>
-            <div style="margin-top:18px;border-top:1px solid var(--edge);padding-top:12px">
-              <div class="cms-subhead" style="margin-top:0">Veröffentlichte Meldungen</div>
-              <div class="cms-list" id="adminNewsList" style="margin-bottom:0"><p class="note">Nur im Live-Backend verfügbar.</p></div>
-            </div>
-          </form>
-        </div>
-
-        <div class="card" style="margin-top:20px" id="campaignsAdminCard">
-          <h3 style="margin-bottom:6px">Förderaktionen verwalten</h3>
-          <p class="note" style="margin:0 0 12px">Hier legt ihr neue Aktionen an, wechselt den Status oder bestimmt die Hauptaktion auf der Startseite. Die Box „Weitere &amp; künftige Förderaktionen“ blendet sich automatisch aus, solange es nur eine Aktion gibt.</p>
-          <div class="cms-list" id="adminCampaignsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
-          <div style="border-top:1px solid var(--edge);padding-top:14px">
-            <div class="cms-subhead" style="margin-top:0" id="campFormTitle">Neue Förderaktion anlegen</div>
-            <div class="cms-edit-banner" id="campEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="campCancelEdit">Abbrechen</button></div>
-            <form id="campaignForm">
-              <input type="hidden" id="campEditId" value="">
-              <div class="cms-form-grid">
-                <div><label for="campTitle">Titel der Förderaktion</label><input id="campTitle" type="text" placeholder="z. B. Jugend-Trikotsätze 2027" required></div>
-                <div><label for="campSub">Kurzbeschreibung</label><input id="campSub" type="text" placeholder="Wofür wird gesammelt?"></div>
-                <div><label for="campGoal">Spendenziel (€)</label><input id="campGoal" type="number" min="50" value="4500" required></div>
-                <div>
-                  <label for="campStatus">Status</label>
-                  <select id="campStatus"><option value="active">Aktiv</option><option value="upcoming" selected>Demnächst</option><option value="archived">Abgeschlossen</option></select>
-                </div>
-                <div>
-                  <label for="campVisual">Darstellung</label>
-                  <select id="campVisual"><option value="progress">Fortschrittsbalken</option><option value="clubhouse">Vereinsheim-Grafik</option></select>
-                </div>
-                <div><label for="campPid">twingle Projekt-ID (optional)</label><input id="campPid" type="text" placeholder="z. B. 12345"></div>
+          <div class="admin-panels">
+            <!-- Panel 1: Mitglieder -->
+            <div class="admin-panel on" id="ap-users">
+              <div class="card">
+                <h3 style="margin-bottom:10px">Wartende Nutzer-Freischaltungen</h3>
+                <p class="note" style="margin:0 0 12px">Neue Registrierungen können erst nach Klick auf „Freischalten“ den internen Bereich sehen.</p>
+                <div id="pendingList"></div>
               </div>
-              <div style="margin-top:12px">
-                <label for="campUrl" style="margin-top:0">twingle Spendenformular-URL (optional)</label>
-                <input id="campUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/...">
-                <p class="note" style="margin-top:5px">Optional: Leer lassen nutzt euer allgemeines SFV-twingle-Formular – kein eigenes Projekt bei twingle nötig.</p>
-              </div>
-              <label class="cms-check" id="campFeaturedWrap"><input type="checkbox" id="campFeatured"> Als Hauptaktion auf der Startseite setzen</label>
-              <div style="margin-top:14px"><button class="btn green" id="campSubmitBtn">Förderaktion anlegen →</button></div>
-            </form>
-          </div>
-        </div>
 
-        <div class="card" style="margin-top:20px" id="itemsAdminCard">
-          <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-            <div>
-              <h3 style="margin-bottom:4px">Förderartikel / Spendenpakete verwalten</h3>
-              <p class="note" style="margin:0">Artikel für den Shop anlegen (z. B. Trikots, Bälle oder Bauteile), Preise anpassen oder vergebene Stückzahlen pflegen.</p>
-            </div>
-            <div style="min-width:240px">
-              <label for="itemCampSelect" style="margin:0 0 4px">Förderaktion</label>
-              <select id="itemCampSelect"></select>
-            </div>
-          </div>
-          <div class="cms-list" id="adminItemsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
-          <div style="border-top:1px solid var(--edge);padding-top:14px">
-            <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neuen Förderartikel / Paket hinzufügen</div>
-            <div class="cms-edit-banner" id="itemEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="itemCancelEdit">Abbrechen</button></div>
-            <form id="itemForm" class="cms-form-grid">
-              <input type="hidden" id="itemEditId" value="">
-              <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Jugend-Trikot oder Ziegelstein" required></div>
-              <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
-              <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
-              <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
-              <div>
-                <label for="itIcon">Symbol</label>
-                <select id="itIcon">
-                  <optgroup label="Sport &amp; Verein">
-                    <option value="jersey">Trikot / Trikotsatz</option>
-                    <option value="ball">Ball / Spielgerät</option>
-                    <option value="equipment">Trainingsgerät / Matte</option>
-                    <option value="medal">Jugend / Medaille</option>
-                    <option value="heart">Vereins-Herz / Förderung</option>
-                    <option value="trophy">Pokal / Vitrine</option>
-                  </optgroup>
-                  <optgroup label="Vereinsheim &amp; Bau">
-                    <option value="brick">Ziegel / Baustein</option>
-                    <option value="roof">Dachziegel</option>
-                    <option value="window">Fenster</option>
-                    <option value="bench">Kabinenbank</option>
-                    <option value="shower">Dusche</option>
-                    <option value="chair">Stuhl</option>
-                    <option value="bar">Theke / Ausstattung</option>
-                  </optgroup>
-                </select>
-              </div>
-              <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Artikel speichern</button></div>
-            </form>
-          </div>
-        </div>
-
-        <div class="card" style="margin-top:20px" id="allUsersCard">
-          <h3 style="margin-bottom:10px">Alle registrierten Mitglieder</h3>
-          <div class="tblwrap">
-            <table>
-              <thead><tr><th>Name</th><th>E-Mail</th><th>Abteilung</th><th>Rolle</th><th>Status</th><th>Aktionen</th></tr></thead>
-              <tbody id="allUsersBody"></tbody>
-            </table>
-          </div>
-          <div style="border-top:1px solid var(--edge);margin-top:18px;padding-top:14px">
-            <div class="cms-subhead" style="margin-top:0">Neues Mitglied / Admin direkt anlegen</div>
-            <p class="note" style="margin:0 0 12px">Legt den Zugang sofort als <b>Aktiv</b> an (ohne Umweg über die Registrierung). Das Start-Passwort kann anschließend vom Nutzer oben unter „Passwort ändern“ ersetzt werden.</p>
-            <form id="createUserForm">
-              <div class="cms-form-grid">
-                <div><label for="cuName">Vor- und Nachname</label><input id="cuName" type="text" placeholder="z. B. Rita Bürger" required></div>
-                <div><label for="cuEmail">E-Mail-Adresse</label><input id="cuEmail" type="email" placeholder="name@beispiel.de" required></div>
-                <div><label for="cuDept">Abteilung / Funktion</label><input id="cuDept" type="text" placeholder="z. B. Vorstand / Handball"></div>
-                <div>
-                  <label for="cuRole">Rolle</label>
-                  <select id="cuRole"><option value="member">SFV-Mitglied</option><option value="admin">Vorstand / Admin</option></select>
+              <div class="card" style="margin-top:20px" id="allUsersCard">
+                <h3 style="margin-bottom:10px">Alle registrierten Mitglieder</h3>
+                <div class="tblwrap">
+                  <table>
+                    <thead><tr><th>Name</th><th>E-Mail</th><th>Abteilung</th><th>Rolle</th><th>Status</th><th>Aktionen</th></tr></thead>
+                    <tbody id="allUsersBody"></tbody>
+                  </table>
                 </div>
-                <div>
-                  <label for="cuPass">Start-Passwort (mind. 8 Zeichen)</label>
-                  <div style="display:flex;gap:6px">
-                    <input id="cuPass" type="text" minlength="8" placeholder="z. B. SFV-..." required style="flex:1">
-                    <button type="button" class="btn sm soft" onclick="genUserPassword()">Zufall</button>
+                <div style="border-top:1px solid var(--edge);margin-top:18px;padding-top:14px">
+                  <div class="cms-subhead" style="margin-top:0">Neues Mitglied / Admin direkt anlegen</div>
+                  <p class="note" style="margin:0 0 12px">Legt den Zugang sofort als <b>Aktiv</b> an (ohne Umweg über die Registrierung). Das Start-Passwort kann anschließend vom Nutzer oben unter „Passwort ändern“ ersetzt werden.</p>
+                  <form id="createUserForm">
+                    <div class="cms-form-grid">
+                      <div><label for="cuName">Vor- und Nachname</label><input id="cuName" type="text" placeholder="z. B. Rita Bürger" required></div>
+                      <div><label for="cuEmail">E-Mail-Adresse</label><input id="cuEmail" type="email" placeholder="name@beispiel.de" required></div>
+                      <div><label for="cuDept">Abteilung / Funktion</label><input id="cuDept" type="text" placeholder="z. B. Vorstand / Handball"></div>
+                      <div>
+                        <label for="cuRole">Rolle</label>
+                        <select id="cuRole"><option value="member">SFV-Mitglied</option><option value="admin">Vorstand / Admin</option></select>
+                      </div>
+                      <div>
+                        <label for="cuPass">Start-Passwort (mind. 8 Zeichen)</label>
+                        <div style="display:flex;gap:6px">
+                          <input id="cuPass" type="text" minlength="8" placeholder="z. B. SFV-..." required style="flex:1">
+                          <button type="button" class="btn sm soft" onclick="genUserPassword()">Zufall</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang direkt anlegen →</button></div>
+                    <p class="note" id="cuOut" style="font-weight:600;margin-top:10px"></p>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Förderaktionen & Förderartikel -->
+            <div class="admin-panel" id="ap-campaigns">
+              <div class="card" id="campaignsAdminCard">
+                <h3 style="margin-bottom:6px">Förderaktionen verwalten</h3>
+                <p class="note" style="margin:0 0 12px">Hier legt ihr neue Aktionen an, wechselt den Status oder bestimmt die Hauptaktion auf der Startseite. Die Box „Weitere &amp; künftige Förderaktionen“ blendet sich automatisch aus, solange es nur eine Aktion gibt.</p>
+                <div class="cms-list" id="adminCampaignsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+                <div style="border-top:1px solid var(--edge);padding-top:14px">
+                  <div class="cms-subhead" style="margin-top:0" id="campFormTitle">Neue Förderaktion anlegen</div>
+                  <div class="cms-edit-banner" id="campEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="campCancelEdit">Abbrechen</button></div>
+                  <form id="campaignForm">
+                    <input type="hidden" id="campEditId" value="">
+                    <div class="cms-form-grid">
+                      <div><label for="campTitle">Titel der Förderaktion</label><input id="campTitle" type="text" placeholder="z. B. Jugend-Trikotsätze 2027" required></div>
+                      <div><label for="campSub">Kurzbeschreibung</label><input id="campSub" type="text" placeholder="Wofür wird gesammelt?"></div>
+                      <div><label for="campGoal">Spendenziel (€)</label><input id="campGoal" type="number" min="50" value="4500" required></div>
+                      <div>
+                        <label for="campStatus">Status</label>
+                        <select id="campStatus"><option value="active">Aktiv</option><option value="upcoming" selected>Demnächst</option><option value="archived">Abgeschlossen</option></select>
+                      </div>
+                      <div>
+                        <label for="campVisual">Darstellung</label>
+                        <select id="campVisual"><option value="progress">Fortschrittsbalken</option><option value="clubhouse">Vereinsheim-Grafik</option></select>
+                      </div>
+                      <div><label for="campPid">twingle Projekt-ID (optional)</label><input id="campPid" type="text" placeholder="z. B. 12345"></div>
+                    </div>
+                    <div style="margin-top:12px">
+                      <label for="campUrl" style="margin-top:0">twingle Spendenformular-URL (optional)</label>
+                      <input id="campUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/...">
+                      <p class="note" style="margin-top:5px">Optional: Leer lassen nutzt euer allgemeines SFV-twingle-Formular – kein eigenes Projekt bei twingle nötig.</p>
+                    </div>
+                    <label class="cms-check" id="campFeaturedWrap"><input type="checkbox" id="campFeatured"> Als Hauptaktion auf der Startseite setzen</label>
+                    <div style="margin-top:14px"><button class="btn green" id="campSubmitBtn">Förderaktion anlegen →</button></div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:20px" id="itemsAdminCard">
+                <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+                  <div>
+                    <h3 style="margin-bottom:4px">Förderartikel / Spendenpakete verwalten</h3>
+                    <p class="note" style="margin:0">Artikel für den Shop anlegen (z. B. Trikots, Bälle oder Bauteile), Preise anpassen oder vergebene Stückzahlen pflegen.</p>
+                  </div>
+                  <div style="min-width:240px">
+                    <label for="itemCampSelect" style="margin:0 0 4px">Förderaktion</label>
+                    <select id="itemCampSelect"></select>
                   </div>
                 </div>
+                <div class="cms-list" id="adminItemsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+                <div style="border-top:1px solid var(--edge);padding-top:14px">
+                  <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neuen Förderartikel / Paket hinzufügen</div>
+                  <div class="cms-edit-banner" id="itemEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="itemCancelEdit">Abbrechen</button></div>
+                  <form id="itemForm" class="cms-form-grid">
+                    <input type="hidden" id="itemEditId" value="">
+                    <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Jugend-Trikot oder Ziegelstein" required></div>
+                    <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
+                    <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
+                    <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
+                    <div>
+                      <label for="itIcon">Symbol</label>
+                      <select id="itIcon">
+                        <optgroup label="Sport &amp; Verein">
+                          <option value="jersey">Trikot / Trikotsatz</option>
+                          <option value="ball">Ball / Spielgerät</option>
+                          <option value="equipment">Trainingsgerät / Matte</option>
+                          <option value="medal">Jugend / Medaille</option>
+                          <option value="heart">Vereins-Herz / Förderung</option>
+                          <option value="trophy">Pokal / Vitrine</option>
+                        </optgroup>
+                        <optgroup label="Vereinsheim &amp; Bau">
+                          <option value="brick">Ziegel / Baustein</option>
+                          <option value="roof">Dachziegel</option>
+                          <option value="window">Fenster</option>
+                          <option value="bench">Kabinenbank</option>
+                          <option value="shower">Dusche</option>
+                          <option value="chair">Stuhl</option>
+                          <option value="bar">Theke / Ausstattung</option>
+                        </optgroup>
+                      </select>
+                    </div>
+                    <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Artikel speichern</button></div>
+                  </form>
+                </div>
               </div>
-              <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang direkt anlegen →</button></div>
-              <p class="note" id="cuOut" style="font-weight:600;margin-top:10px"></p>
-            </form>
+            </div>
+
+            <!-- Panel 3: News -->
+            <div class="admin-panel" id="ap-news">
+              <form class="card" id="newNewsForm">
+                <h3 style="margin-bottom:6px">Meldungen (Aktuelles) verwalten</h3>
+                <p class="note" style="margin:0 0 10px">Erscheint direkt auf der Startseite und unter „Aktuelles“ – optional mit Foto (JPG, PNG, WebP, max. 3 MB).</p>
+                <div class="cms-edit-banner" id="newsEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="newsCancelEdit">Abbrechen</button></div>
+                <input type="hidden" id="nEditId" value="">
+                <input type="hidden" id="nCurrentImg" value="">
+                <label for="nTitle">Überschrift</label><input id="nTitle" type="text" placeholder="z. B. Richtfest-Termin steht fest!" required>
+                <label for="nCat">Kategorie</label><input id="nCat" type="text" value="Vereinsheim" required>
+                <label for="nIcon">Symbol (falls kein Foto)</label>
+                <select id="nIcon"><option value="home">Vereinsheim / Bau</option><option value="event">Event / Arbeitseinsatz</option><option value="jersey">Trikots / Förderung</option></select>
+                <label for="nImg">Foto hochladen (optional)</label><input id="nImg" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;font-size:14px">
+                <div id="nImgInfo" class="note" style="margin-top:6px;display:none"></div>
+                <label for="nExcerpt">Kurztext</label><textarea id="nExcerpt" rows="4" minlength="5" placeholder="Kurzer Ankündigungstext für Mitglieder und Besucher..." required></textarea>
+                <div style="margin-top:16px"><button class="btn green" id="nSubmitBtn" style="width:100%">Meldung veröffentlichen →</button></div>
+                <div style="margin-top:18px;border-top:1px solid var(--edge);padding-top:12px">
+                  <div class="cms-subhead" style="margin-top:0">Veröffentlichte Meldungen</div>
+                  <div class="cms-list" id="adminNewsList" style="margin-bottom:0"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+                </div>
+              </form>
+            </div>
+
+            <!-- Panel 4: Arbeitseinsätze -->
+            <div class="admin-panel" id="ap-events">
+              <form class="card" id="newEventForm">
+                <h3 style="margin-bottom:6px">Neuen Arbeitseinsatz anlegen</h3>
+                <p class="note" style="margin:0 0 10px">Erscheint sofort für alle eingeloggten Mitglieder im Tab „Arbeitseinsätze“.</p>
+                <label for="eTitle">Event-Titel</label><input id="eTitle" type="text" placeholder="z. B. Arbeitseinsatz Rasenplatz" required>
+                <label for="eDate">Datum</label><input id="eDate" type="text" placeholder="JJJJ-MM-TT (z. B. 2027-04-10)" pattern="\d{4}-\d{2}-\d{2}" required>
+                <label for="eLoc">Ort</label><input id="eLoc" type="text" placeholder="z. B. Am Grassee 10, Hungen">
+                <label for="eDesc">Kurzbeschreibung</label><input id="eDesc" type="text" placeholder="Was steht an?">
+                <div style="border-top:1px solid var(--edge);margin-top:14px;padding-top:10px">
+                  <strong style="font-size:13.5px;color:var(--g)">Erste Schicht</strong>
+                  <label for="sTitle">Schicht-Name</label><input id="sTitle" type="text" placeholder="z. B. Aufbau &amp; Werkzeuge" required>
+                  <label for="sTime">Uhrzeit</label><input id="sTime" type="text" placeholder="z. B. 09:00 – 12:00 Uhr" required>
+                  <label for="sSlots">Benötigte Helfer</label><input id="sSlots" type="number" min="1" max="200" value="4" required>
+                </div>
+                <div style="margin-top:16px"><button class="btn green" style="width:100%">Arbeitseinsatz speichern →</button></div>
+              </form>
+              <div class="card" style="margin-top:20px">
+                <h3 style="margin-bottom:6px">Bestehende Einsätze &amp; Schichten verwalten</h3>
+                <p class="note" style="margin:0 0 14px">Weitere Schichten hinzufügen, Schichten entfernen oder komplette Einsätze löschen kannst du direkt an den Einsatzkarten im Tab „Arbeitseinsätze planen“.</p>
+                <button type="button" class="btn sm soft" onclick="openInternTab('shifts')">Zu bestehenden Einsätzen &amp; Schichten →</button>
+              </div>
+            </div>
+
+            <!-- Panel 5: twingle & Offline-Spenden -->
+            <div class="admin-panel" id="ap-twingle">
+              <div class="card" id="twingleConfigCard">
+                <h3 style="margin-bottom:6px">twingle.de &amp; Hauptkampagne verknüpfen</h3>
+                <p class="note" style="margin:0 0 12px">Sobald euer twingle.de-Konto freigeschaltet ist, tragt hier Projekt-ID und Formular-URL ein – ab diesem Moment leitet der Förder-Shop automatisch mit vorausgefülltem Betrag &amp; Kennung zu twingle weiter.</p>
+                <form id="twingleConfigForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
+                  <div><label for="tcGoal">Spendenziel (€)</label><input id="tcGoal" type="number" min="100" value="180000" required></div>
+                  <div><label for="tcPid">twingle Projekt-ID (optional)</label><input id="tcPid" type="text" placeholder="z. B. 12345"></div>
+                  <div><label for="tcUrl">twingle Spendenformular-URL</label><input id="tcUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/..."></div>
+                  <div><button class="btn green" style="width:100%">Einstellungen speichern</button></div>
+                </form>
+              </div>
+
+              <form class="card" id="offlineForm" style="margin-top:20px">
+                <h3 style="margin-bottom:6px">Offline- / Barspende nachbuchen</h3>
+                <p class="note" style="margin:0 0 10px">Addiert Barspenden oder direkte Banküberweisungen sofort zum Live-Stand der gewählten Förderaktion.</p>
+                <label for="oCamp">Förderaktion</label>
+                <select id="oCamp"></select>
+                <label for="oName">Name des Spenders</label><input id="oName" type="text" placeholder="z. B. Vereinsfest-Kasse / Firma XY" required>
+                <label for="oAmt">Betrag (€)</label><input id="oAmt" type="number" min="5" value="250" required>
+                <label for="oDept">Abteilung</label>
+                <select id="oDept"><option>Fußball</option><option>Handball</option><option>Volleyball</option><option>Leichtathletik</option><option>Turnen &amp; Kids</option><option>Fitness &amp; Gesundheit</option></select>
+                <label for="oVis">Sichtbarkeit</label>
+                <select id="oVis"><option value="public">Öffentlich &amp; Intern</option><option value="internal">Nur intern</option><option value="anonymous">Anonym</option></select>
+                <div style="margin-top:16px"><button class="btn green" style="width:100%">Offline-Spende speichern →</button></div>
+              </form>
+            </div>
+
+            <!-- Panel 6: Kontaktanfragen -->
+            <div class="admin-panel" id="ap-contacts">
+              <div class="card" id="contactMsgsCard">
+                <h3 style="margin-bottom:10px">Eingegangene Kontaktanfragen</h3>
+                <div id="contactMsgsList"><p class="note">Keine Anfragen vorhanden.</p></div>
+              </div>
+            </div>
           </div>
-        </div>
-
-        <div class="card" style="margin-top:20px" id="twingleConfigCard">
-          <h3 style="margin-bottom:6px">twingle.de &amp; Hauptkampagne verknüpfen</h3>
-          <p class="note" style="margin:0 0 12px">Sobald euer twingle.de-Konto freigeschaltet ist, tragt hier Projekt-ID und Formular-URL ein – ab diesem Moment leitet der Bauteil-Shop automatisch mit vorausgefülltem Betrag &amp; Kennung zu twingle weiter.</p>
-          <form id="twingleConfigForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
-            <div><label for="tcGoal">Spendenziel (€)</label><input id="tcGoal" type="number" min="100" value="180000" required></div>
-            <div><label for="tcPid">twingle Projekt-ID (optional)</label><input id="tcPid" type="text" placeholder="z. B. 12345"></div>
-            <div><label for="tcUrl">twingle Spendenformular-URL</label><input id="tcUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/..."></div>
-            <div><button class="btn green" style="width:100%">Einstellungen speichern</button></div>
-          </form>
-        </div>
-
-        <div class="card" style="margin-top:20px" id="contactMsgsCard">
-          <h3 style="margin-bottom:10px">Eingegangene Kontaktanfragen</h3>
-          <div id="contactMsgsList"><p class="note">Keine Anfragen vorhanden.</p></div>
         </div>
       </div>
     </div>
@@ -1346,6 +1391,8 @@ async function loadContactMessages(){
     if(!res.ok)return;
     const data=await res.json();
     const msgs=Array.isArray(data.messages)?data.messages:[];
+    const bc=$('badgeContacts');
+    if(bc){bc.style.display=msgs.length?'inline-grid':'none';bc.textContent=String(msgs.length);}
     list.innerHTML=msgs.length?msgs.map(m=>`
       <div class="pending-row" style="align-items:flex-start">
         <div style="flex:1">
@@ -1507,6 +1554,8 @@ function renderInternalDonors(){
 }
 
 function renderPending(){
+  const bp=$('badgePending');
+  if(bp){bp.style.display=PENDING_USERS.length?'inline-grid':'none';bp.textContent=String(PENDING_USERS.length);}
   $('pendingList').innerHTML=PENDING_USERS.length?PENDING_USERS.map(u=>`
     <div class="pending-row">
       <div><b>${esc(u.name)}</b><div class="note" style="margin:0">${esc(u.email)} · ${esc(u.dept)}</div></div>
@@ -1610,10 +1659,21 @@ $('pay').addEventListener('click',async()=>{
   confetti();
 });
 
+window.openInternTab=t=>{
+  document.querySelectorAll('#internTabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  ['shifts','donors','admin'].forEach(k=>$('tab-'+k).style.display=k===t?'block':'none');
+};
+window.openAdminSection=key=>{
+  document.querySelectorAll('#adminSubNav .admin-nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.ap===key));
+  document.querySelectorAll('#tab-admin .admin-panel').forEach(p=>p.classList.toggle('on',p.id==='ap-'+key));
+};
 $('internTabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab');if(!b)return;
-  document.querySelectorAll('#internTabs .tab').forEach(x=>x.classList.toggle('on',x===b));
-  ['shifts','donors','admin'].forEach(t=>$('tab-'+t).style.display=b.dataset.t===t?'block':'none');
+  openInternTab(b.dataset.t);
+});
+if($('adminSubNav'))$('adminSubNav').addEventListener('click',e=>{
+  const b=e.target.closest('.admin-nav-btn[data-ap]');if(!b)return;
+  openAdminSection(b.dataset.ap);
 });
 $('donorSearch').addEventListener('input',renderInternalDonors);
 
