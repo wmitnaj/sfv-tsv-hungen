@@ -208,9 +208,17 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--mut);font:700 14.5px Archivo,sans-serif;cursor:pointer;line-height:1.1}
 .tab.on{background:var(--g);border-color:var(--g);color:#fff}
 .basket-camp{display:inline-flex;align-items:center;gap:6px;width:100%;font-size:13px;font-weight:700;color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 28%,transparent);border-radius:10px;padding:8px 11px;margin:8px 0 4px}
-.shop-camp-stats{margin-top:16px;padding:14px 18px;border-radius:16px;background:var(--soft);border:1px solid var(--edge);max-width:560px}
-.shop-camp-stats .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;flex-wrap:wrap}
-.shop-camp-stats .bar{margin:8px 0 0;height:8px}
+.shop-head-band{background:var(--soft);border-bottom:1px solid var(--edge);padding-block:clamp(30px,4vw,48px);margin-bottom:clamp(24px,3.5vw,38px)}
+.shop-head-grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:center}
+.shop-head-main h1{font-size:clamp(34px,4.4vw,54px);margin-top:6px}
+.shop-head-main p{color:var(--mut);max-width:58ch;margin-top:10px;font-size:16.5px}
+.shop-camp-stats{padding:20px 22px;border-radius:20px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 12px 30px -18px rgba(0,0,0,.18)}
+.shop-camp-stats .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.shop-camp-stats .big{font-weight:800;font-stretch:72%;font-size:clamp(28px,3vw,36px);line-height:1;color:var(--ink)}
+.shop-camp-stats .pct{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g)}
+.shop-camp-stats .sub{font-size:13.5px;color:var(--mut);margin-top:6px}
+.shop-camp-stats .bar{margin:12px 0 10px;height:9px}
+.shop-camp-stats .meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
 .free-amount-card{grid-column:1/-1;border:1px solid var(--edge);border-radius:20px;padding:26px;background:var(--bg)}
 .free-amount-card .chips{margin:14px 0 10px}
 .free-amount-card .chips button{min-height:42px;padding:0 18px;font-size:15px}
@@ -280,7 +288,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 .wave{animation:wave 3.5s linear infinite}.wave.w2{animation-duration:5s;animation-direction:reverse}
 @keyframes wave{to{transform:translateX(260px)}}
 
-@media(max-width:1020px){.hero .in,.shop,.auth-grid,.admin-grid{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}}
+@media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}.admin-shell{grid-template-columns:minmax(0,1fr)}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:38px;padding:6px 12px;font-size:13.5px}}
 @media(max-width:600px){.news,.campaigns,.team-grid{grid-template-columns:minmax(0,1fr)}.board{padding:18px}.trio b{font-size:21px}th,td{padding:10px 8px;font-size:13.5px}.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -373,14 +381,14 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 
 <!-- ==================== SPENDENAKTIONEN & SHOP ==================== -->
 <section class="page" id="p-shop">
-  <div class="band" style="padding-bottom:28px"><div class="in head" style="margin:0">
-    <div style="width:100%">
+  <div class="band shop-head-band"><div class="in shop-head-grid">
+    <div class="shop-head-main">
       <span id="shopBadge" style="font-size:13px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em">Aktuelle Hauptaktion · Sportförderverein</span>
-      <h1 id="shopTitle" style="margin-top:4px">Bauteil-Shop: Neues Vereinsheim</h1>
+      <h1 id="shopTitle">Bauteil-Shop: Neues Vereinsheim</h1>
       <p id="shopLead">Stelle dein Paket zusammen. Ab 250 € gibt es eine silberne, ab 1.000 € eine goldene Plakette. Die Zahlung läuft sicher über <b>twingle.de</b>.</p>
       <div class="tabs" id="shopCampSwitch" style="margin:18px 0 0;display:none"></div>
-      <div class="shop-camp-stats" id="shopCampStats" style="display:none"></div>
     </div>
+    <div class="shop-camp-stats" id="shopCampStats" style="display:none"></div>
   </div></div>
 
   <div class="band" style="padding-top:0"><div class="in shop">
@@ -1058,15 +1066,22 @@ function syncShopHeader(){
     if(lead)lead.innerHTML=(camp.subtitle?esc(camp.subtitle)+' ':'')+'Die Zahlung läuft sicher über <b>twingle.de</b> (inkl. Spendenquittung).';
     if(stats){
       const rEur=Math.round(camp.raised_eur||0),gEur=Math.round(camp.goal_eur||0),pct=Math.min(100,Math.round(camp.pct||0));
+      const dCnt=Number(camp.donors_count||0);
+      const itemCnt=Array.isArray(camp.items)?camp.items.length:0;
+      const rightMeta=itemCnt>0?`${itemCnt} ${isClubhouse?'Bauteile':'Förderartikel'}`:'Freier Spendenbetrag';
       stats.style.display='block';
-      stats.innerHTML=`<div class="row"><span><b>${fmt(rEur)}</b> von ${fmt(gEur)} erreicht</span><span style="color:var(--g);font-weight:700">${pct} %</span></div><div class="bar"><i style="width:${pct}%"></i></div>`;
+      stats.innerHTML=`<div class="top"><span class="big">${fmt(rEur)}</span><span class="pct">${pct} %</span></div><div class="sub">von ${fmt(gEur)} Spendenziel</div><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${dCnt} ${dCnt===1?'Spende':'Spenden'}</span><span>${rightMeta} · twingle.de</span></div>`;
     }
     if(banner){
       banner.style.display='inline-flex';
       banner.textContent='Für Aktion: '+camp.title;
     }
   }else{
-    if(stats)stats.style.display='none';
+    if(stats){
+      const rEur=Math.round(raised()),gEur=Math.round(GOAL),pct=gEur>0?Math.min(100,Math.round(rEur/gEur*100)):0;
+      stats.style.display='block';
+      stats.innerHTML=`<div class="top"><span class="big">${fmt(rEur)}</span><span class="pct">${pct} %</span></div><div class="sub">von ${fmt(gEur)} Spendenziel</div><div class="bar"><i style="width:${pct}%"></i></div><div class="meta"><span>${donorsCount} Spenden</span><span>Demo-Modus · twingle.de</span></div>`;
+    }
     if(banner)banner.style.display='none';
   }
 }
@@ -2545,7 +2560,7 @@ async function loadLiveData(){
   }
 }
 
-renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();initAuth();
+syncShopHeader();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();initAuth();
 </script>
 </body>
 </html>
