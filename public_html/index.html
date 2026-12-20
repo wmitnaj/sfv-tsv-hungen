@@ -629,15 +629,35 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
               </div>
             </div>
 
-            <!-- Panel 2: Förderaktionen & Förderartikel -->
+            <!-- Panel 2: Förderaktionen & Förderartikel (Master-Detail) -->
             <div class="admin-panel" id="ap-campaigns">
-              <div class="card" id="campaignsAdminCard">
-                <h3 style="margin-bottom:6px">Förderaktionen verwalten</h3>
-                <p class="note" style="margin:0 0 12px">Hier legt ihr neue Aktionen an, wechselt den Status oder bestimmt die Hauptaktion auf der Startseite. Die Box „Weitere &amp; künftige Förderaktionen“ blendet sich automatisch aus, solange es nur eine Aktion gibt.</p>
-                <div class="cms-list" id="adminCampaignsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
-                <div style="border-top:1px solid var(--edge);padding-top:14px">
-                  <div class="cms-subhead" style="margin-top:0" id="campFormTitle">Neue Förderaktion anlegen</div>
-                  <div class="cms-edit-banner" id="campEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="campCancelEdit">Abbrechen</button></div>
+              <!-- Übersicht -->
+              <div id="campListView">
+                <div class="card" id="campaignsAdminCard">
+                  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+                    <div style="flex:1;min-width:220px">
+                      <h3 style="margin-bottom:4px">Förderaktionen verwalten</h3>
+                      <p class="note" style="margin:0">Wähle eine Aktion über „Bearbeiten →“, um ihre Stammdaten, twingle-Verknüpfung und Förderartikel gesammelt zu pflegen. Die Box „Weitere &amp; künftige Förderaktionen“ blendet sich automatisch aus, solange es nur eine Aktion gibt.</p>
+                    </div>
+                    <button type="button" class="btn sm green" onclick="openNewCampaignView()">+ Neue Förderaktion</button>
+                  </div>
+                  <div class="cms-list" id="adminCampaignsList" style="margin-bottom:0"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+                </div>
+              </div>
+
+              <!-- Detail-Ansicht für eine einzelne Förderaktion (oder Neuanlage) -->
+              <div id="campDetailView" style="display:none">
+                <div class="intern-bar" style="margin-bottom:16px">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                    <button type="button" class="btn sm soft" onclick="closeCampaignDetail()">← Zurück zur Übersicht</button>
+                    <strong id="campDetailHeading">Förderaktion bearbeiten</strong>
+                    <span id="campDetailBadge"></span>
+                  </div>
+                  <button type="button" class="btn sm green" id="campDetailFeaturedBtn" style="display:none" onclick="setFeaturedFromDetail()">★ Als Hauptaktion</button>
+                </div>
+
+                <div class="card" id="campaignEditorCard">
+                  <h3 style="margin-bottom:6px" id="campFormTitle">Stammdaten &amp; twingle-Verknüpfung</h3>
                   <form id="campaignForm">
                     <input type="hidden" id="campEditId" value="">
                     <div class="cms-form-grid">
@@ -660,56 +680,53 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
                       <p class="note" style="margin-top:5px">Optional: Leer lassen nutzt euer allgemeines SFV-twingle-Formular – kein eigenes Projekt bei twingle nötig.</p>
                     </div>
                     <label class="cms-check" id="campFeaturedWrap"><input type="checkbox" id="campFeatured"> Als Hauptaktion auf der Startseite setzen</label>
-                    <div style="margin-top:14px"><button class="btn green" id="campSubmitBtn">Förderaktion anlegen →</button></div>
+                    <div style="margin-top:14px"><button class="btn green" id="campSubmitBtn">Förderaktion speichern</button></div>
                   </form>
                 </div>
-              </div>
 
-              <div class="card" style="margin-top:20px" id="itemsAdminCard">
-                <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-                  <div>
-                    <h3 style="margin-bottom:4px">Förderartikel / Spendenpakete verwalten</h3>
-                    <p class="note" style="margin:0">Artikel für den Shop anlegen (z. B. Trikots, Bälle oder Bauteile), Preise anpassen oder vergebene Stückzahlen pflegen.</p>
-                  </div>
-                  <div style="min-width:240px">
-                    <label for="itemCampSelect" style="margin:0 0 4px">Förderaktion</label>
-                    <select id="itemCampSelect"></select>
-                  </div>
+                <div class="card" id="itemsNewCampHint" style="display:none;margin-top:20px">
+                  <h3 style="margin-bottom:4px">Förderartikel / Spendenpakete</h3>
+                  <p class="note" style="margin:0">Speichere zuerst die neue Förderaktion – direkt danach öffnet sich hier der Bereich, in dem du ihre Förderartikel (z. B. Trikots, Bälle oder Bauteile) anlegen kannst.</p>
                 </div>
-                <div class="cms-list" id="adminItemsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
-                <div style="border-top:1px solid var(--edge);padding-top:14px">
-                  <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neuen Förderartikel / Paket hinzufügen</div>
-                  <div class="cms-edit-banner" id="itemEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="itemCancelEdit">Abbrechen</button></div>
-                  <form id="itemForm" class="cms-form-grid">
-                    <input type="hidden" id="itemEditId" value="">
-                    <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Jugend-Trikot oder Ziegelstein" required></div>
-                    <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
-                    <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
-                    <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
-                    <div>
-                      <label for="itIcon">Symbol</label>
-                      <select id="itIcon">
-                        <optgroup label="Sport &amp; Verein">
-                          <option value="jersey">Trikot / Trikotsatz</option>
-                          <option value="ball">Ball / Spielgerät</option>
-                          <option value="equipment">Trainingsgerät / Matte</option>
-                          <option value="medal">Jugend / Medaille</option>
-                          <option value="heart">Vereins-Herz / Förderung</option>
-                          <option value="trophy">Pokal / Vitrine</option>
-                        </optgroup>
-                        <optgroup label="Vereinsheim &amp; Bau">
-                          <option value="brick">Ziegel / Baustein</option>
-                          <option value="roof">Dachziegel</option>
-                          <option value="window">Fenster</option>
-                          <option value="bench">Kabinenbank</option>
-                          <option value="shower">Dusche</option>
-                          <option value="chair">Stuhl</option>
-                          <option value="bar">Theke / Ausstattung</option>
-                        </optgroup>
-                      </select>
-                    </div>
-                    <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Artikel speichern</button></div>
-                  </form>
+
+                <div class="card" style="margin-top:20px" id="itemsAdminCard">
+                  <h3 id="itemsCardTitle" style="margin-bottom:4px">Förderartikel / Spendenpakete</h3>
+                  <p class="note" style="margin:0 0 12px">Alle Änderungen hier gelten ausschließlich für die oben geöffnete Förderaktion.</p>
+                  <div class="cms-list" id="adminItemsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
+                  <div style="border-top:1px solid var(--edge);padding-top:14px">
+                    <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neuen Förderartikel / Paket hinzufügen</div>
+                    <div class="cms-edit-banner" id="itemEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="itemCancelEdit">Abbrechen</button></div>
+                    <form id="itemForm" class="cms-form-grid">
+                      <input type="hidden" id="itemEditId" value="">
+                      <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Jugend-Trikot oder Ziegelstein" required></div>
+                      <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
+                      <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
+                      <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
+                      <div>
+                        <label for="itIcon">Symbol</label>
+                        <select id="itIcon">
+                          <optgroup label="Sport &amp; Verein">
+                            <option value="jersey">Trikot / Trikotsatz</option>
+                            <option value="ball">Ball / Spielgerät</option>
+                            <option value="equipment">Trainingsgerät / Matte</option>
+                            <option value="medal">Jugend / Medaille</option>
+                            <option value="heart">Vereins-Herz / Förderung</option>
+                            <option value="trophy">Pokal / Vitrine</option>
+                          </optgroup>
+                          <optgroup label="Vereinsheim &amp; Bau">
+                            <option value="brick">Ziegel / Baustein</option>
+                            <option value="roof">Dachziegel</option>
+                            <option value="window">Fenster</option>
+                            <option value="bench">Kabinenbank</option>
+                            <option value="shower">Dusche</option>
+                            <option value="chair">Stuhl</option>
+                            <option value="bar">Theke / Ausstattung</option>
+                          </optgroup>
+                        </select>
+                      </div>
+                      <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Artikel speichern</button></div>
+                    </form>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1232,6 +1249,7 @@ async function logout(){
   internalDonorsLive=null;
   internalEventsLive=null;
   toggleChangePw(false);
+  if(typeof closeCampaignDetail==='function')closeCampaignDetail();
   updateAuthUI();
   toast('Erfolgreich abgemeldet.');
 }
@@ -1666,6 +1684,7 @@ window.openInternTab=t=>{
 window.openAdminSection=key=>{
   document.querySelectorAll('#adminSubNav .admin-nav-btn').forEach(b=>b.classList.toggle('on',b.dataset.ap===key));
   document.querySelectorAll('#tab-admin .admin-panel').forEach(p=>p.classList.toggle('on',p.id==='ap-'+key));
+  if(key==='campaigns' && typeof closeCampaignDetail==='function')closeCampaignDetail();
 };
 $('internTabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab');if(!b)return;
@@ -1970,10 +1989,11 @@ $('newNewsForm').addEventListener('submit',async e=>{
   finally{btn.disabled=false;}
 });
 
+let activeAdminCampaignId=null;
+
 function resetCampaignForm(){
   $('campEditId').value='';
   $('campFormTitle').textContent='Neue Förderaktion anlegen';
-  $('campEditBanner').classList.remove('show');
   $('campSubmitBtn').textContent='Förderaktion anlegen →';
   $('campFeaturedWrap').style.display='flex';
   $('campaignForm').reset();
@@ -1981,6 +2001,42 @@ function resetCampaignForm(){
   $('campStatus').value='upcoming';
   $('campVisual').value='progress';
 }
+
+function updateCampaignDetailHeader(c){
+  const stMap={active:['Aktiv','vis-public'],upcoming:['Demnächst','vis-internal'],archived:['Abgeschlossen','vis-anon']};
+  const [sl,sc]=stMap[c.status]||[c.status,'vis-anon'];
+  $('campDetailHeading').textContent=c.title||'Förderaktion bearbeiten';
+  $('campDetailBadge').innerHTML=`${c.is_featured?'<span class="badge-vis vis-public" style="margin-right:4px">★ Hauptaktion</span>':''}<span class="badge-vis ${sc}">${sl}</span>`;
+  $('campDetailFeaturedBtn').style.display=c.is_featured?'none':'inline-flex';
+  $('itemsCardTitle').textContent=`Förderartikel für „${c.title}“`;
+}
+
+window.closeCampaignDetail=()=>{
+  activeAdminCampaignId=null;
+  resetCampaignForm();
+  resetItemForm();
+  const lv=$('campListView'),dv=$('campDetailView');
+  if(lv)lv.style.display='block';
+  if(dv)dv.style.display='none';
+};
+
+window.openNewCampaignView=()=>{
+  activeAdminCampaignId=0;
+  resetCampaignForm();
+  resetItemForm();
+  $('campDetailHeading').textContent='Neue Förderaktion anlegen';
+  $('campDetailBadge').innerHTML='';
+  $('campDetailFeaturedBtn').style.display='none';
+  $('itemsAdminCard').style.display='none';
+  $('itemsNewCampHint').style.display='block';
+  $('campListView').style.display='none';
+  $('campDetailView').style.display='block';
+  $('tab-admin').scrollIntoView({behavior:'smooth',block:'start'});
+};
+
+window.setFeaturedFromDetail=()=>{
+  if(activeAdminCampaignId>0)setFeaturedCampaign(activeAdminCampaignId);
+};
 
 function renderAdminCampaigns(){
   const list=$('adminCampaignsList');
@@ -2001,16 +2057,24 @@ function renderAdminCampaigns(){
       </div>
       <div class="cms-row-actions">
         ${!c.is_featured?`<button type="button" class="btn sm green" onclick="setFeaturedCampaign(${c.id})">Als Hauptaktion</button>`:''}
-        <button type="button" class="btn sm soft" onclick="editCampaign(${c.id})">Bearbeiten</button>
+        <button type="button" class="btn sm soft" onclick="editCampaign(${c.id})">Bearbeiten →</button>
         ${canDelete?`<button type="button" class="btn sm soft" onclick="deleteCampaign(${c.id})">Löschen</button>`:''}
       </div>
     </div>`;
   }).join('');
+
+  if(activeAdminCampaignId>0){
+    const cur=liveCampaignsData.find(x=>Number(x.id)===Number(activeAdminCampaignId));
+    if(cur)updateCampaignDetailHeader(cur);
+    else closeCampaignDetail();
+  }
 }
 
 window.editCampaign=id=>{
   const c=liveCampaignsData.find(x=>Number(x.id)===Number(id));
   if(!c)return;
+  activeAdminCampaignId=Number(c.id);
+  resetItemForm();
   $('campEditId').value=String(c.id);
   $('campTitle').value=c.title||'';
   $('campSub').value=c.subtitle||'';
@@ -2020,10 +2084,15 @@ window.editCampaign=id=>{
   $('campPid').value=c.external_project_id||'';
   $('campUrl').value=c.external_form_url||'';
   $('campFeaturedWrap').style.display='none';
-  $('campFormTitle').textContent='Förderaktion bearbeiten';
-  $('campEditBanner').classList.add('show');
+  $('campFormTitle').textContent='Stammdaten & twingle-Verknüpfung';
   $('campSubmitBtn').textContent='Änderungen speichern';
-  $('campaignForm').scrollIntoView({behavior:'smooth',block:'nearest'});
+  updateCampaignDetailHeader(c);
+  $('itemsNewCampHint').style.display='none';
+  $('itemsAdminCard').style.display='block';
+  renderAdminItems();
+  $('campListView').style.display='none';
+  $('campDetailView').style.display='block';
+  $('tab-admin').scrollIntoView({behavior:'smooth',block:'start'});
 };
 
 window.setFeaturedCampaign=async id=>{
@@ -2043,7 +2112,7 @@ window.setFeaturedCampaign=async id=>{
 window.deleteCampaign=async id=>{
   const c=liveCampaignsData.find(x=>Number(x.id)===Number(id));
   const title=c?c.title:'diese Förderaktion';
-  if(!confirm(`Förderaktion „${title}“ samt zugehöriger Bauteile & Spenden wirklich löschen?`))return;
+  if(!confirm(`Förderaktion „${title}“ samt zugehöriger Artikel & Spenden wirklich löschen?`))return;
   try{
     const res=await fetch('./api/admin_content.php?action=delete_campaign',{
       method:'POST',credentials:'same-origin',
@@ -2052,13 +2121,11 @@ window.deleteCampaign=async id=>{
     });
     const data=await res.json();
     if(!res.ok){toast(data.error||'Löschen fehlgeschlagen.');return;}
-    if(String($('campEditId').value)===String(id))resetCampaignForm();
+    if(Number(activeAdminCampaignId)===Number(id))closeCampaignDetail();
     await loadLiveData();
     toast('Förderaktion gelöscht.');
   }catch(_e){toast('Verbindungsfehler.');}
 };
-
-$('campCancelEdit').addEventListener('click',resetCampaignForm);
 
 $('campaignForm').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -2084,9 +2151,17 @@ $('campaignForm').addEventListener('submit',async e=>{
     });
     const data=await res.json();
     if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
-    resetCampaignForm();
     await loadLiveData();
-    toast(editId>0?'Förderaktion aktualisiert!':'Neue Förderaktion angelegt!');
+    if(editId>0){
+      editCampaign(editId);
+      toast('Förderaktion aktualisiert!');
+    }else if(data.campaign_id){
+      editCampaign(data.campaign_id);
+      toast('Förderaktion angelegt – du kannst jetzt direkt Förderartikel hinzufügen!');
+    }else{
+      closeCampaignDetail();
+      toast('Neue Förderaktion angelegt!');
+    }
   }catch(_e){toast('Verbindungsfehler.');}
 });
 
@@ -2103,22 +2178,18 @@ function resetItemForm(){
 }
 
 function renderAdminItems(){
-  const sel=$('itemCampSelect');
   const list=$('adminItemsList');
-  if(!sel||!list)return;
-  if(!authBackendActive){sel.innerHTML='';list.innerHTML='<p class="note">Nur im Live-Backend verfügbar.</p>';return;}
-  const prevVal=sel.value;
-  sel.innerHTML=liveCampaignsData.map(c=>`<option value="${c.id}">${esc(c.title)}${c.is_featured?' ★':''}</option>`).join('');
-  if(prevVal && liveCampaignsData.some(c=>String(c.id)===String(prevVal))){
-    sel.value=prevVal;
-  } else if(featuredCampaignData){
-    sel.value=String(featuredCampaignData.id);
-  }
-  const cid=Number(sel.value)||0;
+  if(!list)return;
+  if(!authBackendActive){list.innerHTML='<p class="note">Nur im Live-Backend verfügbar.</p>';return;}
+  const cid=Number(activeAdminCampaignId)||0;
   const camp=liveCampaignsData.find(c=>Number(c.id)===cid);
-  const items=camp&&Array.isArray(camp.items)?camp.items:[];
+  if(!camp){
+    list.innerHTML='<p class="note">Wähle zuerst in der Übersicht eine Förderaktion aus.</p>';
+    return;
+  }
+  const items=Array.isArray(camp.items)?camp.items:[];
   if(!items.length){
-    list.innerHTML='<p class="note">Für diese Förderaktion sind noch keine Förderartikel / Spendenpakete angelegt.</p>';
+    list.innerHTML='<p class="note">Für diese Förderaktion sind noch keine Förderartikel / Spendenpakete angelegt. Füge unten den ersten Artikel hinzu!</p>';
     return;
   }
   list.innerHTML=items.map(it=>`
@@ -2134,7 +2205,6 @@ function renderAdminItems(){
     </div>`).join('');
 }
 
-$('itemCampSelect').addEventListener('change',()=>{resetItemForm();renderAdminItems();});
 $('itemCancelEdit').addEventListener('click',resetItemForm);
 
 window.editItem=(cid,itemId)=>{
@@ -2178,7 +2248,7 @@ $('itemForm').addEventListener('submit',async e=>{
   const editId=Number($('itemEditId').value)||0;
   const action=editId>0?'update_item':'create_item';
   const payload={
-    campaign_id:Number($('itemCampSelect').value)||0,
+    campaign_id:Number(activeAdminCampaignId)||0,
     name:$('itName').value.trim(),
     price_eur:Number($('itPrice').value)||1,
     total_qty:Number($('itTotal').value)||1,
