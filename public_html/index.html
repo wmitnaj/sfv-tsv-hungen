@@ -223,6 +223,14 @@ footer strong{color:#fff;display:block;margin-bottom:10px}
 footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#fff}
 .legal{border-top:1px solid #1e2736;padding-top:18px;font-size:13px;grid-column:1/-1}
 
+/* Modal (Impressum / Datenschutz) */
+.modal-bg{position:fixed;inset:0;background:rgba(9,13,20,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:110}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:20px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.modal-box h3{margin-bottom:12px;font-size:24px}
+.modal-box p{font-size:14.5px;color:var(--mut);margin-bottom:10px;line-height:1.55}
+.modal-box strong{color:var(--ink)}
+
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);background:#111;color:#fff;padding:13px 22px;border-radius:999px;font-size:14.5px;z-index:99;opacity:0;transition:transform .4s cubic-bezier(.2,1.2,.3,1),opacity .25s;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);pointer-events:none;max-width:calc(100% - 32px)}
 .toast.show{transform:translate(-50%,0);opacity:1}
 .bump{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
@@ -275,7 +283,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
       </div>
     </div>
     <div class="board" aria-label="Spendenstand">
-      <div class="sync-note"><span><b>● Live-Stand</b> via twingle / betterplace API</span><span>inkl. Offline-Spenden</span></div>
+      <div class="sync-note"><span><b>● Live-Stand</b> via twingle.de API</span><span>inkl. Offline-Spenden</span></div>
       <svg id="house" viewBox="0 0 610 250" role="img" aria-label="Das Vereinsheim füllt sich mit dem Spendenstand"></svg>
       <div class="score"><b id="raised"></b><span id="goal"></span></div>
       <div class="bar"><i id="bar"></i></div>
@@ -328,7 +336,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
     <div>
       <span style="font-size:13px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.07em">Aktuelle Hauptaktion · Sportförderverein</span>
       <h1 style="margin-top:4px">Bauteil-Shop: Neues Vereinsheim</h1>
-      <p>Stelle dein Paket zusammen. Ab 250 € gibt es eine silberne, ab 1.000 € eine goldene Plakette. Die Zahlung läuft sicher über <b>twingle.de / betterplace.org</b>.</p>
+      <p>Stelle dein Paket zusammen. Ab 250 € gibt es eine silberne, ab 1.000 € eine goldene Plakette. Die Zahlung läuft sicher über <b>twingle.de</b>.</p>
     </div>
   </div></div>
 
@@ -404,22 +412,23 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
   </div></div>
 
   <div class="band"><div class="in">
-    <div class="head"><div><h2>Die Menschen hinter dem SFV</h2><p>Ehrenamtlich engagiert für den Sport in Hungen (Platzhalter-Namen für den Entwurf – werden mit euren echten Fotos &amp; Rollen gefüllt).</p></div></div>
+    <div class="head"><div><h2>Die Menschen hinter dem SFV</h2><p>Ehrenamtlich engagiert für den Sport in Hungen – eingetragen beim Amtsgericht Gießen (VR 102246).</p></div></div>
     <div class="team-grid">
-      <div class="person"><div class="avatar">1V</div><h3>1. Vorsitzende/r</h3><div class="role">Gesamtleitung &amp; Vereinsheim</div><p>Koordination mit dem TSV-Vorstand, Sponsoren und Bauprojekt.</p></div>
-      <div class="person"><div class="avatar">2V</div><h3>2. Vorsitzende/r</h3><div class="role">Events &amp; Arbeitseinsätze</div><p>Organisation von Brunnenfest, Oktoberfest-Stand und Helferteams.</p></div>
-      <div class="person"><div class="avatar">KW</div><h3>Kassenwart/in</h3><div class="role">Finanzen &amp; Spendenabwicklung</div><p>Betreuung der Spendenplattform, Zuwendungsbestätigungen &amp; Buchhaltung.</p></div>
-      <div class="person"><div class="avatar">SF</div><h3>Schriftführung &amp; Presse</h3><div class="role">News &amp; Kommunikation</div><p>Berichte zu Förderaktionen, Social Media &amp; Mitgliederverwaltung.</p></div>
+      <div class="person"><div class="avatar">RB</div><h3>Rita Bürger</h3><div class="role">1. Vorsitzende</div><p>Vertretungsberechtigter Vorstand · Sandplackenstraße 10, 60488 Frankfurt.</p></div>
+      <div class="person"><div class="avatar">TR</div><h3>Thomas Rudek</h3><div class="role">2. Vorsitzender</div><p>Vertretungsberechtigter Vorstand · Am Grenzwall 10, 35410 Hungen.</p></div>
+      <div class="person"><div class="avatar">MK</div><h3>Markus Kellner</h3><div class="role">Vereinskassierer &amp; Geschäftsstelle</div><p>Ansprechpartner &amp; Finanzen · Hartigstraße 6, 35410 Hungen · Tel. 06402-3184.</p></div>
+      <div class="person"><div class="avatar" style="background:var(--acc)">+</div><h3>Mitmachen im SFV</h3><div class="role">Helfer &amp; Fördermitglieder</div><p>Jede helfende Hand zählt – bei Festen, Arbeitseinsätzen und Spendenaktionen.</p></div>
     </div>
   </div></div>
 
   <div class="band" id="kontaktBlock" style="background:var(--soft)"><div class="in split">
     <div>
-      <h2 style="margin-bottom:20px">Kontakt &amp; Mitmachen</h2>
+      <h2 style="margin-bottom:20px">Kontakt &amp; Geschäftsstelle</h2>
       <p style="color:var(--mut);margin-bottom:22px">Fragen zu einer größeren Firmenspende, Fördermitgliedschaft oder einem Arbeitseinsatz? Schreib uns direkt!</p>
-      <p style="margin-bottom:14px"><b>Sportförderverein (SFV) TSV 1848 Hungen</b><br>Am Grassee 10 · 35410 Hungen</p>
-      <p style="margin-bottom:14px"><b>E-Mail</b><br>info@sfv-tsv-hungen.de *(Beispiel-Domain)*</p>
-      <p><b>Hauptverein</b><br><a class="link" href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">tsv-1848-hungen.de ↗</a></p>
+      <p style="margin-bottom:14px"><b>Sportförderverein TSV 1848 Hungen e.V.</b><br>Geschäftsstelle: Markus Kellner<br>Hartigstraße 6 · 35410 Hungen</p>
+      <p style="margin-bottom:14px"><b>Telefon</b><br>06402-3184 · Mobil 0174 7351924</p>
+      <p style="margin-bottom:14px"><b>E-Mail</b><br><a class="link" href="mailto:info@sfv-tsv-hungen.de">info@sfv-tsv-hungen.de</a></p>
+      <p><b>Vereinsregister</b><br>Amtsgericht Gießen · VR 102246</p>
     </div>
     <form class="card" id="cf">
       <h3 style="font-size:26px">Nachricht an den SFV</h3>
@@ -531,12 +540,20 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 </main>
 
 <footer class="band"><div class="in">
-  <div><strong>Sportförderverein (SFV) TSV Hungen</strong>Am Grassee 10 · 35410 Hungen<br>info@sfv-tsv-hungen.de<br>Eigenständiger Auftritt des Fördervereins</div>
+  <div><strong>Sportförderverein TSV 1848 Hungen e.V.</strong>Geschäftsstelle: Markus Kellner<br>Hartigstraße 6 · 35410 Hungen<br>Tel. 06402-3184 · info@sfv-tsv-hungen.de</div>
   <div><strong>Förderverein</strong><a href="#shop">Spendenaktionen</a><a href="#aktuelles">Aktuelles &amp; Events</a><a href="#verein">Team &amp; Kontakt</a></div>
   <div><strong>Mitglieder</strong><a href="#intern">Interner Login</a><a href="#intern">Arbeitseinsätze</a><a href="#intern">Spenderlisten</a></div>
-  <div><strong>TSV 1848 Hungen</strong><a href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Haupt-Website TSV ↗</a><a href="#verein">Impressum</a><a href="#verein">Datenschutz (DSGVO)</a></div>
-  <div class="legal">Impressum · Datenschutz · Interaktiver SFV-Entwurf auf Basis von Entwurf 3 (Hostinger PHP/MySQL Zielarchitektur)</div>
+  <div><strong>Rechtliches &amp; TSV</strong><a href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Haupt-Website TSV ↗</a><a href="#impressum" onclick="event.preventDefault();openLegalModal('impressum')">Impressum</a><a href="#datenschutz" onclick="event.preventDefault();openLegalModal('datenschutz')">Datenschutz (DSGVO)</a></div>
+  <div class="legal">Amtsgericht Gießen · Vereinsregister-Nr. 102246 · Interaktiver Entwurf (Basis: Entwurf 3 „Bauteil-Shop“)</div>
 </div></footer>
+
+<div class="modal-bg" id="legalModal" onclick="if(event.target===this)closeLegalModal()">
+  <div class="modal-box">
+    <h3 id="legalTitle">Impressum</h3>
+    <div id="legalBody"></div>
+    <div style="margin-top:18px"><button type="button" class="btn sm green" onclick="closeLegalModal()">Schließen</button></div>
+  </div>
+</div>
 
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -886,6 +903,25 @@ const cc=$('cc');let lastC=cc.textContent;
 new MutationObserver(()=>{if(cc.textContent!==lastC){lastC=cc.textContent;cc.classList.remove('bump');void cc.offsetWidth;cc.classList.add('bump')}}).observe(cc,{childList:true,characterData:true,subtree:true});
 const pq=$('plq');let lastP=pq.className;
 new MutationObserver(()=>{if(pq.className.replace(' flip','')!==lastP.replace(' flip','')){lastP=pq.className;pq.classList.remove('flip');void pq.offsetWidth;pq.classList.add('flip')}}).observe(pq,{attributes:true,attributeFilter:['class']});
+
+window.openLegalModal=type=>{
+  if(type==='impressum'){
+    $('legalTitle').textContent='Impressum';
+    $('legalBody').innerHTML=`
+      <p><strong>Sportförderverein TSV 1848 Hungen e.V.</strong><br>Geschäftsstelle: Markus Kellner<br>Hartigstraße 6<br>35410 Hungen</p>
+      <p><strong>Kontakt</strong><br>Telefon: 06402-3184 · Mobil: 0174 7351924<br>E-Mail: info@sfv-tsv-hungen.de</p>
+      <p><strong>Vertretungsberechtigter Vorstand</strong><br>1. Vorsitzende: Rita Bürger, Sandplackenstraße 10, 60488 Frankfurt<br>2. Vorsitzender: Thomas Rudek, Am Grenzwall 10, 35410 Hungen<br>Vereinskassierer: Markus Kellner, Hartigstraße 6, 35410 Hungen</p>
+      <p><strong>Registereintrag</strong><br>Eingetragen im Vereinsregister.<br>Registergericht: Amtsgericht Gießen<br>Registernummer: VR 102246</p>`;
+  } else {
+    $('legalTitle').textContent='Datenschutz (Hinweis zum Entwurf)';
+    $('legalBody').innerHTML=`
+      <p><strong>Verantwortliche Stelle</strong><br>Sportförderverein TSV 1848 Hungen e.V., Geschäftsstelle Markus Kellner, Hartigstraße 6, 35410 Hungen.</p>
+      <p>Dies ist eine nicht-öffentliche, passwortgeschützte <strong>Vorschau-Ansicht</strong> mit Beispieldaten. Es werden keine personenbezogenen Spenden- oder Login-Daten verarbeitet.</p>
+      <p>Im Live-Betrieb enthält diese Seite die vollständige DSGVO-Datenschutzerklärung inklusive Hinweisen zur Spendenabwicklung über <strong>twingle.de</strong>, zum Hosting bei <strong>Hostinger</strong> sowie zur Verarbeitung von Mitglieder- und Helferdaten im internen Bereich.</p>`;
+  }
+  $('legalModal').classList.add('open');
+};
+window.closeLegalModal=()=>$('legalModal').classList.remove('open');
 
 if(window.self!==window.top){const d=document.querySelector('.draft');if(d)d.style.display='none';}
 
