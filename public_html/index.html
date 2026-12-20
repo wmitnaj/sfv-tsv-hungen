@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="./assets/sfv-logo-c.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('sfv_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <style>
 /* SFV TSV Hungen – Basis: Entwurf 3 „Bauteil-Shop“
    TSV-Blau #0d4ea6, Schwarz #11161d, Archivo Variable Font
@@ -56,6 +57,13 @@ nav a.cart,nav a.cart:hover{background:var(--acc);color:#fff;border:1px solid va
 .btn:hover .arr{transform:translateX(4px)}
 :focus-visible{outline:3px solid var(--ok);outline-offset:3px}
 .menu{display:none;margin-left:auto;background:none;border:1px solid var(--edge);border-radius:999px;width:44px;height:44px;color:var(--ink);cursor:pointer;place-items:center}
+.theme-toggle{width:42px;height:42px;border-radius:999px;border:1px solid var(--edge);background:var(--soft);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;flex:0 0 auto;margin-left:6px;transition:background .2s,border-color .2s,transform .2s,color .2s}
+.theme-toggle:hover{border-color:var(--g);color:var(--acc-ink);transform:translateY(-1px)}
+.theme-toggle:active{transform:scale(.94)}
+.theme-toggle svg{width:20px;height:20px;display:block}
+.theme-toggle .ic-sun{display:none}
+:root[data-theme=dark] .theme-toggle .ic-sun{display:block;color:#fbbf24}
+:root[data-theme=dark] .theme-toggle .ic-moon{display:none}
 section.page{display:none}section.page.on{display:block}
 section.page.on.enter{animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -215,7 +223,7 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
 .tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--mut);font:700 14.5px Archivo,sans-serif;cursor:pointer;line-height:1.1}
 .tab.on{background:var(--g);border-color:var(--g);color:#fff}
-.basket-camp{display:inline-flex;align-items:center;gap:6px;width:100%;font-size:13px;font-weight:700;color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 28%,transparent);border-radius:10px;padding:8px 11px;margin:8px 0 4px}
+.basket-camp{display:inline-flex;align-items:center;gap:6px;width:100%;font-size:13px;font-weight:700;color:light-dark(#0d4ea6,#60a5fa);background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 28%,transparent);border-radius:10px;padding:8px 11px;margin:8px 0 4px}
 .shop-head-band{background:var(--soft);border-bottom:1px solid var(--edge);padding-block:clamp(30px,4vw,48px);margin-bottom:clamp(24px,3.5vw,38px)}
 .shop-head-grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:center}
 .shop-head-main h1{font-size:clamp(34px,4.4vw,54px);margin-top:6px}
@@ -223,7 +231,7 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .shop-camp-stats{padding:20px 22px;border-radius:20px;background:var(--bg);border:1px solid var(--edge);box-shadow:0 12px 30px -18px rgba(0,0,0,.18)}
 .shop-camp-stats .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .shop-camp-stats .big{font-weight:800;font-stretch:72%;font-size:clamp(28px,3vw,36px);line-height:1;color:var(--ink)}
-.shop-camp-stats .pct{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g) 12%,transparent);color:var(--g)}
+.shop-camp-stats .pct{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--g) 12%,transparent);color:light-dark(#0d4ea6,#60a5fa)}
 .shop-camp-stats .sub{font-size:13.5px;color:var(--mut);margin-top:6px}
 .shop-camp-stats .bar{margin:12px 0 10px;height:9px}
 .shop-camp-stats .meta{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}
@@ -232,18 +240,18 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .free-amount-card .chips button{min-height:42px;padding:0 18px;font-size:15px}
 .event-card{border:1px solid var(--edge);border-radius:20px;padding:22px;background:var(--bg);margin-bottom:18px}
 .event-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--edge)}
-.event-meta{font-size:13.5px;color:var(--g);font-weight:700}
+.event-meta{font-size:13.5px;color:light-dark(#0d4ea6,#60a5fa);font-weight:700}
 .shift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .shift{background:var(--soft);border:1px solid var(--edge);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
 .shift-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.shift-slots{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--edge)}
-.shift-slots.full{background:#e8f1fc;color:var(--g);border-color:#b6d2f7}
+.shift-slots{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--edge)}
+.shift-slots.full{background:light-dark(#e8f1fc,#102542);color:light-dark(#0d4ea6,#93c5fd);border-color:light-dark(#b6d2f7,#1d4ed8)}
 .helpers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .helper-chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--edge)}
 .helper-chip.me{background:var(--g);color:#fff;border-color:var(--g)}
 .badge-vis{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-block}
-.vis-public{background:#e8f1fc;color:#0d4ea6}
-.vis-internal{background:#e5ebf3;color:#11161d}
+.vis-public{background:light-dark(#e8f1fc,#102542);color:light-dark(#0d4ea6,#93c5fd)}
+.vis-internal{background:light-dark(#e5ebf3,#1f2937);color:light-dark(#11161d,#e5e7eb)}
 .vis-anon{background:var(--soft);color:var(--mut)}
 .filter-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
@@ -257,8 +265,8 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .cms-inline-form label{margin:0 0 4px;font-size:12.5px}
 .cms-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;align-items:end}
 .cms-form-grid label{margin:0 0 5px}
-.cms-subhead{font-size:14px;font-weight:700;color:var(--g);margin:14px 0 8px}
-.cms-edit-banner{display:none;justify-content:space-between;align-items:center;gap:10px;background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 30%,transparent);color:var(--g);font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:10px;margin:10px 0}
+.cms-subhead{font-size:14px;font-weight:700;color:light-dark(#0d4ea6,#60a5fa);margin:14px 0 8px}
+.cms-edit-banner{display:none;justify-content:space-between;align-items:center;gap:10px;background:color-mix(in srgb,var(--g) 10%,transparent);border:1px solid color-mix(in srgb,var(--g) 30%,transparent);color:light-dark(#0d4ea6,#60a5fa);font-size:13.5px;font-weight:700;padding:8px 12px;border-radius:10px;margin:10px 0}
 .cms-edit-banner.show{display:flex}
 .cms-check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:10px;cursor:pointer}
 .cms-check input{width:auto;margin:0}
@@ -372,7 +380,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
 @media(max-width:1160px){.shop,.shop-head-grid{grid-template-columns:minmax(0,1fr) 340px;gap:22px}nav a{font-size:14px;padding:8px 10px}nav a.cart{padding:8px 13px}}
 @media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.auth-grid>.auth-col-login,.auth-grid>.auth-col-reg{grid-column:auto;grid-row:auto}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}.cart-fab{display:inline-flex}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
-@media(max-width:980px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(max-width:980px){.hd{gap:10px}.theme-toggle{margin-left:auto}.menu{display:grid;margin-left:0}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media(max-width:600px){.news,.campaigns,.team-grid{grid-template-columns:minmax(0,1fr)}.board{padding:18px}.trio b{font-size:21px}th,td{padding:10px 8px;font-size:13.5px}.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -403,7 +411,6 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
     </span>
     <span>SFV TSV Hungen<small>Sportförderverein des TSV 1848 Hungen</small></span>
   </a>
-  <button class="menu" id="menu" aria-label="Menü" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
   <nav id="nav">
     <a href="#start">Start</a>
     <a href="#shop">Spendenaktionen</a>
@@ -412,6 +419,11 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
     <a href="#intern" class="intern-link" id="navIntern"><span class="dot"></span><span id="navInternLabel">Intern</span></a>
     <a class="cart" href="#shop">Förder-Shop <b id="cc">0</b></a>
   </nav>
+  <button type="button" class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="In den Dark Mode wechseln" title="In den Dark Mode wechseln" aria-pressed="false">
+    <svg class="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
+  </button>
+  <button class="menu" id="menu" aria-label="Menü" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 </div></header>
 
 <main>
@@ -3522,7 +3534,24 @@ $('seasonForm').addEventListener('submit',async e=>{
   finally{btn.disabled=false;}
 });
 
-syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();authInitPromise=initAuth();route();loadLiveData();
+function syncThemeBtn(){
+  const btn=$('themeToggle');
+  if(!btn)return;
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const lbl=dark?'In den Light Mode wechseln':'In den Dark Mode wechseln';
+  btn.setAttribute('aria-label',lbl);
+  btn.setAttribute('title',lbl);
+  btn.setAttribute('aria-pressed',dark?'true':'false');
+}
+window.toggleTheme=()=>{
+  const cur=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  const next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('sfv_theme',next);}catch(_e){}
+  syncThemeBtn();
+  toast(next==='dark'?'Dark Mode aktiviert':'Light Mode aktiviert');
+};
+syncThemeBtn();syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();authInitPromise=initAuth();route();loadLiveData();
 let activeInfoTipBtn=null;
 function closeInfoPopover(){
   const pop=$('infoPopover');
