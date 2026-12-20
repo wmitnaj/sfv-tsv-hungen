@@ -206,6 +206,8 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .intern-cta p{color:#c7d7eb;max-width:56ch;margin-top:8px}
 .intern-cta .btn{background:#fff;color:#0e131a;border-color:transparent}.intern-cta .btn:hover{background:#e8f1fc}
 .auth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.auth-grid>.auth-col-login{grid-column:1;grid-row:1}
+.auth-grid>.auth-col-reg{grid-column:2;grid-row:1}
 .demo-box{background:var(--soft);border:1.5px dashed var(--g);border-radius:16px;padding:16px;margin-top:16px}
 .demo-box strong{display:block;font-size:13.5px;color:var(--g);margin-bottom:8px}
 .demo-btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -369,7 +371,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 .info-popover-close{background:none;border:0;color:var(--mut);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px}
 
 @media(max-width:1160px){.shop,.shop-head-grid{grid-template-columns:minmax(0,1fr) 340px;gap:22px}nav a{font-size:14px;padding:8px 10px}nav a.cart{padding:8px 13px}}
-@media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}.cart-fab{display:inline-flex}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.auth-grid>.auth-col-login,.auth-grid>.auth-col-reg{grid-column:auto;grid-row:auto}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}.cart-fab{display:inline-flex}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:980px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media(max-width:600px){.news,.campaigns,.team-grid{grid-template-columns:minmax(0,1fr)}.board{padding:18px}.trio b{font-size:21px}th,td{padding:10px 8px;font-size:13.5px}.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -623,48 +625,52 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
     <!-- Logged-out View -->
     <div id="authView" class="auth-grid">
-      <form class="card" id="loginForm">
-        <h3 style="font-size:26px">Anmelden</h3>
-        <p class="note" style="margin-top:4px">Für bereits freigeschaltete SFV-Mitglieder &amp; Helfer.</p>
-        <div id="loginErr" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;font-weight:600;padding:10px 12px;border-radius:10px;margin-top:12px"></div>
-        <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" placeholder="vorstand@sfv-tsv-hungen.de" required>
-        <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Dein Passwort" required>
-        <div style="margin-top:18px"><button class="btn green" id="loginBtn" style="width:100%">Einloggen</button></div>
-        <div style="text-align:center;margin-top:10px"><button type="button" id="forgotPwTrigger" onclick="toggleForgotPw(true)" style="background:none;border:0;color:var(--acc-ink);font:600 13.5px Archivo,sans-serif;cursor:pointer;text-decoration:underline;display:none">Passwort vergessen?</button></div>
-        <div class="demo-box" id="demoBox">
-          <strong>Offline-Demo (nur ohne Backend):</strong>
-          <div class="demo-btns">
-            <button type="button" class="btn sm green" onclick="demoLogin('member')">Als Mitglied (Lisa Weber)</button>
-            <button type="button" class="btn sm" onclick="demoLogin('admin')">Als Vorstand / Admin</button>
+      <div class="auth-col-login">
+        <form class="card" id="loginForm">
+          <h3 style="font-size:26px">Anmelden</h3>
+          <p class="note" style="margin-top:4px">Für bereits freigeschaltete SFV-Mitglieder &amp; Helfer.</p>
+          <div id="loginErr" style="display:none;background:light-dark(#fef2f2,#2c1012);border:1px solid light-dark(#fecaca,#7f1d1d);color:light-dark(#991b1b,#fca5a5);font-size:13.5px;font-weight:600;padding:10px 12px;border-radius:10px;margin-top:12px"></div>
+          <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" placeholder="vorstand@sfv-tsv-hungen.de" required>
+          <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Dein Passwort" required>
+          <div style="margin-top:18px"><button class="btn green" id="loginBtn" style="width:100%">Einloggen</button></div>
+          <div style="text-align:center;margin-top:10px"><button type="button" id="forgotPwTrigger" onclick="toggleForgotPw(true)" style="background:none;border:0;color:var(--acc-ink);font:600 13.5px Archivo,sans-serif;cursor:pointer;text-decoration:underline;display:none">Passwort vergessen?</button></div>
+          <div class="demo-box" id="demoBox">
+            <strong>Offline-Demo (nur ohne Backend):</strong>
+            <div class="demo-btns">
+              <button type="button" class="btn sm green" onclick="demoLogin('member')">Als Mitglied (Lisa Weber)</button>
+              <button type="button" class="btn sm" onclick="demoLogin('admin')">Als Vorstand / Admin</button>
+            </div>
           </div>
-        </div>
-      </form>
+        </form>
 
-      <form class="card" id="forgotPwForm" style="display:none">
-        <h3 style="font-size:26px">Passwort zurücksetzen</h3>
-        <p class="note" style="margin-top:4px">Gib deine registrierte E-Mail-Adresse ein. Wir senden dir einen einmalig gültigen Link (60 Minuten gültig).</p>
-        <label for="fpEmail">E-Mail</label>
-        <input id="fpEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
-        <div style="margin-top:18px"><button type="submit" class="btn green" id="fpSubmitBtn" style="width:100%">Link per E-Mail senden</button></div>
-        <p class="note" id="fpOut" style="font-weight:600;margin-top:10px"></p>
-        <div style="margin-top:12px"><button type="button" class="btn sm soft" onclick="toggleForgotPw(false)">← Zurück zum Login</button></div>
-      </form>
+        <form class="card" id="forgotPwForm" style="display:none">
+          <h3 style="font-size:26px">Passwort zurücksetzen</h3>
+          <p class="note" style="margin-top:4px">Gib deine registrierte E-Mail-Adresse ein. Wir senden dir einen einmalig gültigen Link (60 Minuten gültig).</p>
+          <label for="fpEmail">E-Mail</label>
+          <input id="fpEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
+          <div style="margin-top:18px"><button type="submit" class="btn green" id="fpSubmitBtn" style="width:100%">Link per E-Mail senden</button></div>
+          <p class="note" id="fpOut" style="font-weight:600;margin-top:10px"></p>
+          <div style="margin-top:12px"><button type="button" class="btn sm soft" onclick="toggleForgotPw(false)">← Zurück zum Login</button></div>
+        </form>
+      </div>
 
-      <form class="card" id="regForm">
-        <h3 style="font-size:26px">Neu registrieren</h3>
-        <p class="note" style="margin-top:4px">Nur für Mitglieder &amp; Helfer (zum Spenden ist kein Konto nötig). Nach der Registrierung prüft der Vorstand deinen Zugang (DSGVO-Schutz).</p>
-        <label for="rName">Vor- und Nachname</label><input id="rName" type="text" autocomplete="name" placeholder="z. B. Thomas Jung" required>
-        <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" placeholder="thomas@beispiel.de" required>
-        <label for="rDept">Abteilung / Bezug zum TSV</label><input id="rDept" type="text" placeholder="z. B. Handball / Fördermitglied / Eltern">
-        <label for="rRole">Zugangsart</label>
-        <select id="rRole">
-          <option value="member">SFV-Mitglied / TSV-Mitglied</option>
-          <option value="guest">Gast / Helfer (kein Mitglied)</option>
-        </select>
-        <label for="rPass">Passwort (mind. 8 Zeichen)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
-        <div style="margin-top:18px"><button class="btn soft" id="regBtn" style="width:100%">Zugang anfragen</button></div>
-        <p class="note" id="regOut" style="font-weight:600"></p>
-      </form>
+      <div class="auth-col-reg">
+        <form class="card" id="regForm">
+          <h3 style="font-size:26px">Neu registrieren</h3>
+          <p class="note" style="margin-top:4px">Nur für Mitglieder &amp; Helfer (zum Spenden ist kein Konto nötig). Nach der Registrierung prüft der Vorstand deinen Zugang (DSGVO-Schutz).</p>
+          <label for="rName">Vor- und Nachname</label><input id="rName" type="text" autocomplete="name" placeholder="z. B. Thomas Jung" required>
+          <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" placeholder="thomas@beispiel.de" required>
+          <label for="rDept">Abteilung / Bezug zum TSV</label><input id="rDept" type="text" placeholder="z. B. Handball / Fördermitglied / Eltern">
+          <label for="rRole">Zugangsart</label>
+          <select id="rRole">
+            <option value="member">SFV-Mitglied / TSV-Mitglied</option>
+            <option value="guest">Gast / Helfer (kein Mitglied)</option>
+          </select>
+          <label for="rPass">Passwort (mind. 8 Zeichen)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
+          <div style="margin-top:18px"><button class="btn soft" id="regBtn" style="width:100%">Zugang anfragen</button></div>
+          <p class="note" id="regOut" style="font-weight:600"></p>
+        </form>
+      </div>
     </div>
 
     <!-- Logged-in View -->
