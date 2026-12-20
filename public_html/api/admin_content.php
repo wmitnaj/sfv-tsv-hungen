@@ -318,8 +318,9 @@ try {
             'sn' => $slotsNeeded,
         ]);
 
+        $newShiftId = (int) $pdo->lastInsertId();
         sfv_log_admin_action($pdo, $admin, 'events', 'add_shift', "Schicht hinzugefügt: {$title} ({$timeRange}, {$slotsNeeded} Helfer)");
-        sfv_json(['ok' => true, 'shift_id' => (int) $pdo->lastInsertId()], 201);
+        sfv_json(['ok' => true, 'shift_id' => $newShiftId], 201);
     }
 
     if ($action === 'delete_shift') {
@@ -369,8 +370,9 @@ try {
             'aid' => $admin['id'],
         ]);
 
+        $newNewsId = (int) $pdo->lastInsertId();
         sfv_log_admin_action($pdo, $admin, 'news', 'create_news', "Neue Meldung veröffentlicht: {$title}");
-        sfv_json(['ok' => true, 'news_id' => (int) $pdo->lastInsertId()], 201);
+        sfv_json(['ok' => true, 'news_id' => $newNewsId], 201);
     }
 
     if ($action === 'update_news') {
@@ -744,8 +746,9 @@ try {
             'sort' => $nextSort,
         ]);
 
+        $newItemId = (int) $pdo->lastInsertId();
         sfv_log_admin_action($pdo, $admin, 'campaigns', 'create_item', "Förderartikel angelegt: {$name} ({$priceEur} €, {$totalQty} Stk.)");
-        sfv_json(['ok' => true, 'item_id' => (int) $pdo->lastInsertId()], 201);
+        sfv_json(['ok' => true, 'item_id' => $newItemId], 201);
     }
 
     if ($action === 'update_item') {

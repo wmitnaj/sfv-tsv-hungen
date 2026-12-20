@@ -420,8 +420,8 @@ function sfv_log_admin_action(PDO $pdo, array $admin, string $category, string $
         $sum = mb_substr(trim($summary), 0, 255);
 
         $stmt = $pdo->prepare(
-            'INSERT INTO admin_audit_log (actor_id, actor_name, category, action_key, summary)
-             VALUES (:aid, :aname, :cat, :act, :sum)'
+            'INSERT INTO admin_audit_log (actor_id, actor_name, category, action_key, summary, created_at)
+             VALUES (:aid, :aname, :cat, :act, :sum, :ts)'
         );
         $stmt->execute([
             'aid' => ($actorId !== null && $actorId > 0) ? $actorId : null,
@@ -429,6 +429,7 @@ function sfv_log_admin_action(PDO $pdo, array $admin, string $category, string $
             'cat' => $cat,
             'act' => $act,
             'sum' => $sum,
+            'ts' => date('Y-m-d H:i:s'),
         ]);
 
         // Automatisch auf die neuesten 500 Einträge begrenzen
