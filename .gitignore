@@ -1,5 +1,6 @@
 # Sensible Zugangsdaten & lokale Konfiguration (NIEMALS committen!)
 config/config.php
+config/*.local.txt
 .env
 .env.*
 

@@ -457,11 +457,12 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
       <form class="card" id="loginForm">
         <h3 style="font-size:26px">Anmelden</h3>
         <p class="note" style="margin-top:4px">Für bereits freigeschaltete SFV-Mitglieder &amp; Helfer.</p>
-        <label for="lEmail">E-Mail</label><input id="lEmail" type="email" value="lisa.weber@beispiel.de" required>
-        <label for="lPass">Passwort</label><input id="lPass" type="password" value="••••••••" required>
-        <div style="margin-top:18px"><button class="btn green" style="width:100%">Einloggen</button></div>
-        <div class="demo-box">
-          <strong>Schnell-Demo zum Testen im Vorstand:</strong>
+        <div id="loginErr" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;font-weight:600;padding:10px 12px;border-radius:10px;margin-top:12px"></div>
+        <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" placeholder="vorstand@sfv-tsv-hungen.de" required>
+        <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Dein Passwort" required>
+        <div style="margin-top:18px"><button class="btn green" id="loginBtn" style="width:100%">Einloggen</button></div>
+        <div class="demo-box" id="demoBox">
+          <strong>Offline-Demo (nur ohne Backend):</strong>
           <div class="demo-btns">
             <button type="button" class="btn sm green" onclick="demoLogin('member')">Als Mitglied (Lisa Weber)</button>
             <button type="button" class="btn sm" onclick="demoLogin('admin')">Als Vorstand / Admin</button>
@@ -472,11 +473,12 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
       <form class="card" id="regForm">
         <h3 style="font-size:26px">Neu registrieren</h3>
         <p class="note" style="margin-top:4px">Nach der Registrierung prüft der Vorstand deinen Zugang und schaltet dich frei (DSGVO-Schutz).</p>
-        <label for="rName">Vor- und Nachname</label><input id="rName" type="text" placeholder="z. B. Thomas Jung" required>
-        <label for="rEmail">E-Mail</label><input id="rEmail" type="email" placeholder="thomas@beispiel.de" required>
+        <label for="rName">Vor- und Nachname</label><input id="rName" type="text" autocomplete="name" placeholder="z. B. Thomas Jung" required>
+        <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" placeholder="thomas@beispiel.de" required>
         <label for="rDept">Abteilung / Bezug zum TSV</label><input id="rDept" type="text" placeholder="z. B. Handball / Fördermitglied">
-        <div style="margin-top:18px"><button class="btn soft" style="width:100%">Zugang anfragen (Demo)</button></div>
-        <p class="note" id="regOut"></p>
+        <label for="rPass">Passwort (mind. 8 Zeichen)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
+        <div style="margin-top:18px"><button class="btn soft" id="regBtn" style="width:100%">Zugang anfragen</button></div>
+        <p class="note" id="regOut" style="font-weight:600"></p>
       </form>
     </div>
 
@@ -532,6 +534,15 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
             <select id="oVis"><option value="public">Öffentlich &amp; Intern</option><option value="internal">Nur intern</option><option value="anonymous">Anonym</option></select>
             <div style="margin-top:16px"><button class="btn green" style="width:100%">Offline-Spende speichern →</button></div>
           </form>
+        </div>
+        <div class="card" style="margin-top:20px" id="allUsersCard">
+          <h3 style="margin-bottom:10px">Alle registrierten Mitglieder</h3>
+          <div class="tblwrap">
+            <table>
+              <thead><tr><th>Name</th><th>E-Mail</th><th>Abteilung</th><th>Rolle</th><th>Status</th><th>Aktionen</th></tr></thead>
+              <tbody id="allUsersBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -646,7 +657,10 @@ let PENDING_USERS=[
 ];
 
 let cart=ITEMS.map(()=>0),team=TEAMS[0],myTeam=null,donorsCount=214;
-let currentUser=null; // {name, role: 'member'|'admin'}
+let currentUser=null; // {id?, name, email?, role: 'member'|'admin'}
+let authBackendActive=false;
+let csrfToken='';
+let adminUsersCache=[];
 
 const tierOf=s=>s>=1000?[3,"Gold"]:s>=250?[2,"Silber"]:s>0?[1,"Bronze"]:[0,"Deine Plakette"];
 const raised=()=>ITEMS.reduce((s,it,i)=>s+sold[i]*it[1],0)+offlineTotal;
@@ -736,31 +750,147 @@ function renderBoard(){
 }
 
 /* ---- INTERNAL AREA ---- */
+function showLoginErr(msg){
+  const el=$('loginErr');
+  if(!el)return;
+  if(!msg){el.style.display='none';el.textContent='';return;}
+  el.style.display='block';
+  el.textContent=msg;
+}
+
 function demoLogin(role){
+  if(authBackendActive)return;
   currentUser=role==='admin'?{name:'Vorstand SFV',role:'admin'}:{name:'Lisa Weber',role:'member'};
   updateAuthUI();
   toast(`Willkommen, ${currentUser.name}!`);
 }
-function logout(){
+
+async function logout(){
+  if(authBackendActive){
+    try{
+      const res=await fetch('./api/auth.php?action=logout',{
+        method:'POST',
+        credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken}
+      });
+      const data=await res.json();
+      if(data&&data.csrf_token)csrfToken=data.csrf_token;
+    }catch(_e){}
+  }
   currentUser=null;
+  adminUsersCache=[];
   updateAuthUI();
   toast('Erfolgreich abgemeldet.');
 }
+
 function updateAuthUI(){
   const logged=!!currentUser;
   $('authView').style.display=logged?'none':'grid';
   $('memberView').style.display=logged?'block':'none';
   $('navIntern').classList.toggle('logged',logged);
   $('navInternLabel').textContent=logged?currentUser.name.split(' ')[0]:'Intern';
+  const db=$('demoBox');
+  if(db)db.style.display=authBackendActive?'none':'block';
   if(logged){
     $('loggedUser').textContent=`Angemeldet als: ${currentUser.name}`;
     $('loggedRole').textContent=currentUser.role==='admin'?'[Vorstand / Admin]':'[SFV-Mitglied]';
     $('adminTabBtn').style.display=currentUser.role==='admin'?'inline-flex':'none';
     renderShifts();
     renderInternalDonors();
-    renderPending();
+    if(currentUser.role==='admin' && authBackendActive){
+      loadAdminUsers();
+    } else {
+      renderPending();
+      renderAllUsers();
+    }
   }
 }
+
+async function initAuth(){
+  if(location.protocol==='file:')return;
+  try{
+    const res=await fetch('./api/auth.php?action=me',{credentials:'same-origin'});
+    if(!res.ok)return;
+    const data=await res.json();
+    if(!data||!data.backend)return;
+    authBackendActive=true;
+    csrfToken=data.csrf_token||'';
+    currentUser=data.authenticated?data.user:null;
+    updateAuthUI();
+  }catch(_e){
+    // Offline/GitHub Pages: Demo-Modus bleibt verfügbar
+  }
+}
+
+async function loadAdminUsers(){
+  if(!authBackendActive||!currentUser||currentUser.role!=='admin')return;
+  try{
+    const res=await fetch('./api/admin_users.php',{credentials:'same-origin'});
+    if(!res.ok)return;
+    const data=await res.json();
+    PENDING_USERS=Array.isArray(data.pending)?data.pending:[];
+    adminUsersCache=Array.isArray(data.users)?data.users:[];
+    renderPending();
+    renderAllUsers();
+  }catch(_e){}
+}
+
+async function adminUserAction(payload,okMsg){
+  try{
+    const res=await fetch('./api/admin_users.php',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Aktion fehlgeschlagen.');return;}
+    PENDING_USERS=Array.isArray(data.pending)?data.pending:[];
+    adminUsersCache=Array.isArray(data.users)?data.users:[];
+    renderPending();
+    renderAllUsers();
+    if(okMsg)toast(okMsg);
+  }catch(_e){
+    toast('Verbindungsfehler zur Benutzerverwaltung.');
+  }
+}
+
+function renderAllUsers(){
+  const body=$('allUsersBody');
+  const card=$('allUsersCard');
+  if(!body||!card)return;
+  if(!authBackendActive){
+    card.style.display='none';
+    return;
+  }
+  card.style.display='block';
+  const statusMap={pending:['Wartet','vis-internal'],active:['Aktiv','vis-public'],blocked:['Gesperrt','vis-anon']};
+  body.innerHTML=adminUsersCache.length?adminUsersCache.map(u=>{
+    const [sl,sc]=statusMap[u.status]||[u.status,'vis-anon'];
+    const isSelf=currentUser && Number(currentUser.id)===Number(u.id);
+    const actions=[];
+    if(u.status==='pending'){
+      actions.push(`<button type="button" class="btn sm green" onclick="approveUser('${u.id}',true)">Freischalten</button>`);
+    } else if(u.status==='active' && !isSelf){
+      actions.push(`<button type="button" class="btn sm soft" onclick="adminToggleBlock(${u.id},'block')">Sperren</button>`);
+    } else if(u.status==='blocked'){
+      actions.push(`<button type="button" class="btn sm green" onclick="adminToggleBlock(${u.id},'unblock')">Aktivieren</button>`);
+    }
+    if(u.status==='active' && !isSelf){
+      const nextRole=u.role==='admin'?'member':'admin';
+      const lbl=u.role==='admin'?'→ Mitglied':'→ Admin';
+      actions.push(`<button type="button" class="btn sm soft" onclick="adminSetRole(${u.id},'${nextRole}')">${lbl}</button>`);
+    }
+    if(!isSelf){
+      actions.push(`<button type="button" class="btn sm soft" onclick="adminDeleteUser(${u.id},'${esc(u.name)}')">Löschen</button>`);
+    }
+    return `<tr><td><b>${esc(u.name)}</b>${isSelf?' <span class="note" style="margin:0">(Du)</span>':''}</td><td>${esc(u.email)}</td><td>${esc(u.department||'—')}</td><td>${u.role==='admin'?'<b>Admin</b>':'Mitglied'}</td><td><span class="badge-vis ${sc}">${sl}</span></td><td style="display:flex;gap:6px;flex-wrap:wrap">${actions.join('')}</td></tr>`;
+  }).join(''):'<tr><td colspan="6" class="note">Keine Benutzer vorhanden.</td></tr>';
+}
+
+window.adminToggleBlock=(id,act)=>adminUserAction({action:act,user_id:id},act==='block'?'Zugang gesperrt.':'Zugang wieder aktiviert.');
+window.adminSetRole=(id,role)=>adminUserAction({action:'set_role',user_id:id,role},role==='admin'?'Als Admin berechtigt.':'Auf Mitglied zurückgestuft.');
+window.adminDeleteUser=(id,name)=>{if(confirm(`${name} wirklich dauerhaft löschen (DSGVO)?`))adminUserAction({action:'delete',user_id:id},`${name} wurde gelöscht.`);};
 
 function renderShifts(){
   if(!currentUser)return;
@@ -822,10 +952,14 @@ function renderPending(){
 }
 
 window.approveUser=(id,ok)=>{
-  const u=PENDING_USERS.find(x=>x.id===id);
-  PENDING_USERS=PENDING_USERS.filter(x=>x.id!==id);
+  if(authBackendActive){
+    adminUserAction({action:ok?'approve':'reject',user_id:Number(id)},ok?'Mitglied wurde freigeschaltet!':'Registrierung abgelehnt.');
+    return;
+  }
+  const u=PENDING_USERS.find(x=>String(x.id)===String(id));
+  PENDING_USERS=PENDING_USERS.filter(x=>String(x.id)!==String(id));
   renderPending();
-  toast(ok?`${u.name} wurde freigeschaltet (Bestätigungsmail gesendet).`:`Anfrage von ${u.name} abgelehnt.`);
+  toast(ok?`${u.name} wurde freigeschaltet (Demo).`:`Anfrage von ${u.name} abgelehnt.`);
 };
 
 window.exportCSV=()=>{
@@ -868,13 +1002,78 @@ $('internTabs').addEventListener('click',e=>{
 });
 $('donorSearch').addEventListener('input',renderInternalDonors);
 
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();demoLogin('member')});
-$('regForm').addEventListener('submit',e=>{
+$('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  PENDING_USERS.unshift({id:'u'+Date.now(),name:$('rName').value.trim(),email:$('rEmail').value.trim(),dept:$('rDept').value.trim()||'Fördermitglied'});
-  $('regOut').textContent='Anfrage gespeichert! Logge dich rechts als „Vorstand / Admin“ ein, um deinen Account freizuschalten.';
-  $('regForm').reset();
-  toast('Registrierung eingegangen – wartet auf Freischaltung.');
+  showLoginErr('');
+  if(!authBackendActive){demoLogin('member');return;}
+  const btn=$('loginBtn');
+  btn.disabled=true;
+  try{
+    const res=await fetch('./api/auth.php?action=login',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({email:$('lEmail').value.trim(),password:$('lPass').value})
+    });
+    const data=await res.json();
+    if(!res.ok){
+      showLoginErr(data.error||'Anmeldung fehlgeschlagen.');
+      return;
+    }
+    csrfToken=data.csrf_token||csrfToken;
+    currentUser=data.user;
+    $('lPass').value='';
+    updateAuthUI();
+    toast(`Willkommen, ${currentUser.name}!`);
+  }catch(_e){
+    showLoginErr('Server nicht erreichbar. Bitte versuche es später erneut.');
+  }finally{
+    btn.disabled=false;
+  }
+});
+
+$('regForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const out=$('regOut');
+  if(!authBackendActive){
+    PENDING_USERS.unshift({id:'u'+Date.now(),name:$('rName').value.trim(),email:$('rEmail').value.trim(),dept:$('rDept').value.trim()||'Fördermitglied'});
+    out.style.color='var(--g)';
+    out.textContent='Demo-Anfrage gespeichert! Logge dich links als „Vorstand / Admin“ ein.';
+    $('regForm').reset();
+    toast('Registrierung eingegangen – wartet auf Freischaltung.');
+    return;
+  }
+  const btn=$('regBtn');
+  btn.disabled=true;
+  out.textContent='';
+  try{
+    const res=await fetch('./api/auth.php?action=register',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({
+        name:$('rName').value.trim(),
+        email:$('rEmail').value.trim(),
+        department:$('rDept').value.trim(),
+        password:$('rPass').value
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){
+      out.style.color='#991b1b';
+      out.textContent=data.error||'Registrierung fehlgeschlagen.';
+      return;
+    }
+    out.style.color='var(--g)';
+    out.textContent=data.message||'Registrierung eingegangen!';
+    $('regForm').reset();
+    toast('Registrierung eingegangen – wartet auf Freischaltung.');
+  }catch(_e){
+    out.style.color='#991b1b';
+    out.textContent='Server nicht erreichbar. Bitte versuche es später erneut.';
+  }finally{
+    btn.disabled=false;
+  }
 });
 $('offlineForm').addEventListener('submit',e=>{
   e.preventDefault();
@@ -1025,7 +1224,7 @@ async function loadLiveData(){
   }
 }
 
-renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();
+renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();initAuth();
 </script>
 </body>
 </html>

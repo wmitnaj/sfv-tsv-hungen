@@ -1,0 +1,117 @@
+<?php
+declare(strict_types=1);
+
+$appRoot = is_dir(dirname(__DIR__, 2) . '/src')
+    ? dirname(__DIR__, 2)
+    : dirname(__DIR__) . '/_app';
+
+define('SFV_APP_ROOT', $appRoot);
+require_once SFV_APP_ROOT . '/src/bootstrap.php';
+require_once SFV_APP_ROOT . '/src/auth.php';
+
+sfv_require_preview_gate();
+sfv_start_auth_session();
+$admin = sfv_require_admin();
+
+function sfv_list_users_payload(PDO $pdo): array
+{
+    $rows = $pdo->query(
+        'SELECT id, name, email, department, role, status, created_at
+         FROM users
+         ORDER BY FIELD(status, "pending", "active", "blocked"), created_at DESC'
+    )->fetchAll();
+
+    $pending = [];
+    $users = [];
+    foreach ($rows as $r) {
+        $entry = [
+            'id' => (int) $r['id'],
+            'name' => (string) $r['name'],
+            'email' => (string) $r['email'],
+            'department' => (string) ($r['department'] ?? ''),
+            'role' => (string) $r['role'],
+            'status' => (string) $r['status'],
+            'created_at' => date('d.m.Y H:i', strtotime((string) $r['created_at'])),
+        ];
+        $users[] = $entry;
+        if ($entry['status'] === 'pending') {
+            $pending[] = $entry;
+        }
+    }
+
+    return ['pending' => $pending, 'users' => $users];
+}
+
+try {
+    $pdo = sfv_db();
+    $method = (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+    if ($method === 'GET') {
+        sfv_json(sfv_list_users_payload($pdo));
+    }
+
+    if ($method === 'POST') {
+        sfv_require_csrf();
+        $data = sfv_read_json();
+        $action = (string) ($data['action'] ?? '');
+        $userId = (int) ($data['user_id'] ?? 0);
+
+        if ($userId <= 0) {
+            sfv_error('Ungültige Benutzer-ID.', 400);
+        }
+
+        $targetStmt = $pdo->prepare('SELECT id, role, status FROM users WHERE id = :id LIMIT 1');
+        $targetStmt->execute(['id' => $userId]);
+        $target = $targetStmt->fetch();
+        if (!$target) {
+            sfv_error('Benutzer wurde nicht gefunden.', 404);
+        }
+
+        if ($action === 'approve') {
+            $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
+        } elseif ($action === 'reject') {
+            if ($target['status'] !== 'pending') {
+                sfv_error('Nur wartende Registrierungen können abgelehnt werden.', 400);
+            }
+            $pdo->prepare('DELETE FROM users WHERE id = :id AND status = "pending"')->execute(['id' => $userId]);
+        } elseif ($action === 'block') {
+            if ($userId === $admin['id']) {
+                sfv_error('Du kannst deinen eigenen Admin-Zugang nicht sperren.', 400);
+            }
+            $pdo->prepare('UPDATE users SET status = "blocked" WHERE id = :id')->execute(['id' => $userId]);
+        } elseif ($action === 'unblock') {
+            $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
+        } elseif ($action === 'delete') {
+            if ($userId === $admin['id']) {
+                sfv_error('Du kannst deinen eigenen Admin-Zugang nicht löschen.', 400);
+            }
+            $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $userId]);
+        } elseif ($action === 'set_role') {
+            $role = (string) ($data['role'] ?? '');
+            if (!in_array($role, ['member', 'admin'], true)) {
+                sfv_error('Ungültige Rolle.', 400);
+            }
+            if ($userId === $admin['id'] && $role !== 'admin') {
+                sfv_error('Du kannst dir die Admin-Rolle nicht selbst entziehen.', 400);
+            }
+            if ($target['role'] === 'admin' && $role !== 'admin') {
+                $adminCount = (int) $pdo->query('SELECT COUNT(*) FROM users WHERE role = "admin" AND status = "active"')->fetchColumn();
+                if ($adminCount <= 1) {
+                    sfv_error('Mindestens ein aktiver Admin muss bestehen bleiben.', 400);
+                }
+            }
+            $pdo->prepare('UPDATE users SET role = :role WHERE id = :id')->execute(['role' => $role, 'id' => $userId]);
+        } else {
+            sfv_error('Unbekannte Admin-Aktion.', 400);
+        }
+
+        $payload = sfv_list_users_payload($pdo);
+        $payload['ok'] = true;
+        sfv_json($payload);
+    }
+
+    sfv_error('Methode nicht erlaubt.', 405);
+} catch (Throwable $e) {
+    error_log('[SFV API admin_users.php] ' . $e->getMessage());
+    sfv_error('Benutzerverwaltung konnte nicht aktualisiert werden.', 500);
+}
