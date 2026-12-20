@@ -122,7 +122,9 @@ section.page.on.enter{animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
 .qty .add:hover{background:var(--g);color:#fff;transform:scale(1.02)}
 
 .shop{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;align-items:start}
-.basket{border-radius:24px;background:var(--soft);padding:24px;position:sticky;top:90px;border:1px solid var(--edge)}
+.basket{border-radius:24px;background:var(--soft);padding:24px;position:sticky;top:90px;border:1px solid var(--edge);scroll-margin-top:86px}
+.basket.focus-flash{animation:basketFlash 1.1s ease-out}
+@keyframes basketFlash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--g) 55%,transparent)}45%{box-shadow:0 0 0 8px color-mix(in srgb,var(--g) 22%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .basket ul{list-style:none;padding:0;margin:12px 0 0}
 .basket li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--edge);font-size:14.5px}
 .basket li b{white-space:nowrap}
@@ -335,8 +337,15 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 .season-card .s-tag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}
 .season-card.on .s-tag{background:var(--g);color:#fff}
 
+.cart-fab{display:none;position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;width:58px;height:58px;border-radius:999px;border:0;background:var(--g);color:#fff;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 12px 28px -6px rgba(13,78,166,.6),0 4px 12px rgba(0,0,0,.25);opacity:0;transform:scale(.75) translateY(16px);pointer-events:none;transition:transform .28s cubic-bezier(.2,1.3,.3,1),opacity .22s,background .2s}
+.cart-fab.show{opacity:1;transform:scale(1) translateY(0);pointer-events:auto}
+.cart-fab:hover{background:var(--g2)}
+.cart-fab:active{transform:scale(.93)}
+.cart-fab .fab-badge{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;border:2px solid var(--bg);font:800 12.5px/1 Archivo,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.28)}
+.cart-fab .fab-badge.bump{animation:bump .38s cubic-bezier(.2,1.4,.3,1)}
+
 @media(max-width:1160px){.shop,.shop-head-grid{grid-template-columns:minmax(0,1fr) 340px;gap:22px}nav a{font-size:14px;padding:8px 10px}nav a.cart{padding:8px 13px}}
-@media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}}
+@media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}.cart-fab{display:inline-flex}.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:980px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media(max-width:600px){.news,.campaigns,.team-grid{grid-template-columns:minmax(0,1fr)}.board{padding:18px}.trio b{font-size:21px}th,td{padding:10px 8px;font-size:13.5px}.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -455,7 +464,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
   <div class="band" style="padding-top:0"><div class="in shop">
     <div class="items" id="items"></div>
-    <aside class="basket" aria-live="polite">
+    <aside class="basket" id="shopBasket" aria-live="polite">
       <h3 style="font-size:26px">Dein Spendenkorb</h3>
       <div class="basket-camp" id="basketCampBanner" style="display:none"></div>
       <ul id="lines"></ul>
@@ -1015,6 +1024,15 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
   </div>
 </div>
 
+<button type="button" class="cart-fab" id="cartFab" aria-label="Zum Spendenkorb" onclick="jumpToBasket()">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="9" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+    <circle cx="17" cy="20" r="1.5" fill="currentColor" stroke="none"/>
+    <path d="M2.5 4h2.8l2.2 10.6a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.45-1.14L21 7.5H6.2"/>
+  </svg>
+  <b class="fab-badge" id="fabCount">0</b>
+</button>
+
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -1496,14 +1514,49 @@ const cartSum=()=>{
   return curItems.length?curItems.reduce((a,it,i)=>a+(cart[i]||0)*it[1],0):customDonationAmt;
 };
 
+let cartItemCount=0;
+let basketInView=false;
+
+function updateCartFab(){
+  const fab=$('cartFab'),badge=$('fabCount'),shopEl=$('p-shop');
+  if(!fab||!badge)return;
+  const shopActive=!!(shopEl&&shopEl.classList.contains('on'));
+  const shouldShow=cartItemCount>0&&!(shopActive&&basketInView);
+  fab.classList.toggle('show',shouldShow);
+  badge.textContent=String(cartItemCount);
+  fab.setAttribute('aria-label',`Zum Spendenkorb (${cartItemCount} Artikel, ${fmt(cartSum())})`);
+}
+
+window.jumpToBasket=()=>{
+  const shopEl=$('p-shop');
+  if(!shopEl||!shopEl.classList.contains('on')){
+    show('shop');
+    if(location.hash!=='#shop')history.replaceState(null,'','#shop');
+  }
+  const b=$('shopBasket');
+  if(b){
+    b.scrollIntoView({behavior:'smooth',block:'start'});
+    b.classList.remove('focus-flash');
+    void b.offsetWidth;
+    b.classList.add('focus-flash');
+  }
+};
+
 function renderCart(){
   const curItems=getShopItems();
   const s=cartSum();
   const n=curItems.length?cart.reduce((a,b)=>a+b,0):(customDonationAmt>0?1:0);
+  const countChanged=n!==cartItemCount;
+  cartItemCount=n;
   if(curItems.length){
     curItems.forEach((_,i)=>{const q=$('q'+i);if(q)q.textContent=cart[i]||0});
   }
   $('cc').textContent=n;
+  updateCartFab();
+  if(countChanged){
+    const badge=$('fabCount');
+    if(badge){badge.classList.remove('bump');void badge.offsetWidth;badge.classList.add('bump');}
+  }
   if(curItems.length){
     const camp=getActiveShopCampaign();
     const isClubhouse=camp&&camp.visual_type==='clubhouse';
@@ -3044,6 +3097,7 @@ const show=pg=>{
   document.querySelectorAll('section.page').forEach(s=>{const on=s.id==='p-'+pg;s.classList.toggle('on',on);if(on){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+pg&&!a.classList.contains('cart')));
   $('nav').classList.remove('open');
+  updateCartFab();
 };
 const route=()=>{
   const h=(location.hash||'#start').slice(1);
@@ -3272,6 +3326,12 @@ $('seasonForm').addEventListener('submit',async e=>{
 });
 
 syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();authInitPromise=initAuth();route();loadLiveData();
+if('IntersectionObserver' in window && $('shopBasket')){
+  new IntersectionObserver(entries=>{
+    basketInView=!!(entries[0]&&entries[0].isIntersecting);
+    updateCartFab();
+  },{threshold:0.18}).observe($('shopBasket'));
+}
 </script>
 </body>
 </html>
