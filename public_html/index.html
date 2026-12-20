@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SFV TSV Hungen – Sportförderverein | Entwurf Bauteil-Shop &amp; Interner Bereich</title>
+<title>SFV TSV Hungen – Sportförderverein | Förder-Shop &amp; Interner Bereich</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -270,7 +270,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 </style>
 </head>
 <body>
-<div class="draft">SFV TSV Hungen · Interaktiver Entwurf (Basis: Entwurf 3 „Bauteil-Shop“) · Demo-Daten, keine echten Zahlungen</div>
+<div class="draft">SFV TSV Hungen · Vorschau (Förder-Shop &amp; Interner Bereich) · Demo-Daten, keine echten Zahlungen</div>
 
 <header><div class="hd">
   <a class="brand" href="#start">
@@ -288,7 +288,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
     <a href="#aktuelles">Aktuelles</a>
     <a href="#verein">Über uns &amp; Kontakt</a>
     <a href="#intern" class="intern-link" id="navIntern"><span class="dot"></span><span id="navInternLabel">Intern</span></a>
-    <a class="cart" href="#shop">Bauteil-Shop <b id="cc">0</b></a>
+    <a class="cart" href="#shop">Förder-Shop <b id="cc">0</b></a>
   </nav>
 </div></header>
 
@@ -301,7 +301,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
       <h1>Gemeinsam bauen: unser neues Vereinsheim</h1>
       <p class="lead">Der Sportförderverein (SFV) sammelt für die Projekte unseres TSV 1848 Hungen. Stifte jetzt Bauteile vom Ziegel bis zur Theke, punkte für deine Abteilung und sichere dir deine Plakette an der Spenderwand.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <a class="btn" href="#shop">Zum Bauteil-Shop <span class="arr">→</span></a>
+        <a class="btn" href="#shop">Zum Förder-Shop <span class="arr">→</span></a>
         <a class="btn line" href="#tabelle">Abteilungstabelle</a>
       </div>
     </div>
@@ -322,8 +322,8 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 
   <div class="band"><div class="in">
     <div class="head">
-      <div><h2>Beliebt im Bauteil-Shop</h2><p>Wähle deine Bauteile aus – beim Abschluss geht es direkt weiter zur sicheren Zahlung über unseren externen Spendenpartner (inkl. Spendenquittung).</p></div>
-      <a class="link" href="#shop">Alle Bauteile ansehen →</a>
+      <div><h2>Beliebt im Förder-Shop</h2><p>Wähle deine Förderartikel oder Bauteile aus – beim Abschluss geht es direkt weiter zur sicheren Zahlung über unseren externen Spendenpartner (inkl. Spendenquittung).</p></div>
+      <a class="link" href="#shop">Alle Förderartikel ansehen →</a>
     </div>
     <div class="items" id="teaser"></div>
   </div></div>
@@ -396,7 +396,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 
   <div class="band" id="tabelle" style="background:var(--soft)"><div class="in">
     <div class="head"><div><h2>Abteilungstabelle</h2><p>Live-Auswertung aller zugeordneten Spenden (inkl. interner &amp; anonymer Beiträge). Welche Abteilung bewegt am meisten?</p></div></div>
-    <div class="tblwrap"><table><thead><tr><th>Pl.</th><th>Abteilung</th><th class="n">Bauteile</th><th class="n">Betrag</th><th class="hide" style="width:28%">Anteil</th></tr></thead><tbody id="tab"></tbody></table></div>
+    <div class="tblwrap"><table><thead><tr><th>Pl.</th><th>Abteilung</th><th class="n" id="tabCountTh">Bauteile</th><th class="n">Betrag</th><th class="hide" style="width:28%">Anteil</th></tr></thead><tbody id="tab"></tbody></table></div>
   </div></div>
 
   <div class="band"><div class="in">
@@ -536,7 +536,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
         </div>
         <div class="tblwrap">
           <table>
-            <thead><tr><th>Datum</th><th>Spender (Klarname)</th><th>Abteilung</th><th>Bauteile / Zweck</th><th>Sichtbarkeit</th><th>Quelle</th><th class="n">Betrag</th></tr></thead>
+            <thead><tr><th>Datum</th><th>Spender (Klarname)</th><th>Abteilung</th><th>Artikel / Zweck</th><th>Sichtbarkeit</th><th>Quelle</th><th class="n">Betrag</th></tr></thead>
             <tbody id="internalDonorsBody"></tbody>
           </table>
         </div>
@@ -639,8 +639,8 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
         <div class="card" style="margin-top:20px" id="itemsAdminCard">
           <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:10px">
             <div>
-              <h3 style="margin-bottom:4px">Bauteile / Spendenpakete verwalten</h3>
-              <p class="note" style="margin:0">Pakete für den Bauteil-Shop anlegen, Preise anpassen oder vergebene Stückzahlen pflegen.</p>
+              <h3 style="margin-bottom:4px">Förderartikel / Spendenpakete verwalten</h3>
+              <p class="note" style="margin:0">Artikel für den Shop anlegen (z. B. Trikots, Bälle oder Bauteile), Preise anpassen oder vergebene Stückzahlen pflegen.</p>
             </div>
             <div style="min-width:240px">
               <label for="itemCampSelect" style="margin:0 0 4px">Förderaktion</label>
@@ -649,28 +649,37 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
           </div>
           <div class="cms-list" id="adminItemsList"><p class="note">Nur im Live-Backend verfügbar.</p></div>
           <div style="border-top:1px solid var(--edge);padding-top:14px">
-            <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neues Bauteil / Paket hinzufügen</div>
+            <div class="cms-subhead" style="margin-top:0" id="itemFormTitle">Neuen Förderartikel / Paket hinzufügen</div>
             <div class="cms-edit-banner" id="itemEditBanner"><span>Bearbeitungsmodus aktiv</span><button type="button" class="btn sm soft" id="itemCancelEdit">Abbrechen</button></div>
             <form id="itemForm" class="cms-form-grid">
               <input type="hidden" id="itemEditId" value="">
-              <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Zaunelement" required></div>
+              <div><label for="itName">Name</label><input id="itName" type="text" placeholder="z. B. Jugend-Trikot oder Ziegelstein" required></div>
               <div><label for="itPrice">Preis (€)</label><input id="itPrice" type="number" min="1" value="50" required></div>
               <div><label for="itTotal">Gesamtanzahl</label><input id="itTotal" type="number" min="1" value="10" required></div>
               <div><label for="itSold">Bereits vergeben</label><input id="itSold" type="number" min="0" value="0" required></div>
               <div>
                 <label for="itIcon">Symbol</label>
                 <select id="itIcon">
-                  <option value="brick">Ziegel / Baustein</option>
-                  <option value="roof">Dachziegel</option>
-                  <option value="window">Fenster</option>
-                  <option value="bench">Kabinenbank</option>
-                  <option value="shower">Dusche</option>
-                  <option value="chair">Stuhl</option>
-                  <option value="trophy">Pokal / Vitrine</option>
-                  <option value="bar">Theke / Ausstattung</option>
+                  <optgroup label="Sport &amp; Verein">
+                    <option value="jersey">Trikot / Trikotsatz</option>
+                    <option value="ball">Ball / Spielgerät</option>
+                    <option value="equipment">Trainingsgerät / Matte</option>
+                    <option value="medal">Jugend / Medaille</option>
+                    <option value="heart">Vereins-Herz / Förderung</option>
+                    <option value="trophy">Pokal / Vitrine</option>
+                  </optgroup>
+                  <optgroup label="Vereinsheim &amp; Bau">
+                    <option value="brick">Ziegel / Baustein</option>
+                    <option value="roof">Dachziegel</option>
+                    <option value="window">Fenster</option>
+                    <option value="bench">Kabinenbank</option>
+                    <option value="shower">Dusche</option>
+                    <option value="chair">Stuhl</option>
+                    <option value="bar">Theke / Ausstattung</option>
+                  </optgroup>
                 </select>
               </div>
-              <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Bauteil speichern</button></div>
+              <div><button class="btn green" id="itemSubmitBtn" style="width:100%">Artikel speichern</button></div>
             </form>
           </div>
         </div>
@@ -711,7 +720,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
   <div><strong>Förderverein</strong><a href="#shop">Spendenaktionen</a><a href="#aktuelles">Aktuelles &amp; Events</a><a href="#verein">Team &amp; Kontakt</a></div>
   <div><strong>Mitglieder</strong><a href="#intern">Interner Login</a><a href="#intern">Arbeitseinsätze</a><a href="#intern">Spenderlisten</a></div>
   <div><strong>Rechtliches &amp; TSV</strong><a href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Haupt-Website TSV ↗</a><a href="#impressum" onclick="event.preventDefault();openLegalModal('impressum')">Impressum</a><a href="#datenschutz" onclick="event.preventDefault();openLegalModal('datenschutz')">Datenschutz (DSGVO)</a></div>
-  <div class="legal">Amtsgericht Gießen · Vereinsregister-Nr. 102246 · Interaktiver Entwurf (Basis: Entwurf 3 „Bauteil-Shop“)</div>
+  <div class="legal">Amtsgericht Gießen · Vereinsregister-Nr. 102246 · Sportförderverein TSV 1848 Hungen e.V. (Förder-Shop &amp; Interner Bereich)</div>
 </div></footer>
 
 <div class="modal-bg" id="legalModal" onclick="if(event.target===this)closeLegalModal()">
@@ -829,7 +838,12 @@ let liveIconMap={
   shower:'<path d="M20 56V14h18v6"/><path d="M30 20h16l-3 6H33z"/><path d="M34 32l-2 6M40 32v8M46 32l2 6" opacity=".6"/>',
   chair:'<path d="M22 8v30h22M22 38v18M44 38v18M22 30h22"/>',
   trophy:'<rect x="14" y="6" width="36" height="52" rx="2"/><path d="M14 40h36"/><path d="M25 16h14v6a7 7 0 0 1-14 0zM32 29v4M27 34h10"/>',
-  bar:'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>'
+  bar:'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>',
+  jersey:'<path d="M22 12l10 6 10-6 14 10-8 14-8-5v23H24V31l-8 5-8-14z"/><path d="M28 32h8M32 32v14" opacity=".55"/>',
+  ball:'<circle cx="32" cy="32" r="22"/><path d="M32 10l8 9-4 13h-8l-4-13zM13 24l11-5M51 24l-11-5M17 48l11-16M47 48L36 32" opacity=".7"/>',
+  equipment:'<rect x="8" y="34" width="48" height="16" rx="4"/><path d="M14 34V22a6 6 0 0 1 12 0v12"/><circle cx="20" cy="22" r="2.5" opacity=".7"/><path d="M34 42h16" opacity=".6"/>',
+  medal:'<path d="M20 8l12 20L44 8M26 8l6 10 6-10"/><circle cx="32" cy="40" r="14"/><path d="M32 33l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" opacity=".75"/>',
+  heart:'<path d="M32 54C16 42 8 32 8 22a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 10-8 20-24 32z"/>'
 };
 let currentUser=null; // {id?, name, email?, role: 'member'|'admin'}
 let authBackendActive=false;
@@ -913,8 +927,14 @@ function syncShopHeader(){
     }
   }
   if(camp){
+    const isClubhouse=camp.visual_type==='clubhouse';
     if(badge)badge.textContent=camp.is_featured?'Aktuelle Hauptaktion · Sportförderverein':'Förderaktion · Sportförderverein';
-    if(title)title.textContent=(camp.items&&camp.items.length?'Bauteil-Shop: ':'Spendenaktion: ')+camp.title;
+    if(title){
+      const prefix=isClubhouse?'Bauteil-Shop: ':(camp.items&&camp.items.length?'Förder-Shop: ':'Spendenaktion: ');
+      title.textContent=prefix+camp.title;
+    }
+    const tabCountTh=$('tabCountTh');
+    if(tabCountTh)tabCountTh.textContent=isClubhouse?'Bauteile':'Artikel';
     if(lead)lead.innerHTML=(camp.subtitle?esc(camp.subtitle)+' ':'')+'Die Zahlung läuft sicher über <b>twingle.de</b> (inkl. Spendenquittung).';
     if(stats){
       const rEur=Math.round(camp.raised_eur||0),gEur=Math.round(camp.goal_eur||0),pct=Math.min(100,Math.round(camp.pct||0));
@@ -974,11 +994,11 @@ const renderShop=()=>{
     const presets=[10,25,50,100,250];
     $('items').innerHTML=`<div class="free-amount-card">
       <h3 style="font-size:26px">Freier Spendenbetrag</h3>
-      <p class="note" style="margin-top:6px;font-size:15px">Für <b>${esc(camp?camp.title:'diese Aktion')}</b> sind aktuell keine einzelnen Bauteile angelegt – unterstütze sie einfach direkt mit deinem Wunschbetrag:</p>
+      <p class="note" style="margin-top:6px;font-size:15px">Für <b>${esc(camp?camp.title:'diese Aktion')}</b> sind aktuell keine einzelnen Förderartikel angelegt – unterstütze sie einfach direkt mit deinem Wunschbetrag:</p>
       <div class="chips">${presets.map(p=>`<button type="button" data-amt="${p}" aria-pressed="${customDonationAmt===p}" onclick="setCustomAmount(${p})">${fmt(p)}</button>`).join('')}</div>
       <label for="customAmtInput">Oder eigenen Betrag eingeben (€)</label>
       <input id="customAmtInput" type="number" min="1" max="1000000" step="1" placeholder="z. B. 75" value="${customDonationAmt>0?customDonationAmt:''}" oninput="setCustomAmount(this.value)" style="max-width:240px">
-      <p class="note" style="margin-top:12px">Tipp für den Vorstand: Unter <i>Intern → Vorstand / Admin</i> könnt ihr bei Bedarf jederzeit eigene Spendenpakete oder Bauteile für diese Aktion ergänzen.</p>
+      <p class="note" style="margin-top:12px">Tipp für den Vorstand: Unter <i>Intern → Vorstand / Admin</i> könnt ihr bei Bedarf jederzeit eigene Förderartikel (z. B. Trikots, Bälle oder Bauteile) anlegen.</p>
     </div>`;
   }
   const teaserIdx=ITEMS.length>=8?[0,2,3,7]:ITEMS.map((_,i)=>i).slice(0,4);
@@ -998,7 +1018,9 @@ function renderCart(){
   }
   $('cc').textContent=n;
   if(curItems.length){
-    $('lines').innerHTML=curItems.map((it,i)=>cart[i]?`<li><span>${cart[i]} × ${esc(it[0])}</span><b>${fmt(cart[i]*it[1])}</b></li>`:'').join('')||'<li style="color:var(--mut)">Noch leer. Tippe auf + bei einem Bauteil.</li>';
+    const camp=getActiveShopCampaign();
+    const isClubhouse=camp&&camp.visual_type==='clubhouse';
+    $('lines').innerHTML=curItems.map((it,i)=>cart[i]?`<li><span>${cart[i]} × ${esc(it[0])}</span><b>${fmt(cart[i]*it[1])}</b></li>`:'').join('')||`<li style="color:var(--mut)">Noch leer. Tippe auf + bei einem ${isClubhouse?'Bauteil':'Förderartikel'}.</li>`;
   }else{
     const camp=getActiveShopCampaign();
     $('lines').innerHTML=customDonationAmt>0
@@ -1010,7 +1032,9 @@ function renderCart(){
   $('plq').className='plq t'+t;
   $('tier').textContent=t?`${tn} · ${vis==='public'?'Öffentliche Spenderwand':vis==='internal'?'Nur interne SFV-Liste':'Anonym'}`:tn;
   $('pn').textContent=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Dein Name');
-  $('pd').textContent=s>0?`spendet für ${team}`:(curItems.length?'Leg ein Bauteil in den Korb':'Wähle einen Betrag');
+  const campForLbl=getActiveShopCampaign();
+  const isChLbl=campForLbl&&campForLbl.visual_type==='clubhouse';
+  $('pd').textContent=s>0?`spendet für ${team}`:(curItems.length?(isChLbl?'Leg ein Bauteil in den Korb':'Leg einen Artikel in den Korb'):'Wähle einen Betrag');
   $('pay').disabled=s<=0;
 }
 
@@ -1791,7 +1815,7 @@ function renderAdminCampaigns(){
         <b>${esc(c.title)}</b>
         ${c.is_featured?' <span class="badge-vis vis-public">★ Hauptaktion</span>':''}
         <span class="badge-vis ${sc}" style="margin-left:4px">${sl}</span>
-        <div class="note" style="margin:3px 0 0">${fmt(Math.round(c.raised_eur||0))} / ${fmt(Math.round(c.goal_eur||0))} · ${twLbl} · ${(c.items||[]).length} Bauteile</div>
+        <div class="note" style="margin:3px 0 0">${fmt(Math.round(c.raised_eur||0))} / ${fmt(Math.round(c.goal_eur||0))} · ${twLbl} · ${(c.items||[]).length} Artikel</div>
       </div>
       <div class="cms-row-actions">
         ${!c.is_featured?`<button type="button" class="btn sm green" onclick="setFeaturedCampaign(${c.id})">Als Hauptaktion</button>`:''}
@@ -1886,14 +1910,14 @@ $('campaignForm').addEventListener('submit',async e=>{
 
 function resetItemForm(){
   $('itemEditId').value='';
-  $('itemFormTitle').textContent='Neues Bauteil / Paket hinzufügen';
+  $('itemFormTitle').textContent='Neuen Förderartikel / Paket hinzufügen';
   $('itemEditBanner').classList.remove('show');
-  $('itemSubmitBtn').textContent='Bauteil speichern';
+  $('itemSubmitBtn').textContent='Artikel speichern';
   $('itemForm').reset();
   $('itPrice').value=50;
   $('itTotal').value=10;
   $('itSold').value=0;
-  $('itIcon').value='brick';
+  $('itIcon').value='jersey';
 }
 
 function renderAdminItems(){
@@ -1912,7 +1936,7 @@ function renderAdminItems(){
   const camp=liveCampaignsData.find(c=>Number(c.id)===cid);
   const items=camp&&Array.isArray(camp.items)?camp.items:[];
   if(!items.length){
-    list.innerHTML='<p class="note">Für diese Förderaktion sind noch keine Bauteile / Spendenpakete angelegt.</p>';
+    list.innerHTML='<p class="note">Für diese Förderaktion sind noch keine Förderartikel / Spendenpakete angelegt.</p>';
     return;
   }
   list.innerHTML=items.map(it=>`
@@ -1941,7 +1965,7 @@ window.editItem=(cid,itemId)=>{
   $('itTotal').value=it.total||1;
   $('itSold').value=it.sold||0;
   $('itIcon').value=it.icon_key||'brick';
-  $('itemFormTitle').textContent='Bauteil / Paket bearbeiten';
+  $('itemFormTitle').textContent='Förderartikel / Paket bearbeiten';
   $('itemEditBanner').classList.add('show');
   $('itemSubmitBtn').textContent='Änderungen speichern';
   $('itemForm').scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1950,8 +1974,8 @@ window.editItem=(cid,itemId)=>{
 window.deleteItem=async(cid,itemId)=>{
   const camp=liveCampaignsData.find(c=>Number(c.id)===Number(cid));
   const it=camp&&Array.isArray(camp.items)?camp.items.find(x=>Number(x.id)===Number(itemId)):null;
-  const name=it?it.name:'dieses Bauteil';
-  if(!confirm(`Bauteil „${name}“ wirklich löschen?`))return;
+  const name=it?it.name:'diesen Artikel';
+  if(!confirm(`Förderartikel „${name}“ wirklich löschen?`))return;
   try{
     const res=await fetch('./api/admin_content.php?action=delete_item',{
       method:'POST',credentials:'same-origin',
@@ -1962,7 +1986,7 @@ window.deleteItem=async(cid,itemId)=>{
     if(!res.ok){toast(data.error||'Löschen fehlgeschlagen.');return;}
     if(String($('itemEditId').value)===String(itemId))resetItemForm();
     await loadLiveData();
-    toast('Bauteil gelöscht.');
+    toast('Förderartikel gelöscht.');
   }catch(_e){toast('Verbindungsfehler.');}
 };
 
@@ -1990,7 +2014,7 @@ $('itemForm').addEventListener('submit',async e=>{
     if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
     resetItemForm();
     await loadLiveData();
-    toast(editId>0?'Bauteil aktualisiert!':'Bauteil hinzugefügt!');
+    toast(editId>0?'Förderartikel aktualisiert!':'Förderartikel hinzugefügt!');
   }catch(_e){toast('Verbindungsfehler.');}
 });
 

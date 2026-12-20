@@ -105,7 +105,7 @@ if ($action === 'upload_news_image') {
 }
 
 $data = sfv_read_json();
-$itemIconWhitelist = ['brick', 'roof', 'window', 'bench', 'shower', 'chair', 'trophy', 'bar'];
+$itemIconWhitelist = ['brick', 'roof', 'window', 'bench', 'shower', 'chair', 'trophy', 'bar', 'jersey', 'ball', 'equipment', 'medal', 'heart'];
 
 try {
     $pdo = sfv_db();
@@ -676,7 +676,7 @@ try {
         }
 
         if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
-            sfv_error('Bitte gib einen Namen für das Bauteil/Paket an (2–120 Zeichen).', 400);
+            sfv_error('Bitte gib einen Namen für den Förderartikel / das Paket an (2–120 Zeichen).', 400);
         }
         if ($priceEur < 1 || $priceEur > 1000000) {
             sfv_error('Bitte gib einen gültigen Preis (1 € – 1.000.000 €) an.', 400);
@@ -720,7 +720,7 @@ try {
             sfv_error('Ungültige Bauteil-ID.', 400);
         }
         if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
-            sfv_error('Bitte gib einen Namen für das Bauteil/Paket an (2–120 Zeichen).', 400);
+            sfv_error('Bitte gib einen Namen für den Förderartikel / das Paket an (2–120 Zeichen).', 400);
         }
         if ($priceEur < 1 || $priceEur > 1000000) {
             sfv_error('Bitte gib einen gültigen Preis (1 € – 1.000.000 €) an.', 400);

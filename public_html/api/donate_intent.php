@@ -113,7 +113,7 @@ try {
         }
 
         if ($totalCents <= 0 || $totalCount <= 0) {
-            sfv_error('Keine gültigen Bauteile für diese Förderaktion im Spendenkorb gefunden.', 400);
+            sfv_error('Keine gültigen Förderartikel für diese Förderaktion im Spendenkorb gefunden.', 400);
         }
 
         $itemSummary = mb_substr(implode(', ', $summaryParts), 0, 255);
@@ -122,7 +122,7 @@ try {
         $totalCount = 1;
         $itemSummary = mb_substr('Freie Spende (' . $camp['title'] . ')', 0, 255);
     } else {
-        sfv_error('Bitte wähle mindestens ein Bauteil oder einen Spendenbetrag (ab 1 €).', 400);
+        sfv_error('Bitte wähle mindestens einen Förderartikel oder einen Spendenbetrag (ab 1 €).', 400);
     }
 
     $intentCode = 'sfv_' . bin2hex(random_bytes(6));
