@@ -283,7 +283,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
       </div>
     </div>
     <div class="board" aria-label="Spendenstand">
-      <div class="sync-note"><span><b>● Live-Stand</b> via twingle.de API</span><span>inkl. Offline-Spenden</span></div>
+      <div class="sync-note"><span id="syncStatus"><b>● Live-Stand</b> via twingle.de API</span><span>inkl. Offline-Spenden</span></div>
       <svg id="house" viewBox="0 0 610 250" role="img" aria-label="Das Vereinsheim füllt sich mit dem Spendenstand"></svg>
       <div class="score"><b id="raised"></b><span id="goal"></span></div>
       <div class="bar"><i id="bar"></i></div>
@@ -599,10 +599,12 @@ const ITEMS=[
   ["Vereinstheke",5000,1,'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>']
 ];
 const TEAMS=["Fußball","Handball","Volleyball","Leichtathletik","Turnen & Kids","Fitness & Gesundheit"];
-const GOAL=180000;
+let GOAL=180000;
 const sold=[612,402,6,3,4,22,0,0];
-const teamBase={"Fußball":[312,21450],"Handball":[188,14900],"Volleyball":[64,5120],"Leichtathletik":[141,9830],"Turnen & Kids":[227,12640],"Fitness & Gesundheit":[95,8210]};
+let teamBase={"Fußball":[312,21450],"Handball":[188,14900],"Volleyball":[64,5120],"Leichtathletik":[141,9830],"Turnen & Kids":[227,12640],"Fitness & Gesundheit":[95,8210]};
 let offlineTotal=41200;
+let livePublicWall=null;
+let liveTicker=null;
 
 let DONATIONS=[
   {date:"14.12.2026",name:"Autohaus Weil",dept:"Fußball",items:"1× Vereinstheke (Anteil)",amount:5000,vis:"public",src:"twingle API"},
@@ -679,7 +681,8 @@ function renderCampaigns(){
 }
 
 function renderTicker(){
-  const pub=DONATIONS.filter(d=>d.vis==='public').slice(0,6);
+  const pub=liveTicker!==null?liveTicker:DONATIONS.filter(d=>d.vis==='public').slice(0,6);
+  if(!pub.length){$('tickerTrack').innerHTML='';return;}
   const items=pub.map(d=>`<span><b>${esc(d.name)}</b> hat ${esc(d.items)} gestiftet · ${esc(d.dept)}</span>`).join('');
   $('tickerTrack').innerHTML=items+items;
 }
@@ -712,7 +715,7 @@ function renderTable(){
 }
 
 function renderWall(){
-  const pub=DONATIONS.filter(d=>d.vis==='public');
+  const pub=livePublicWall!==null?livePublicWall:DONATIONS.filter(d=>d.vis==='public');
   $('wall').innerHTML=pub.map(w=>{
     const [t,tn]=tierOf(w.amount);
     return `<div class="plq t${t}"><div class="tier">${tn}</div><div class="nm">${esc(w.name)}</div><div class="ds">${esc(w.dept)} · ${fmt(w.amount)}</div></div>`;
@@ -848,6 +851,8 @@ $('pay').addEventListener('click',()=>{
   const summary=ITEMS.map((it,i)=>cart[i]?`${cart[i]}× ${it[0]}`:'').filter(Boolean).join(', ');
   ITEMS.forEach((_,i)=>sold[i]+=cart[i]);
   teamBase[team][0]+=n;teamBase[team][1]+=s;myTeam=team;donorsCount++;
+  if(livePublicWall!==null && vis==='public'){livePublicWall.unshift({name:nm,dept:team,items:summary,amount:s,date:'14.12.2026'});}
+  if(liveTicker!==null && vis==='public'){liveTicker.unshift({name:nm,dept:team,items:summary,amount:s,date:'14.12.2026'});}
   DONATIONS.unshift({date:'14.12.2026',name:nm,dept:team,items:summary,amount:s,vis,src:'twingle API'});
   cart=cart.map(()=>0);
   $('thx').innerHTML=`<div class="thanks"><b>Danke, ${esc(nm)}!</b> Demo-Spende über ${fmt(s)} (${esc(summary)}) verbucht. ${vis==='public'?'Erscheint auf der öffentlichen Spenderwand & im internen Bereich.':vis==='internal'?'Nur im geschützten internen SFV-Bereich sichtbar!':'Komplett anonym verbucht.'}</div>`;
@@ -875,6 +880,8 @@ $('offlineForm').addEventListener('submit',e=>{
   e.preventDefault();
   const amt=Number($('oAmt').value)||0,nm=$('oName').value.trim(),dp=$('oDept').value,vs=$('oVis').value;
   offlineTotal+=amt;donorsCount++;teamBase[dp][1]+=amt;
+  if(livePublicWall!==null && vs==='public'){livePublicWall.unshift({name:nm,dept:dp,items:'Offline-/Barspende',amount:amt,date:'14.12.2026'});}
+  if(liveTicker!==null && vs==='public'){liveTicker.unshift({name:nm,dept:dp,items:'Offline-/Barspende',amount:amt,date:'14.12.2026'});}
   DONATIONS.unshift({date:'14.12.2026',name:vs==='anonymous'?'Anonym':nm,dept:dp,items:'Offline-/Barspende',amount:amt,vis:vs,src:'Offline / Admin'});
   renderBoard();renderTable();renderWall();renderTicker();renderInternalDonors();
   $('offlineForm').reset();$('oAmt').value=250;
@@ -925,7 +932,100 @@ window.closeLegalModal=()=>$('legalModal').classList.remove('open');
 
 if(window.self!==window.top){const d=document.querySelector('.draft');if(d)d.style.display='none';}
 
-renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();
+async function loadLiveData(){
+  if(location.protocol==='file:')return;
+  try{
+    const res=await fetch('./api/public.php',{credentials:'same-origin'});
+    if(!res.ok)return;
+    const data=await res.json();
+    if(!data||data.source!=='mysql')return;
+
+    const iconMap={
+      brick:'<path d="M6 30h52v14H6zM6 44h52v12H6zM19 30v14M45 30v14M32 44v12"/><path d="M14 18h40v12H14zM32 18v12" opacity=".5"/>',
+      roof:'<path d="M6 46L32 14l26 32"/><path d="M14 38h36M20 30h24M26 22h12"/>',
+      window:'<rect x="14" y="10" width="36" height="44" rx="2"/><path d="M32 10v44M14 32h36"/><path d="M19 27l8-12" opacity=".5"/>',
+      bench:'<path d="M8 36h48M12 36v14M52 36v14M8 30h48"/><path d="M16 12v18M28 12v18M40 12v18M52 12v18" opacity=".5"/>',
+      shower:'<path d="M20 56V14h18v6"/><path d="M30 20h16l-3 6H33z"/><path d="M34 32l-2 6M40 32v8M46 32l2 6" opacity=".6"/>',
+      chair:'<path d="M22 8v30h22M22 38v18M44 38v18M22 30h22"/>',
+      trophy:'<rect x="14" y="6" width="36" height="52" rx="2"/><path d="M14 40h36"/><path d="M25 16h14v6a7 7 0 0 1-14 0zM32 29v4M27 34h10"/>',
+      bar:'<path d="M6 30h52v24H6zM4 30h56"/><path d="M18 30V16M26 30V20"/><circle cx="44" cy="22" r="5"/>'
+    };
+
+    if(data.featured_campaign){
+      GOAL=Math.max(1,Math.round(data.featured_campaign.goal_eur||180000));
+      if(typeof data.featured_campaign.donors_count==='number' && data.featured_campaign.donors_count>0){
+        donorsCount=data.featured_campaign.donors_count;
+      }
+    }
+
+    if(Array.isArray(data.items)&&data.items.length){
+      ITEMS.length=0;
+      sold.length=0;
+      data.items.forEach(it=>{
+        ITEMS.push([it.name,it.price,it.total,iconMap[it.icon_key]||iconMap.brick]);
+        sold.push(it.sold);
+      });
+      cart=ITEMS.map(()=>0);
+      const itemsSum=ITEMS.reduce((s,it,i)=>s+sold[i]*it[1],0);
+      if(data.featured_campaign && typeof data.featured_campaign.raised_eur==='number'){
+        offlineTotal=Math.max(0,Math.round(data.featured_campaign.raised_eur-itemsSum));
+      }
+    }
+
+    if(Array.isArray(data.campaigns)&&data.campaigns.length){
+      CAMPAIGNS.length=0;
+      data.campaigns.forEach(c=>{
+        const statusMap={
+          active:['Aktiv · Hauptprojekt',''],
+          upcoming:['Demnächst','soon'],
+          archived:['Abgeschlossen · 100 %','done']
+        };
+        const [stLabel,stCls]=statusMap[c.status]||['Aktiv',''];
+        CAMPAIGNS.push({
+          status:stLabel,
+          cls:stCls,
+          title:c.title,
+          desc:c.subtitle||'',
+          pct:c.pct||0,
+          meta:`${fmt(Math.round(c.raised_eur||0))} / ${fmt(Math.round(c.goal_eur||0))}`,
+          cta:c.status==='active'?'Zum Shop →':c.status==='archived'?'Erfolgsbericht →':'In Vorbereitung',
+          href:c.status==='active'?'#shop':'#aktuelles'
+        });
+      });
+    }
+
+    if(Array.isArray(data.department_table)&&data.department_table.length){
+      const nextTeams={};
+      TEAMS.forEach(t=>nextTeams[t]=[0,0]);
+      data.department_table.forEach(row=>{
+        nextTeams[row.department]=[row.parts,row.amount_eur];
+      });
+      teamBase=nextTeams;
+    }
+
+    if(Array.isArray(data.public_wall)){
+      livePublicWall=data.public_wall;
+    }
+    if(Array.isArray(data.ticker)){
+      liveTicker=data.ticker;
+    }
+    if(Array.isArray(data.news)&&data.news.length){
+      NEWS.length=0;
+      data.news.forEach(n=>{
+        NEWS.push([n.date,n.category,n.title,n.excerpt,n.icon_key||'home']);
+      });
+    }
+
+    const st=$('syncStatus');
+    if(st)st.innerHTML='<b>● Live aus MySQL-Datenbank</b> · twingle.de bereit';
+
+    renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
+  }catch(_e){
+    // Fallback: Built-in Demo-Daten bleiben aktiv (z. B. GitHub Pages / file://)
+  }
+}
+
+renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
--- Datenbankschema für Sportförderverein (SFV) TSV Hungen
+-- Datenbankschema für Sportförderverein TSV 1848 Hungen e.V.
 -- Zielsystem: MySQL 8 / MariaDB auf Hostinger Premium Webhosting
 
 SET NAMES utf8mb4;
@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS donations_cache (
   amount_cents INT UNSIGNED NOT NULL,
   department VARCHAR(120) DEFAULT NULL,
   item_summary VARCHAR(255) DEFAULT NULL,
+  item_count INT UNSIGNED NOT NULL DEFAULT 1,
   visibility ENUM('public', 'internal', 'anonymous') NOT NULL DEFAULT 'internal',
   source ENUM('api', 'offline') NOT NULL DEFAULT 'api',
   donated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -64,6 +65,7 @@ CREATE TABLE IF NOT EXISTS news_posts (
   excerpt TEXT NOT NULL,
   body MEDIUMTEXT NOT NULL,
   image_path VARCHAR(255) DEFAULT NULL,
+  icon_key VARCHAR(40) NOT NULL DEFAULT 'home',
   published_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   author_id INT UNSIGNED DEFAULT NULL,
   CONSTRAINT fk_news_author FOREIGN KEY (author_id) REFERENCES users(id) ON DELETE SET NULL
@@ -98,4 +100,12 @@ CREATE TABLE IF NOT EXISTS work_signups (
   UNIQUE KEY uq_shift_user (shift_id, user_id),
   CONSTRAINT fk_signups_shift FOREIGN KEY (shift_id) REFERENCES work_shifts(id) ON DELETE CASCADE,
   CONSTRAINT fk_signups_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  message TEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
