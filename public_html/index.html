@@ -516,7 +516,27 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
           <strong id="loggedUser">Angemeldet</strong>
           <span id="loggedRole" style="margin-left:8px;font-size:13px;color:var(--g);font-weight:700"></span>
         </div>
-        <button type="button" class="btn sm soft" onclick="logout()">Abmelden</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm soft" id="togglePwBtn" style="display:none" onclick="toggleChangePw()">🔑 Passwort ändern</button>
+          <button type="button" class="btn sm soft" onclick="logout()">Abmelden</button>
+        </div>
+      </div>
+
+      <div class="card" id="changePwCard" style="display:none;margin-bottom:20px;max-width:640px">
+        <h3 style="margin-bottom:6px">Eigenes Passwort ändern</h3>
+        <p class="note" style="margin:0 0 12px">Bitte vergib nach dem ersten Login ein eigenes, sicheres Passwort (mindestens 8 Zeichen).</p>
+        <form id="changePwForm">
+          <div class="cms-form-grid">
+            <div><label for="pwCurrent">Aktuelles Passwort</label><input id="pwCurrent" type="password" autocomplete="current-password" required></div>
+            <div><label for="pwNew">Neues Passwort (mind. 8 Zeichen)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="8" required></div>
+            <div><label for="pwConfirm">Neues Passwort wiederholen</label><input id="pwConfirm" type="password" autocomplete="new-password" minlength="8" required></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+            <button type="submit" class="btn sm green" id="pwSubmitBtn">Passwort speichern</button>
+            <button type="button" class="btn sm soft" onclick="toggleChangePw(false)">Abbrechen</button>
+          </div>
+          <p class="note" id="pwOut" style="font-weight:600;margin-top:10px"></p>
+        </form>
       </div>
 
       <div class="tabs" id="internTabs">
@@ -691,6 +711,30 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
               <thead><tr><th>Name</th><th>E-Mail</th><th>Abteilung</th><th>Rolle</th><th>Status</th><th>Aktionen</th></tr></thead>
               <tbody id="allUsersBody"></tbody>
             </table>
+          </div>
+          <div style="border-top:1px solid var(--edge);margin-top:18px;padding-top:14px">
+            <div class="cms-subhead" style="margin-top:0">Neues Mitglied / Admin direkt anlegen</div>
+            <p class="note" style="margin:0 0 12px">Legt den Zugang sofort als <b>Aktiv</b> an (ohne Umweg über die Registrierung). Das Start-Passwort kann anschließend vom Nutzer oben unter „Passwort ändern“ ersetzt werden.</p>
+            <form id="createUserForm">
+              <div class="cms-form-grid">
+                <div><label for="cuName">Vor- und Nachname</label><input id="cuName" type="text" placeholder="z. B. Rita Bürger" required></div>
+                <div><label for="cuEmail">E-Mail-Adresse</label><input id="cuEmail" type="email" placeholder="name@beispiel.de" required></div>
+                <div><label for="cuDept">Abteilung / Funktion</label><input id="cuDept" type="text" placeholder="z. B. Vorstand / Handball"></div>
+                <div>
+                  <label for="cuRole">Rolle</label>
+                  <select id="cuRole"><option value="member">SFV-Mitglied</option><option value="admin">Vorstand / Admin</option></select>
+                </div>
+                <div>
+                  <label for="cuPass">Start-Passwort (mind. 8 Zeichen)</label>
+                  <div style="display:flex;gap:6px">
+                    <input id="cuPass" type="text" minlength="8" placeholder="z. B. SFV-..." required style="flex:1">
+                    <button type="button" class="btn sm soft" onclick="genUserPassword()">Zufall</button>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang direkt anlegen →</button></div>
+              <p class="note" id="cuOut" style="font-weight:600;margin-top:10px"></p>
+            </form>
           </div>
         </div>
 
@@ -1105,6 +1149,27 @@ function demoLogin(role){
   toast(`Willkommen, ${currentUser.name}!`);
 }
 
+window.toggleChangePw=force=>{
+  const card=$('changePwCard');
+  if(!card)return;
+  const show=typeof force==='boolean'?force:card.style.display==='none';
+  card.style.display=show?'block':'none';
+  if(!show){
+    $('changePwForm').reset();
+    $('pwOut').textContent='';
+  }
+};
+
+window.genUserPassword=()=>{
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+  const buf=new Uint32Array(12);
+  if(window.crypto && crypto.getRandomValues)crypto.getRandomValues(buf);
+  else for(let i=0;i<buf.length;i++)buf[i]=Math.floor(Math.random()*chars.length);
+  let out='SFV-';
+  for(let i=0;i<buf.length;i++)out+=chars[buf[i]%chars.length];
+  $('cuPass').value=out;
+};
+
 async function logout(){
   if(authBackendActive){
     try{
@@ -1121,6 +1186,7 @@ async function logout(){
   adminUsersCache=[];
   internalDonorsLive=null;
   internalEventsLive=null;
+  toggleChangePw(false);
   updateAuthUI();
   toast('Erfolgreich abgemeldet.');
 }
@@ -1131,6 +1197,8 @@ function updateAuthUI(){
   $('memberView').style.display=logged?'block':'none';
   $('navIntern').classList.toggle('logged',logged);
   $('navInternLabel').textContent=logged?currentUser.name.split(' ')[0]:'Intern';
+  const pwBtn=$('togglePwBtn');
+  if(pwBtn)pwBtn.style.display=(logged&&authBackendActive)?'inline-flex':'none';
   const db=$('demoBox');
   if(db)db.style.display=authBackendActive?'none':'block';
   if(logged){
@@ -1548,6 +1616,60 @@ $('internTabs').addEventListener('click',e=>{
   ['shifts','donors','admin'].forEach(t=>$('tab-'+t).style.display=b.dataset.t===t?'block':'none');
 });
 $('donorSearch').addEventListener('input',renderInternalDonors);
+
+$('changePwForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const out=$('pwOut');
+  const cur=$('pwCurrent').value,nw=$('pwNew').value,cf=$('pwConfirm').value;
+  if(nw!==cf){out.style.color='#991b1b';out.textContent='Die beiden neuen Passwörter stimmen nicht überein.';return;}
+  const btn=$('pwSubmitBtn');btn.disabled=true;out.textContent='';
+  try{
+    const res=await fetch('./api/auth.php?action=change_password',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({current_password:cur,new_password:nw})
+    });
+    const data=await res.json();
+    if(!res.ok){out.style.color='#991b1b';out.textContent=data.error||'Passwort konnte nicht geändert werden.';return;}
+    toast(data.message||'Passwort geändert!');
+    toggleChangePw(false);
+  }catch(_e){
+    out.style.color='#991b1b';out.textContent='Verbindungsfehler.';
+  }finally{btn.disabled=false;}
+});
+
+$('createUserForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  const out=$('cuOut');
+  const btn=$('cuSubmitBtn');btn.disabled=true;out.textContent='';
+  try{
+    const payload={
+      action:'create_user',
+      name:$('cuName').value.trim(),
+      email:$('cuEmail').value.trim(),
+      department:$('cuDept').value.trim(),
+      role:$('cuRole').value,
+      password:$('cuPass').value
+    };
+    const res=await fetch('./api/admin_users.php',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify(payload)
+    });
+    const data=await res.json();
+    if(!res.ok){out.style.color='#991b1b';out.textContent=data.error||'Zugang konnte nicht angelegt werden.';return;}
+    PENDING_USERS=Array.isArray(data.pending)?data.pending:[];
+    adminUsersCache=Array.isArray(data.users)?data.users:[];
+    renderPending();renderAllUsers();
+    out.style.color='var(--g)';
+    out.textContent=`Zugang für ${payload.name} (${payload.email}) wurde angelegt und ist sofort aktiv.`;
+    $('createUserForm').reset();
+    toast(`Zugang für ${payload.name} angelegt!`);
+  }catch(_e){
+    out.style.color='#991b1b';out.textContent='Verbindungsfehler.';
+  }finally{btn.disabled=false;}
+});
 
 $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();

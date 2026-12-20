@@ -157,6 +157,42 @@ try {
         ]);
     }
 
+    if ($action === 'change_password' && $method === 'POST') {
+        sfv_require_csrf();
+        $user = sfv_require_auth();
+        $data = sfv_read_json();
+
+        $currentPassword = (string) ($data['current_password'] ?? '');
+        $newPassword = (string) ($data['new_password'] ?? '');
+
+        if ($currentPassword === '') {
+            sfv_error('Bitte gib dein aktuelles Passwort ein.', 400);
+        }
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 128) {
+            sfv_error('Das neue Passwort muss mindestens 8 Zeichen lang sein.', 400);
+        }
+
+        $pdo = sfv_db();
+        $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id = :id LIMIT 1');
+        $stmt->execute(['id' => $user['id']]);
+        $row = $stmt->fetch();
+
+        if (!$row || !password_verify($currentPassword, (string) $row['password_hash'])) {
+            sfv_error('Das aktuelle Passwort ist nicht korrekt.', 400);
+        }
+
+        $pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :id')->execute([
+            'hash' => sfv_hash_password($newPassword),
+            'id' => $user['id'],
+        ]);
+
+        session_regenerate_id(true);
+        sfv_json([
+            'ok' => true,
+            'message' => 'Dein Passwort wurde erfolgreich geändert.',
+        ]);
+    }
+
     sfv_error('Unbekannte Aktion oder HTTP-Methode.', 404);
 } catch (Throwable $e) {
     error_log('[SFV API auth.php] ' . $e->getMessage());

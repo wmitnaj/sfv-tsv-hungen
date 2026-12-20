@@ -55,6 +55,60 @@ try {
         sfv_require_csrf();
         $data = sfv_read_json();
         $action = (string) ($data['action'] ?? '');
+
+        if ($action === 'create_user') {
+            $name = trim((string) ($data['name'] ?? ''));
+            $email = strtolower(trim((string) ($data['email'] ?? '')));
+            $department = trim((string) ($data['department'] ?? ''));
+            $role = (string) ($data['role'] ?? 'member');
+            $password = (string) ($data['password'] ?? '');
+
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 120) {
+                sfv_error('Bitte gib Vor- und Nachnamen an (2–120 Zeichen).', 400);
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
+                sfv_error('Bitte gib eine gültige E-Mail-Adresse an.', 400);
+            }
+            if (mb_strlen($department) > 120) {
+                $department = mb_substr($department, 0, 120);
+            }
+            if (!in_array($role, ['member', 'admin'], true)) {
+                $role = 'member';
+            }
+            if (strlen($password) < 8 || strlen($password) > 128) {
+                sfv_error('Das Start-Passwort muss mindestens 8 Zeichen lang sein.', 400);
+            }
+
+            $chk = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
+            $chk->execute(['email' => $email]);
+            if ($chk->fetch()) {
+                sfv_error('Diese E-Mail-Adresse ist bereits registriert.', 409);
+            }
+
+            $pdo->prepare(
+                'INSERT INTO users (name, email, department, password_hash, role, status)
+                 VALUES (:name, :email, :department, :hash, :role, "active")'
+            )->execute([
+                'name' => $name,
+                'email' => $email,
+                'department' => $department !== '' ? $department : null,
+                'hash' => sfv_hash_password($password),
+                'role' => $role,
+            ]);
+            $newId = (int) $pdo->lastInsertId();
+
+            sfv_send_mail(
+                $email,
+                'Dein SFV-Zugang wurde angelegt',
+                "Hallo {$name},\n\nfür dich wurde ein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. eingerichtet.\nRolle: " . ($role === 'admin' ? 'Vorstand / Admin' : 'SFV-Mitglied') . "\n\nDu kannst dich unter " . sfv_config('app.base_url', 'https://sfv-tsv-hungen.de') . "/#intern mit deinem Start-Passwort anmelden und es dort jederzeit ändern."
+            );
+
+            $payload = sfv_list_users_payload($pdo);
+            $payload['ok'] = true;
+            $payload['user_id'] = $newId;
+            sfv_json($payload, 201);
+        }
+
         $userId = (int) ($data['user_id'] ?? 0);
 
         if ($userId <= 0) {
