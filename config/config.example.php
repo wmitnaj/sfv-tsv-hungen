@@ -25,8 +25,10 @@ return [
 
     'donation_provider' => [
         'type' => 'twingle', // 'twingle' | 'betterplace'
+        'api_base_url' => 'https://api.twingle.de/v1',
         'project_id' => '',
         'api_key' => '',
+        'webhook_secret' => '',
         'widget_url' => '',
     ],
 

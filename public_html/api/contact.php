@@ -8,6 +8,7 @@ $appRoot = is_dir(dirname(__DIR__, 2) . '/src')
 define('SFV_APP_ROOT', $appRoot);
 require_once SFV_APP_ROOT . '/src/bootstrap.php';
 require_once SFV_APP_ROOT . '/src/auth.php';
+require_once SFV_APP_ROOT . '/src/mailer.php';
 
 sfv_require_preview_gate();
 sfv_start_auth_session();
@@ -77,6 +78,16 @@ try {
             'm' => $message,
         ]);
         $_SESSION['last_contact_ts'] = $now;
+
+        $adminNotify = (string) sfv_config('mail.admin_notify', '');
+        if ($adminNotify !== '') {
+            sfv_send_mail(
+                $adminNotify,
+                "Neue Kontaktanfrage über SFV-Website ({$name})",
+                "Name: {$name}\nE-Mail: {$email}\n\nNachricht:\n{$message}",
+                $email
+            );
+        }
 
         sfv_json([
             'ok' => true,

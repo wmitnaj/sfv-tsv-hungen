@@ -109,3 +109,20 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   message TEXT NOT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS donation_intents (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  intent_code VARCHAR(40) NOT NULL UNIQUE,
+  campaign_id INT UNSIGNED NOT NULL,
+  donor_name VARCHAR(160) DEFAULT NULL,
+  department VARCHAR(120) DEFAULT NULL,
+  item_summary VARCHAR(255) NOT NULL,
+  item_count INT UNSIGNED NOT NULL DEFAULT 1,
+  amount_cents INT UNSIGNED NOT NULL,
+  visibility ENUM('public', 'internal', 'anonymous') NOT NULL DEFAULT 'internal',
+  status ENUM('pending', 'completed', 'expired') NOT NULL DEFAULT 'pending',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at DATETIME DEFAULT NULL,
+  CONSTRAINT fk_intents_campaign FOREIGN KEY (campaign_id) REFERENCES campaigns(id) ON DELETE CASCADE,
+  INDEX idx_intents_status (status, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

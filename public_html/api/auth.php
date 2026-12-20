@@ -8,6 +8,7 @@ $appRoot = is_dir(dirname(__DIR__, 2) . '/src')
 define('SFV_APP_ROOT', $appRoot);
 require_once SFV_APP_ROOT . '/src/bootstrap.php';
 require_once SFV_APP_ROOT . '/src/auth.php';
+require_once SFV_APP_ROOT . '/src/mailer.php';
 
 sfv_require_preview_gate();
 sfv_start_auth_session();
@@ -65,6 +66,15 @@ try {
             'department' => $department !== '' ? $department : null,
             'hash' => sfv_hash_password($password),
         ]);
+
+        $adminNotify = (string) sfv_config('mail.admin_notify', '');
+        if ($adminNotify !== '') {
+            sfv_send_mail(
+                $adminNotify,
+                'Neue SFV-Registrierung wartet auf Freischaltung',
+                "Hallo SFV-Vorstand,\n\neine neue Person hat sich für den internen Bereich registriert:\nName: {$name}\nE-Mail: {$email}\nAbteilung: " . ($department !== '' ? $department : '—') . "\n\nBitte prüfe den Zugang im Vorstand/Admin-Bereich."
+            );
+        }
 
         sfv_json([
             'ok' => true,

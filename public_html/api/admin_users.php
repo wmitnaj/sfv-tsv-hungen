@@ -8,6 +8,7 @@ $appRoot = is_dir(dirname(__DIR__, 2) . '/src')
 define('SFV_APP_ROOT', $appRoot);
 require_once SFV_APP_ROOT . '/src/bootstrap.php';
 require_once SFV_APP_ROOT . '/src/auth.php';
+require_once SFV_APP_ROOT . '/src/mailer.php';
 
 sfv_require_preview_gate();
 sfv_start_auth_session();
@@ -60,7 +61,7 @@ try {
             sfv_error('Ungültige Benutzer-ID.', 400);
         }
 
-        $targetStmt = $pdo->prepare('SELECT id, role, status FROM users WHERE id = :id LIMIT 1');
+        $targetStmt = $pdo->prepare('SELECT id, name, email, role, status FROM users WHERE id = :id LIMIT 1');
         $targetStmt->execute(['id' => $userId]);
         $target = $targetStmt->fetch();
         if (!$target) {
@@ -69,6 +70,11 @@ try {
 
         if ($action === 'approve') {
             $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
+            sfv_send_mail(
+                (string) $target['email'],
+                'Dein SFV-Zugang wurde freigeschaltet',
+                "Hallo {$target['name']},\n\ndein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. wurde soeben durch den Vorstand freigeschaltet.\n\nDu kannst dich ab sofort unter " . sfv_config('app.base_url', 'https://sfv-tsv-hungen.de') . "/#intern anmelden."
+            );
         } elseif ($action === 'reject') {
             if ($target['status'] !== 'pending') {
                 sfv_error('Nur wartende Registrierungen können abgelehnt werden.', 400);

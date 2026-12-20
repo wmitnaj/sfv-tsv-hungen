@@ -575,6 +575,17 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
           </div>
         </div>
 
+        <div class="card" style="margin-top:20px" id="twingleConfigCard">
+          <h3 style="margin-bottom:6px">twingle.de &amp; Hauptkampagne verknüpfen</h3>
+          <p class="note" style="margin:0 0 12px">Sobald euer twingle.de-Konto freigeschaltet ist, tragt hier Projekt-ID und Formular-URL ein – ab diesem Moment leitet der Bauteil-Shop automatisch mit vorausgefülltem Betrag &amp; Kennung zu twingle weiter.</p>
+          <form id="twingleConfigForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
+            <div><label for="tcGoal">Spendenziel (€)</label><input id="tcGoal" type="number" min="100" value="180000" required></div>
+            <div><label for="tcPid">twingle Projekt-ID (optional)</label><input id="tcPid" type="text" placeholder="z. B. 12345"></div>
+            <div><label for="tcUrl">twingle Spendenformular-URL</label><input id="tcUrl" type="text" placeholder="https://spenden.twingle.de/sfv-hungen/..."></div>
+            <div><button class="btn green" style="width:100%">Einstellungen speichern</button></div>
+          </form>
+        </div>
+
         <div class="card" style="margin-top:20px" id="contactMsgsCard">
           <h3 style="margin-bottom:10px">Eingegangene Kontaktanfragen</h3>
           <div id="contactMsgsList"><p class="note">Keine Anfragen vorhanden.</p></div>
@@ -1132,10 +1143,42 @@ $('teaser').addEventListener('click',e=>{const a=e.target.closest('[data-add]');
 $('nm').addEventListener('input',renderCart);
 $('vis').addEventListener('change',renderCart);
 
-$('pay').addEventListener('click',()=>{
+let featuredCampaignData=null;
+
+$('pay').addEventListener('click',async()=>{
   const s=cartSum(),n=cart.reduce((a,b)=>a+b,0),vis=$('vis').value;
   const nm=vis==='anonymous'?'Anonym':($('nm').value.trim()||'Anonym');
+  const selectedItems=ITEMS.map((it,i)=>cart[i]?{name:it[0],qty:cart[i]}:null).filter(Boolean);
   const summary=ITEMS.map((it,i)=>cart[i]?`${cart[i]}× ${it[0]}`:'').filter(Boolean).join(', ');
+
+  if(authBackendActive && selectedItems.length){
+    const btn=$('pay');
+    btn.disabled=true;
+    try{
+      const res=await fetch('./api/donate_intent.php',{
+        method:'POST',credentials:'same-origin',
+        headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+        body:JSON.stringify({items:selectedItems,department:team,donor_name:nm,visibility:vis})
+      });
+      const data=await res.json();
+      if(!res.ok){toast(data.error||'Spendenpaket konnte nicht vorbereitet werden.');btn.disabled=false;return;}
+      if(data.mode==='twingle_redirect' && data.redirect_url){
+        $('thx').innerHTML=`<div class="thanks"><b>Fast geschafft, ${esc(nm)}!</b> Dein Paket (${fmt(data.amount_eur)}, Kennung <code>${esc(data.intent_code)}</code>) wurde vorbereitet.<div style="margin-top:10px"><a class="btn" href="${esc(data.redirect_url)}" target="_blank" rel="noopener">Jetzt sicher bei twingle.de zahlen →</a></div></div>`;
+        toast('Weiterleitung zu twingle.de bereit!');
+      } else {
+        $('thx').innerHTML=`<div class="thanks"><b>Vorgemerkt, ${esc(nm)}!</b> ${esc(data.message)}<br><small style="opacity:.85">Vormerk-Kennung (tw_cid): <code>${esc(data.intent_code)}</code> · Betrag: ${fmt(data.amount_eur)}</small></div>`;
+        confetti();
+        toast('Spendenpaket für twingle.de vorgemerkt!');
+      }
+      cart=cart.map(()=>0);
+      renderCart();
+    }catch(_e){
+      toast('Verbindungsfehler beim Vorbereiten der Spende.');
+      btn.disabled=false;
+    }
+    return;
+  }
+
   ITEMS.forEach((_,i)=>sold[i]+=cart[i]);
   teamBase[team][0]+=n;teamBase[team][1]+=s;myTeam=team;donorsCount++;
   if(livePublicWall!==null && vis==='public'){livePublicWall.unshift({name:nm,dept:team,items:summary,amount:s,date:'14.12.2026'});}
@@ -1300,6 +1343,27 @@ $('newNewsForm').addEventListener('submit',async e=>{
   }catch(_e){toast('Verbindungsfehler.');}
 });
 
+$('twingleConfigForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  try{
+    const res=await fetch('./api/admin_content.php?action=update_campaign_twingle',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({
+        campaign_id:featuredCampaignData?featuredCampaignData.id:0,
+        goal_eur:Number($('tcGoal').value)||180000,
+        external_project_id:$('tcPid').value.trim(),
+        external_form_url:$('tcUrl').value.trim()
+      })
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
+    await loadLiveData();
+    toast('twingle.de Einstellungen gespeichert!');
+  }catch(_e){toast('Verbindungsfehler.');}
+});
+
 $('cf').addEventListener('submit',async e=>{
   e.preventDefault();
   const out=$('cfo');
@@ -1389,10 +1453,14 @@ async function loadLiveData(){
     };
 
     if(data.featured_campaign){
+      featuredCampaignData=data.featured_campaign;
       GOAL=Math.max(1,Math.round(data.featured_campaign.goal_eur||180000));
       if(typeof data.featured_campaign.donors_count==='number' && data.featured_campaign.donors_count>0){
         donorsCount=data.featured_campaign.donors_count;
       }
+      if($('tcGoal'))$('tcGoal').value=GOAL;
+      if($('tcPid'))$('tcPid').value=data.featured_campaign.external_project_id||'';
+      if($('tcUrl'))$('tcUrl').value=data.featured_campaign.external_form_url||'';
     }
 
     if(Array.isArray(data.items)&&data.items.length){
@@ -1454,7 +1522,12 @@ async function loadLiveData(){
     }
 
     const st=$('syncStatus');
-    if(st)st.innerHTML='<b>● Live aus MySQL-Datenbank</b> · twingle.de bereit';
+    if(st){
+      const liveUrl=featuredCampaignData&&featuredCampaignData.external_form_url;
+      st.innerHTML=liveUrl
+        ?'<b>● Live aus MySQL</b> · twingle.de verknüpft'
+        :'<b>● Live aus MySQL-Datenbank</b> · twingle.de bereit';
+    }
 
     renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
   }catch(_e){
