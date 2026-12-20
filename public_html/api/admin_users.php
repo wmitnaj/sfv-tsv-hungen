@@ -75,7 +75,9 @@ try {
             if (!in_array($role, ['member', 'admin'], true)) {
                 $role = 'member';
             }
-            if (strlen($password) < 8 || strlen($password) > 128) {
+
+            $inviteMode = $password === '';
+            if (!$inviteMode && (strlen($password) < 8 || strlen($password) > 128)) {
                 sfv_error('Das Start-Passwort muss mindestens 8 Zeichen lang sein.', 400);
             }
 
@@ -85,6 +87,8 @@ try {
                 sfv_error('Diese E-Mail-Adresse ist bereits registriert.', 409);
             }
 
+            $initialPassword = $inviteMode ? bin2hex(random_bytes(24)) : $password;
+
             $pdo->prepare(
                 'INSERT INTO users (name, email, department, password_hash, role, status)
                  VALUES (:name, :email, :department, :hash, :role, "active")'
@@ -92,20 +96,32 @@ try {
                 'name' => $name,
                 'email' => $email,
                 'department' => $department !== '' ? $department : null,
-                'hash' => sfv_hash_password($password),
+                'hash' => sfv_hash_password($initialPassword),
                 'role' => $role,
             ]);
             $newId = (int) $pdo->lastInsertId();
 
-            sfv_send_mail(
-                $email,
-                'Dein SFV-Zugang wurde angelegt',
-                "Hallo {$name},\n\nfür dich wurde ein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. eingerichtet.\nRolle: " . ($role === 'admin' ? 'Vorstand / Admin' : 'SFV-Mitglied') . "\n\nDu kannst dich unter " . sfv_config('app.base_url', 'https://sfv-tsv-hungen.de') . "/#intern mit deinem Start-Passwort anmelden und es dort jederzeit ändern."
-            );
+            $fallbackLink = null;
+            if ($inviteMode) {
+                $token = sfv_create_password_token($pdo, $newId, 'invite', 172800);
+                $mailSent = sfv_send_password_link_mail($email, $name, $role, $token, 'invite');
+                if (!$mailSent) {
+                    $fallbackLink = sfv_build_password_link($token);
+                }
+            } else {
+                $mailSent = sfv_send_mail(
+                    $email,
+                    'Dein SFV-Zugang wurde angelegt',
+                    "Hallo {$name},\n\nfür dich wurde ein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. eingerichtet.\nRolle: " . ($role === 'admin' ? 'Vorstand / Admin' : 'SFV-Mitglied') . "\n\nDu kannst dich unter " . sfv_base_url() . "/#intern mit deinem Start-Passwort anmelden und es dort jederzeit ändern."
+                );
+            }
 
             $payload = sfv_list_users_payload($pdo);
             $payload['ok'] = true;
             $payload['user_id'] = $newId;
+            $payload['invite_mode'] = $inviteMode;
+            $payload['mail_sent'] = $mailSent;
+            $payload['fallback_link'] = $fallbackLink;
             sfv_json($payload, 201);
         }
 
@@ -122,13 +138,33 @@ try {
             sfv_error('Benutzer wurde nicht gefunden.', 404);
         }
 
+        $mailSent = null;
+        $fallbackLink = null;
+        $targetEmail = null;
+
         if ($action === 'approve') {
             $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
-            sfv_send_mail(
+            $mailSent = sfv_send_mail(
                 (string) $target['email'],
                 'Dein SFV-Zugang wurde freigeschaltet',
-                "Hallo {$target['name']},\n\ndein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. wurde soeben durch den Vorstand freigeschaltet.\n\nDu kannst dich ab sofort unter " . sfv_config('app.base_url', 'https://sfv-tsv-hungen.de') . "/#intern anmelden."
+                "Hallo {$target['name']},\n\ndein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. wurde soeben durch den Vorstand freigeschaltet.\n\nDu kannst dich ab sofort unter " . sfv_base_url() . "/#intern anmelden."
             );
+        } elseif ($action === 'resend_invite') {
+            if ($target['status'] !== 'active') {
+                sfv_error('Nur für aktive Benutzer kann ein Einladungs-Link gesendet werden.', 400);
+            }
+            $token = sfv_create_password_token($pdo, $userId, 'invite', 172800);
+            $mailSent = sfv_send_password_link_mail(
+                (string) $target['email'],
+                (string) $target['name'],
+                (string) $target['role'],
+                $token,
+                'invite'
+            );
+            $targetEmail = (string) $target['email'];
+            if (!$mailSent) {
+                $fallbackLink = sfv_build_password_link($token);
+            }
         } elseif ($action === 'reject') {
             if ($target['status'] !== 'pending') {
                 sfv_error('Nur wartende Registrierungen können abgelehnt werden.', 400);
@@ -167,6 +203,15 @@ try {
 
         $payload = sfv_list_users_payload($pdo);
         $payload['ok'] = true;
+        if ($mailSent !== null) {
+            $payload['mail_sent'] = $mailSent;
+        }
+        if ($fallbackLink !== null) {
+            $payload['fallback_link'] = $fallbackLink;
+        }
+        if ($targetEmail !== null) {
+            $payload['target_email'] = $targetEmail;
+        }
         sfv_json($payload);
     }
 

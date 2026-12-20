@@ -2,6 +2,16 @@
 declare(strict_types=1);
 
 /**
+ * Prüft, ob SMTP-Benutzername und ein echtes Passwort in config/config.php gesetzt sind.
+ */
+function sfv_mail_configured(): bool
+{
+    $user = (string) sfv_config('mail.user', '');
+    $pass = (string) sfv_config('mail.pass', '');
+    return $user !== '' && $pass !== '' && !str_contains($pass, 'HIER_');
+}
+
+/**
  * Schlanker SMTP-Mailer ohne externe Abhängigkeiten (SSL-Port 465, Hostinger SMTP).
  * Gibt false zurück (ohne Exception), solange in config/config.php noch kein Passwort hinterlegt ist.
  */
@@ -13,7 +23,7 @@ function sfv_send_mail(string $to, string $subject, string $body, ?string $reply
     $pass = (string) sfv_config('mail.pass', '');
     $fromName = (string) sfv_config('mail.from_name', 'Sportförderverein TSV 1848 Hungen e.V.');
 
-    if ($user === '' || $pass === '' || str_contains($pass, 'HIER_')) {
+    if (!sfv_mail_configured()) {
         return false;
     }
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {

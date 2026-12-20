@@ -567,6 +567,25 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
       </div>
     </div>
 
+    <!-- Passwort festlegen / zurücksetzen (Einmal-Link) -->
+    <div class="card" id="resetPwCard" style="display:none;max-width:520px;margin:0 auto">
+      <h3 id="rpTitle" style="font-size:26px;margin-bottom:6px">Passwort festlegen</h3>
+      <p class="note" id="rpIntro" style="margin-top:0">Link wird geprüft …</p>
+      <div id="rpState" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13.5px;font-weight:600;padding:12px 14px;border-radius:10px;margin:12px 0"></div>
+      <form id="resetPwForm" style="display:none">
+        <label for="rpNew">Neues Passwort (mind. 8 Zeichen)</label>
+        <input id="rpNew" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
+        <label for="rpConfirm">Neues Passwort wiederholen</label>
+        <input id="rpConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Passwort wiederholen" required>
+        <div style="margin-top:18px"><button type="submit" class="btn green" id="rpSubmitBtn" style="width:100%">Passwort speichern &amp; einloggen</button></div>
+        <p class="note" id="rpOut" style="font-weight:600;margin-top:10px"></p>
+      </form>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+        <button type="button" class="btn sm soft" onclick="closeResetPasswordView(false)">← Zum Login</button>
+        <button type="button" class="btn sm soft" id="rpReqNewBtn" style="display:none" onclick="closeResetPasswordView(true)">Neuen Link anfordern</button>
+      </div>
+    </div>
+
     <!-- Logged-out View -->
     <div id="authView" class="auth-grid">
       <form class="card" id="loginForm">
@@ -576,6 +595,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
         <label for="lEmail">E-Mail</label><input id="lEmail" type="email" autocomplete="email" placeholder="vorstand@sfv-tsv-hungen.de" required>
         <label for="lPass">Passwort</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Dein Passwort" required>
         <div style="margin-top:18px"><button class="btn green" id="loginBtn" style="width:100%">Einloggen</button></div>
+        <div style="text-align:center;margin-top:10px"><button type="button" id="forgotPwTrigger" onclick="toggleForgotPw(true)" style="background:none;border:0;color:var(--g);font:600 13.5px Archivo,sans-serif;cursor:pointer;text-decoration:underline;display:none">Passwort vergessen?</button></div>
         <div class="demo-box" id="demoBox">
           <strong>Offline-Demo (nur ohne Backend):</strong>
           <div class="demo-btns">
@@ -583,6 +603,16 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
             <button type="button" class="btn sm" onclick="demoLogin('admin')">Als Vorstand / Admin</button>
           </div>
         </div>
+      </form>
+
+      <form class="card" id="forgotPwForm" style="display:none">
+        <h3 style="font-size:26px">Passwort zurücksetzen</h3>
+        <p class="note" style="margin-top:4px">Gib deine registrierte E-Mail-Adresse ein. Wir senden dir einen einmalig gültigen Link (60 Minuten gültig).</p>
+        <label for="fpEmail">E-Mail</label>
+        <input id="fpEmail" type="email" autocomplete="email" placeholder="name@beispiel.de" required>
+        <div style="margin-top:18px"><button type="submit" class="btn green" id="fpSubmitBtn" style="width:100%">Link per E-Mail senden</button></div>
+        <p class="note" id="fpOut" style="font-weight:600;margin-top:10px"></p>
+        <div style="margin-top:12px"><button type="button" class="btn sm soft" onclick="toggleForgotPw(false)">← Zurück zum Login</button></div>
       </form>
 
       <form class="card" id="regForm">
@@ -683,7 +713,8 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                 </div>
                 <div style="border-top:1px solid var(--edge);margin-top:18px;padding-top:14px">
                   <div class="cms-subhead" style="margin-top:0">Neues Mitglied / Admin direkt anlegen</div>
-                  <p class="note" style="margin:0 0 12px">Legt den Zugang sofort als <b>Aktiv</b> an (ohne Umweg über die Registrierung). Das Start-Passwort kann anschließend vom Nutzer oben unter „Passwort ändern“ ersetzt werden.</p>
+                  <p class="note" style="margin:0 0 10px">Legt den Zugang sofort als <b>Aktiv</b> an. Standardmäßig erhält die Person einen <b>48h-Einladungslink</b> per E-Mail und vergibt ihr eigenes Passwort selbst.</p>
+                  <div id="cuMailStatus" class="note" style="margin:0 0 12px;padding:9px 12px;border-radius:10px;font-weight:600"></div>
                   <form id="createUserForm">
                     <div class="cms-form-grid">
                       <div><label for="cuName">Vor- und Nachname</label><input id="cuName" type="text" placeholder="z. B. Rita Bürger" required></div>
@@ -693,17 +724,19 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                         <label for="cuRole">Rolle</label>
                         <select id="cuRole"><option value="member">SFV-Mitglied</option><option value="admin">Vorstand / Admin</option></select>
                       </div>
-                      <div>
+                      <div id="cuPassWrap" style="display:none">
                         <label for="cuPass">Start-Passwort (mind. 8 Zeichen)</label>
                         <div style="display:flex;gap:6px">
-                          <input id="cuPass" type="text" minlength="8" placeholder="z. B. SFV-..." required style="flex:1">
+                          <input id="cuPass" type="text" minlength="8" placeholder="z. B. SFV-..." style="flex:1">
                           <button type="button" class="btn sm soft" onclick="genUserPassword()">Zufall</button>
                         </div>
                       </div>
                     </div>
-                    <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang direkt anlegen →</button></div>
+                    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;font-size:13.5px"><input type="checkbox" id="cuManualPw" style="width:auto;margin:0"> Optional: Start-Passwort manuell vergeben (statt Einladungs-Link)</label>
+                    <div style="margin-top:14px"><button type="submit" class="btn green" id="cuSubmitBtn">Zugang anlegen &amp; Einladung senden →</button></div>
                     <p class="note" id="cuOut" style="font-weight:600;margin-top:10px"></p>
                   </form>
+                  <div id="cuFallbackBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a"></div>
                 </div>
               </div>
             </div>
@@ -1049,6 +1082,9 @@ let liveIconMap={
 };
 let currentUser=null; // {id?, name, email?, role: 'member'|'admin'}
 let authBackendActive=false;
+let mailConfigured=false;
+let activeResetToken='';
+let authInitPromise=null;
 let csrfToken='';
 let adminUsersCache=[];
 
@@ -1543,6 +1579,112 @@ window.genUserPassword=()=>{
   $('cuPass').value=out;
 };
 
+function renderMailStatus(){
+  const box=$('cuMailStatus');
+  if(!box)return;
+  if(!authBackendActive){box.style.display='none';return;}
+  box.style.display='block';
+  if(mailConfigured){
+    box.style.background='#ecfdf5';
+    box.style.border='1px solid #a7f3d0';
+    box.style.color='#065f46';
+    box.textContent='✅ E-Mail-Versand über info@sfv-tsv-hungen.de ist aktiv – neue Mitglieder erhalten automatisch einen 48h-Einladungslink.';
+  } else {
+    box.style.background='#fffbeb';
+    box.style.border='1px solid #fde68a';
+    box.style.color='#92400e';
+    box.textContent='⚠️ E-Mail-Versand ist noch inaktiv (SMTP-Passwort fehlt in config.php). Beim Anlegen wird dir stattdessen ein kopierbarer 48h-Einladungslink angezeigt.';
+  }
+}
+
+function showFallbackInviteLink(url,email){
+  const box=$('cuFallbackBox');
+  if(!box)return;
+  if(!url){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='block';
+  box.innerHTML=`<div style="font-size:13.5px;font-weight:700;color:#92400e;margin-bottom:6px">📋 Einladungs-Link für ${esc(email||'neuen Zugang')} (48 Stunden gültig)</div><div class="note" style="margin:0 0 8px;color:#78350f">Da der automatische E-Mail-Versand noch nicht aktiv ist, kannst du diesen Einmal-Link direkt kopieren und verschicken:</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="text" id="cuFallbackInput" readonly value="${esc(url)}" style="flex:1;min-width:220px;background:#fff;font-size:12.5px"><button type="button" class="btn sm" onclick="copyInviteLink()">📋 Link kopieren</button></div>`;
+}
+
+window.copyInviteLink=async()=>{
+  const inp=$('cuFallbackInput');
+  if(!inp)return;
+  inp.select();
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(inp.value);}
+    else document.execCommand('copy');
+    toast('Einladungs-Link kopiert!');
+  }catch(_e){
+    toast('Bitte Link manuell markieren & kopieren.');
+  }
+};
+
+window.toggleForgotPw=show=>{
+  const lf=$('loginForm'),ff=$('forgotPwForm');
+  if(!lf||!ff)return;
+  lf.style.display=show?'none':'block';
+  ff.style.display=show?'block':'none';
+  if($('fpOut'))$('fpOut').textContent='';
+  if(show && $('fpEmail')){$('fpEmail').value=$('lEmail').value.trim();$('fpEmail').focus();}
+};
+
+window.closeResetPasswordView=openForgot=>{
+  activeResetToken='';
+  const rc=$('resetPwCard');
+  if(rc)rc.style.display='none';
+  if($('resetPwForm'))$('resetPwForm').reset();
+  if($('rpOut'))$('rpOut').textContent='';
+  if(location.hash.startsWith('#passwort-setzen'))history.replaceState(null,'','#intern');
+  updateAuthUI();
+  toggleForgotPw(!!openForgot);
+};
+
+async function openResetPasswordView(token){
+  activeResetToken=token||'';
+  const rc=$('resetPwCard'),st=$('rpState'),fm=$('resetPwForm'),reqBtn=$('rpReqNewBtn');
+  if($('authView'))$('authView').style.display='none';
+  if($('memberView'))$('memberView').style.display='none';
+  if(rc)rc.style.display='block';
+  if(st){st.style.display='none';st.textContent='';}
+  if(fm){fm.style.display='none';fm.reset();}
+  if(reqBtn)reqBtn.style.display='none';
+  if($('rpOut'))$('rpOut').textContent='';
+  $('rpTitle').textContent='Passwort festlegen';
+  $('rpIntro').textContent='Link wird geprüft …';
+
+  if(authInitPromise)await authInitPromise;
+  if(!authBackendActive){
+    $('rpIntro').textContent='Dieser Bereich ist nur im Live-Backend verfügbar.';
+    return;
+  }
+  if(!token){
+    st.style.display='block';
+    st.textContent='Es fehlt der persönliche Einmal-Token im Link.';
+    $('rpIntro').textContent='';
+    if(reqBtn)reqBtn.style.display='inline-flex';
+    return;
+  }
+  try{
+    const res=await fetch(`./api/auth.php?action=verify_reset_token&token=${encodeURIComponent(token)}`,{credentials:'same-origin'});
+    const data=await res.json();
+    if(!res.ok||!data.valid){
+      $('rpIntro').textContent='';
+      st.style.display='block';
+      st.textContent=data.error||'Dieser Link ist ungültig oder abgelaufen.';
+      if(reqBtn)reqBtn.style.display='inline-flex';
+      return;
+    }
+    const isInvite=data.purpose==='invite';
+    $('rpTitle').textContent=isInvite?'Willkommen – Passwort festlegen':'Neues Passwort festlegen';
+    $('rpIntro').textContent=`Hallo ${data.name}! Bitte wähle ein eigenes Passwort für ${data.email} (mindestens 8 Zeichen).`;
+    fm.style.display='block';
+    if($('rpNew'))$('rpNew').focus();
+  }catch(_e){
+    $('rpIntro').textContent='';
+    st.style.display='block';
+    st.textContent='Verbindungsfehler beim Prüfen des Links.';
+  }
+}
+
 async function logout(){
   if(authBackendActive){
     try{
@@ -1567,8 +1709,13 @@ async function logout(){
 
 function updateAuthUI(){
   const logged=!!currentUser;
-  $('authView').style.display=logged?'none':'grid';
-  $('memberView').style.display=logged?'block':'none';
+  const resetOpen=!!activeResetToken;
+  if($('resetPwCard'))$('resetPwCard').style.display=resetOpen?'block':'none';
+  $('authView').style.display=(!resetOpen&&!logged)?'grid':'none';
+  $('memberView').style.display=(!resetOpen&&logged)?'block':'none';
+  const fpt=$('forgotPwTrigger');
+  if(fpt)fpt.style.display=authBackendActive?'inline-block':'none';
+  renderMailStatus();
   $('navIntern').classList.toggle('logged',logged);
   $('navInternLabel').textContent=logged?currentUser.name.split(' ')[0]:'Intern';
   const pwBtn=$('togglePwBtn');
@@ -1607,6 +1754,7 @@ async function initAuth(){
     const data=await res.json();
     if(!data||!data.backend)return;
     authBackendActive=true;
+    mailConfigured=!!data.mail_configured;
     csrfToken=data.csrf_token||'';
     currentUser=data.authenticated?data.user:null;
     updateAuthUI();
@@ -1673,9 +1821,10 @@ function renderAllUsers(){
       const nextRole=u.role==='admin'?'member':'admin';
       const lbl=u.role==='admin'?'→ Mitglied':'→ Admin';
       actions.push(`<button type="button" class="btn sm soft" onclick="adminSetRole(${u.id},'${nextRole}')">${lbl}</button>`);
+      actions.push(`<button type="button" class="btn sm soft" onclick="adminResendInvite(${u.id})">✉️ Link senden</button>`);
     }
     if(!isSelf){
-      actions.push(`<button type="button" class="btn sm soft" onclick="adminDeleteUser(${u.id},'${esc(u.name)}')">Löschen</button>`);
+      actions.push(`<button type="button" class="btn sm soft" onclick="adminDeleteUser(${u.id})">Löschen</button>`);
     }
     return `<tr><td><b>${esc(u.name)}</b>${isSelf?' <span class="note" style="margin:0">(Du)</span>':''}</td><td>${esc(u.email)}</td><td>${esc(u.department||'—')}</td><td>${u.role==='admin'?'<b>Admin</b>':'Mitglied'}</td><td><span class="badge-vis ${sc}">${sl}</span></td><td style="display:flex;gap:6px;flex-wrap:wrap">${actions.join('')}</td></tr>`;
   }).join(''):'<tr><td colspan="6" class="note">Keine Benutzer vorhanden.</td></tr>';
@@ -1683,7 +1832,37 @@ function renderAllUsers(){
 
 window.adminToggleBlock=(id,act)=>adminUserAction({action:act,user_id:id},act==='block'?'Zugang gesperrt.':'Zugang wieder aktiviert.');
 window.adminSetRole=(id,role)=>adminUserAction({action:'set_role',user_id:id,role},role==='admin'?'Als Admin berechtigt.':'Auf Mitglied zurückgestuft.');
-window.adminDeleteUser=(id,name)=>{if(confirm(`${name} wirklich dauerhaft löschen (DSGVO)?`))adminUserAction({action:'delete',user_id:id},`${name} wurde gelöscht.`);};
+window.adminResendInvite=async id=>{
+  const u=adminUsersCache.find(x=>Number(x.id)===Number(id));
+  if(!u)return;
+  if(!confirm(`Neuen 48h-Einladungslink an ${u.name} (${u.email}) senden?`))return;
+  try{
+    const res=await fetch('./api/admin_users.php',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({action:'resend_invite',user_id:id})
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Link konnte nicht erstellt werden.');return;}
+    PENDING_USERS=Array.isArray(data.pending)?data.pending:[];
+    adminUsersCache=Array.isArray(data.users)?data.users:[];
+    renderPending();renderAllUsers();
+    if(data.mail_sent){
+      showFallbackInviteLink('','');
+      toast(`Einladungs-Link an ${u.email} gesendet!`);
+    } else if(data.fallback_link){
+      showFallbackInviteLink(data.fallback_link,u.email);
+      toast('Link erzeugt (Mailversand inaktiv) – siehe gelbe Box unten.');
+    }
+  }catch(_e){
+    toast('Verbindungsfehler beim Erstellen des Links.');
+  }
+};
+window.adminDeleteUser=id=>{
+  const u=adminUsersCache.find(x=>Number(x.id)===Number(id));
+  const label=u?u.name:'Diesen Benutzer';
+  if(confirm(`${label} wirklich dauerhaft löschen (DSGVO)?`))adminUserAction({action:'delete',user_id:id},`${label} wurde gelöscht.`);
+};
 
 let internalDonorsLive=null;
 let internalEventsLive=null;
@@ -2029,20 +2208,29 @@ $('changePwForm').addEventListener('submit',async e=>{
   }finally{btn.disabled=false;}
 });
 
+if($('cuManualPw'))$('cuManualPw').addEventListener('change',e=>{
+  const manual=!!e.target.checked;
+  if($('cuPassWrap'))$('cuPassWrap').style.display=manual?'block':'none';
+  if($('cuPass')){$('cuPass').required=manual;if(!manual)$('cuPass').value='';}
+  if($('cuSubmitBtn'))$('cuSubmitBtn').textContent=manual?'Zugang mit Start-Passwort anlegen →':'Zugang anlegen & Einladung senden →';
+});
+
 $('createUserForm').addEventListener('submit',async e=>{
   e.preventDefault();
   if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
   const out=$('cuOut');
   const btn=$('cuSubmitBtn');btn.disabled=true;out.textContent='';
+  showFallbackInviteLink('','');
+  const manual=!!($('cuManualPw')&&$('cuManualPw').checked);
   try{
     const payload={
       action:'create_user',
       name:$('cuName').value.trim(),
       email:$('cuEmail').value.trim(),
       department:$('cuDept').value.trim(),
-      role:$('cuRole').value,
-      password:$('cuPass').value
+      role:$('cuRole').value
     };
+    if(manual)payload.password=$('cuPass').value;
     const res=await fetch('./api/admin_users.php',{
       method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
@@ -2054,11 +2242,70 @@ $('createUserForm').addEventListener('submit',async e=>{
     adminUsersCache=Array.isArray(data.users)?data.users:[];
     renderPending();renderAllUsers();
     out.style.color='var(--g)';
-    out.textContent=`Zugang für ${payload.name} (${payload.email}) wurde angelegt und ist sofort aktiv.`;
+    if(data.invite_mode){
+      if(data.mail_sent){
+        out.textContent=`Zugang für ${payload.name} (${payload.email}) wurde angelegt. Die Einladung mit Einmal-Link wurde per E-Mail versendet.`;
+        toast(`Einladung an ${payload.email} gesendet!`);
+      } else {
+        out.textContent=`Zugang für ${payload.name} (${payload.email}) wurde angelegt. Kopiere den Einladungs-Link unten:`;
+        showFallbackInviteLink(data.fallback_link,payload.email);
+        toast(`Zugang für ${payload.name} angelegt!`);
+      }
+    } else {
+      out.textContent=`Zugang für ${payload.name} (${payload.email}) wurde mit Start-Passwort angelegt und ist sofort aktiv.`;
+      toast(`Zugang für ${payload.name} angelegt!`);
+    }
     $('createUserForm').reset();
-    toast(`Zugang für ${payload.name} angelegt!`);
+    if($('cuPassWrap'))$('cuPassWrap').style.display='none';
+    if($('cuPass'))$('cuPass').required=false;
+    if($('cuSubmitBtn'))$('cuSubmitBtn').textContent='Zugang anlegen & Einladung senden →';
   }catch(_e){
     out.style.color='#991b1b';out.textContent='Verbindungsfehler.';
+  }finally{btn.disabled=false;}
+});
+
+$('forgotPwForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const out=$('fpOut'),btn=$('fpSubmitBtn');
+  btn.disabled=true;out.textContent='';
+  try{
+    const res=await fetch('./api/auth.php?action=request_password_reset',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({email:$('fpEmail').value.trim()})
+    });
+    const data=await res.json();
+    if(!res.ok){out.style.color='#991b1b';out.textContent=data.error||'Anfrage fehlgeschlagen.';return;}
+    out.style.color='var(--g)';
+    out.textContent=data.message||'Falls ein aktiver Zugang existiert, wurde eine E-Mail gesendet.';
+    toast('Anfrage verarbeitet.');
+  }catch(_e){
+    out.style.color='#991b1b';out.textContent='Server nicht erreichbar.';
+  }finally{btn.disabled=false;}
+});
+
+$('resetPwForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const out=$('rpOut'),nw=$('rpNew').value,cf=$('rpConfirm').value;
+  if(nw!==cf){out.style.color='#991b1b';out.textContent='Die beiden Passwörter stimmen nicht überein.';return;}
+  const btn=$('rpSubmitBtn');btn.disabled=true;out.textContent='';
+  try{
+    const res=await fetch('./api/auth.php?action=complete_password_reset',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({token:activeResetToken,new_password:nw})
+    });
+    const data=await res.json();
+    if(!res.ok){out.style.color='#991b1b';out.textContent=data.error||'Passwort konnte nicht gespeichert werden.';return;}
+    csrfToken=data.csrf_token||csrfToken;
+    currentUser=data.user;
+    activeResetToken='';
+    $('resetPwForm').reset();
+    history.replaceState(null,'','#intern');
+    updateAuthUI();
+    toast(data.message||'Passwort gespeichert – du bist angemeldet!');
+  }catch(_e){
+    out.style.color='#991b1b';out.textContent='Server nicht erreichbar.';
   }finally{btn.disabled=false;}
 });
 
@@ -2639,6 +2886,17 @@ const show=pg=>{
 };
 const route=()=>{
   const h=(location.hash||'#start').slice(1);
+  if(h.startsWith('passwort-setzen')){
+    const q=h.split('?')[1]||'';
+    const token=new URLSearchParams(q).get('token')||'';
+    show('intern');scrollTo(0,0);
+    openResetPasswordView(token);
+    return;
+  }
+  if(activeResetToken){
+    activeResetToken='';
+    updateAuthUI();
+  }
   if(h.startsWith('shop/')){
     const slug=decodeURIComponent(h.slice(5));
     const match=liveCampaignsData.find(c=>c.slug===slug);
@@ -2852,7 +3110,7 @@ $('seasonForm').addEventListener('submit',async e=>{
   finally{btn.disabled=false;}
 });
 
-syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();initAuth();
+syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();authInitPromise=initAuth();route();loadLiveData();
 </script>
 </body>
 </html>

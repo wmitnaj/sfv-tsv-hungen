@@ -24,6 +24,7 @@ try {
             'authenticated' => $user !== null,
             'user' => $user,
             'csrf_token' => sfv_csrf_token(),
+            'mail_configured' => sfv_mail_configured(),
         ]);
     }
 
@@ -190,6 +191,125 @@ try {
         sfv_json([
             'ok' => true,
             'message' => 'Dein Passwort wurde erfolgreich geändert.',
+        ]);
+    }
+
+    if ($action === 'request_password_reset' && $method === 'POST') {
+        sfv_require_csrf();
+        $data = sfv_read_json();
+
+        if (!sfv_mail_configured()) {
+            sfv_error('Der automatische E-Mail-Versand ist aktuell noch nicht aktiviert. Bitte wende dich an den Vorstand.', 503);
+        }
+
+        $now = time();
+        $last = (int) ($_SESSION['last_pw_reset_ts'] ?? 0);
+        if ($last > 0 && ($now - $last) < 15) {
+            sfv_error('Bitte warte einen kurzen Moment, bevor du erneut einen Link anforderst.', 429);
+        }
+
+        $email = strtolower(trim((string) ($data['email'] ?? '')));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
+            sfv_error('Bitte gib eine gültige E-Mail-Adresse an.', 400);
+        }
+
+        $pdo = sfv_db();
+        $stmt = $pdo->prepare('SELECT id, name, email, role FROM users WHERE email = :email AND status = "active" LIMIT 1');
+        $stmt->execute(['email' => $email]);
+        $target = $stmt->fetch();
+
+        if ($target) {
+            $token = sfv_create_password_token($pdo, (int) $target['id'], 'reset', 3600);
+            sfv_send_password_link_mail(
+                (string) $target['email'],
+                (string) $target['name'],
+                (string) $target['role'],
+                $token,
+                'reset'
+            );
+        }
+
+        $_SESSION['last_pw_reset_ts'] = $now;
+
+        sfv_json([
+            'ok' => true,
+            'message' => 'Falls ein aktiver Zugang mit dieser E-Mail-Adresse existiert, haben wir soeben einen Link zum Zurücksetzen des Passworts gesendet.',
+        ]);
+    }
+
+    if ($action === 'verify_reset_token' && $method === 'GET') {
+        $token = trim((string) ($_GET['token'] ?? ''));
+        $row = sfv_find_valid_password_token(sfv_db(), $token);
+        if (!$row) {
+            sfv_json([
+                'valid' => false,
+                'error' => 'Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen Link an.',
+            ]);
+        }
+
+        sfv_json([
+            'valid' => true,
+            'name' => (string) $row['name'],
+            'email' => (string) $row['email'],
+            'purpose' => (string) $row['purpose'],
+        ]);
+    }
+
+    if ($action === 'complete_password_reset' && $method === 'POST') {
+        sfv_require_csrf();
+        $data = sfv_read_json();
+
+        $token = trim((string) ($data['token'] ?? ''));
+        $newPassword = (string) ($data['new_password'] ?? '');
+
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 128) {
+            sfv_error('Das neue Passwort muss mindestens 8 Zeichen lang sein.', 400);
+        }
+
+        $pdo = sfv_db();
+        $row = sfv_find_valid_password_token($pdo, $token);
+        if (!$row) {
+            sfv_error('Dieser Link ist ungültig oder bereits abgelaufen. Bitte fordere einen neuen Link an.', 400);
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('UPDATE users SET password_hash = :hash WHERE id = :uid')->execute([
+                'hash' => sfv_hash_password($newPassword),
+                'uid' => (int) $row['user_id'],
+            ]);
+            $pdo->prepare('UPDATE password_reset_tokens SET used_at = NOW() WHERE id = :tid')->execute([
+                'tid' => (int) $row['token_id'],
+            ]);
+            $pdo->prepare('DELETE FROM password_reset_tokens WHERE user_id = :uid AND used_at IS NULL')->execute([
+                'uid' => (int) $row['user_id'],
+            ]);
+            $pdo->commit();
+        } catch (Throwable $txErr) {
+            $pdo->rollBack();
+            throw $txErr;
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int) $row['user_id'];
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        $safeUser = [
+            'id' => (int) $row['user_id'],
+            'name' => (string) $row['name'],
+            'email' => (string) $row['email'],
+            'department' => (string) ($row['department'] ?? ''),
+            'role' => (string) $row['role'],
+            'status' => (string) $row['status'],
+            'created_at' => (string) $row['created_at'],
+        ];
+
+        sfv_json([
+            'ok' => true,
+            'authenticated' => true,
+            'user' => $safeUser,
+            'csrf_token' => sfv_csrf_token(),
+            'message' => 'Dein Passwort wurde gespeichert – du bist jetzt angemeldet!',
         ]);
     }
 

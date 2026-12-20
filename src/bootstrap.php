@@ -47,6 +47,24 @@ function sfv_config(?string $key = null, mixed $default = null): mixed
 }
 
 /**
+ * Ermittelt die aktuelle Basis-URL: Auf der Vorschau-Subdomain (mit .preview_gate)
+ * wird automatisch der aktuelle Host verwendet, sonst app.base_url aus config.php.
+ */
+function sfv_base_url(): string
+{
+    if (is_file(SFV_APP_ROOT . '/.preview_gate')) {
+        $host = trim((string) ($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host !== '' && preg_match('/^[a-z0-9.-]+(:[0-9]{1,5})?$/i', $host)) {
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+            return ($isHttps ? 'https://' : 'http://') . $host;
+        }
+    }
+
+    return rtrim((string) sfv_config('app.base_url', 'https://sfv-tsv-hungen.de'), '/');
+}
+
+/**
  * Auf der Vorschau-Subdomain liegt die Marker-Datei .preview_gate im App-Root.
  * Wenn sie existiert, müssen API-Aufrufe eine gültige Vorschau-Session haben.
  */
