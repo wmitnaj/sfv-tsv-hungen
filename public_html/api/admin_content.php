@@ -769,6 +769,42 @@ try {
         sfv_json(['ok' => true]);
     }
 
+    if ($action === 'update_site_settings') {
+        $allowedThemes = ['default', 'christmas', 'carnival', 'easter', 'summer', 'halloween'];
+        $theme = (string) ($data['seasonal_theme'] ?? 'default');
+        if (!in_array($theme, $allowedThemes, true)) {
+            $theme = 'default';
+        }
+        $greeting = trim((string) ($data['seasonal_greeting'] ?? ''));
+        if (mb_strlen($greeting) > 160) {
+            $greeting = mb_substr($greeting, 0, 160);
+        }
+
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS site_settings (
+                setting_key VARCHAR(80) NOT NULL PRIMARY KEY,
+                setting_value VARCHAR(255) NOT NULL DEFAULT "",
+                updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+
+        $upsert = $pdo->prepare(
+            'INSERT INTO site_settings (setting_key, setting_value)
+             VALUES (:k, :v)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+        );
+        $upsert->execute(['k' => 'seasonal_theme', 'v' => $theme]);
+        $upsert->execute(['k' => 'seasonal_greeting', 'v' => $greeting]);
+
+        sfv_json([
+            'ok' => true,
+            'site_settings' => [
+                'seasonal_theme' => $theme,
+                'seasonal_greeting' => $greeting,
+            ],
+        ]);
+    }
+
     sfv_error('Unbekannte Admin-Aktion.', 404);
 } catch (Throwable $e) {
     error_log('[SFV API admin_content.php] ' . $e->getMessage());

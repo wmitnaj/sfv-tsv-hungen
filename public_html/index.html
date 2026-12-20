@@ -288,6 +288,40 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 .wave{animation:wave 3.5s linear infinite}.wave.w2{animation-duration:5s;animation-direction:reverse}
 @keyframes wave{to{transform:translateX(260px)}}
 
+/* Seasonal Themes (Basis: Weihnachten) */
+.hero .in{z-index:1}
+.season-snow{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:0}
+.season-snow i{position:absolute;top:-12px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 0 6px rgba(255,255,255,.55);animation:snowFall var(--sd,9s) linear var(--sdl,0s) infinite}
+@keyframes snowFall{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.95}88%{opacity:.85}100%{transform:translate3d(var(--sx,26px),620px,0);opacity:0}}
+.santa-hat{display:none}
+.season-lights{position:absolute;left:0;right:0;bottom:-5px;height:14px;display:none;justify-content:space-around;align-items:flex-start;pointer-events:none;overflow:hidden;padding:0 10px;z-index:21}
+.season-lights::before{content:"";position:absolute;left:0;right:0;top:2px;height:1.5px;background:rgba(15,23,42,.35)}
+.season-lights i{position:relative;width:7px;height:9px;margin-top:2px;border-radius:50% 50% 60% 60%;background:#fde68a;box-shadow:0 0 7px rgba(251,191,36,.85);animation:twinkle 2.4s ease-in-out var(--tl,0s) infinite}
+.season-lights i:nth-child(4n+2){background:#fbbf24;box-shadow:0 0 8px rgba(245,158,11,.9)}
+.season-lights i:nth-child(4n+3){background:#fffbeb;box-shadow:0 0 7px rgba(255,251,235,.9)}
+.season-lights i:nth-child(4n){background:#93c5fd;box-shadow:0 0 7px rgba(147,197,253,.85)}
+@keyframes twinkle{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
+html[data-season="christmas"] .season-snow{display:block}
+html[data-season="christmas"] .santa-hat{display:block}
+html[data-season="christmas"] .season-lights{display:flex}
+html[data-season="christmas"] .pill-live{border-color:rgba(251,191,36,.58);background:rgba(251,191,36,.16)}
+html[data-season="christmas"] .pill-live i{background:#fbbf24;box-shadow:0 0 0 0 rgba(251,191,36,.75)}
+html[data-season="christmas"] .board{border-top:3px solid #f59e0b}
+html[data-season="christmas"] .shop-camp-stats{border-top:3px solid #f59e0b}
+@media(prefers-reduced-motion:reduce){html[data-season="christmas"] .season-snow{display:none}}
+
+/* Admin Season Switcher */
+.season-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0 18px}
+.season-card{position:relative;display:flex;flex-direction:column;gap:5px;text-align:left;padding:16px;border-radius:16px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);font:600 14px Archivo,sans-serif;cursor:pointer;transition:border-color .18s,background .18s,transform .15s}
+.season-card:hover:not(:disabled){border-color:var(--g);transform:translateY(-1px)}
+.season-card.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 9%,transparent)}
+.season-card:disabled{opacity:.58;cursor:not-allowed}
+.season-card .s-ico{font-size:26px;line-height:1}
+.season-card .s-name{font-size:15.5px;font-weight:800;margin-top:4px}
+.season-card .s-desc{font-size:12.5px;color:var(--mut);font-weight:500;line-height:1.4}
+.season-card .s-tag{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--mut)}
+.season-card.on .s-tag{background:var(--g);color:#fff}
+
 @media(max-width:1160px){.shop,.shop-head-grid{grid-template-columns:minmax(0,1fr) 340px;gap:22px}nav a{font-size:14px;padding:8px 10px}nav a.cart{padding:8px 13px}}
 @media(max-width:1020px){.hero .in,.shop,.shop-head-grid,.auth-grid,.admin-grid,.admin-shell{grid-template-columns:minmax(0,1fr)}.basket{position:static}.news,.campaigns{grid-template-columns:repeat(2,minmax(0,1fr))}.team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .in{grid-template-columns:1fr 1fr}.admin-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.admin-nav-title{display:none}.admin-nav-btn{width:auto;flex:0 1 auto;min-height:40px;padding:7px 13px;font-size:13.5px}}
 @media(max-width:980px){.menu{display:grid}nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 20px 20px;border-bottom:1px solid var(--edge);box-shadow:0 12px 24px rgba(0,0,0,.1)}nav.open{display:flex}nav a.cart{margin:8px 0 0;justify-content:center}.split{grid-template-columns:minmax(0,1fr);gap:28px}}
@@ -300,10 +334,15 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
 
 <header><div class="hd">
   <a class="brand" href="#start">
-    <svg width="42" height="44" viewBox="0 0 42 44" aria-hidden="true">
+    <svg width="44" height="48" viewBox="0 -8 46 52" aria-hidden="true">
       <path d="M21 1l19 6v14c0 11-8.5 18-19 22C10.5 39 2 32 2 21V7z" fill="#0d4ea6"/>
       <path d="M9 26l12-9 12 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
       <rect x="15" y="25" width="12" height="9" fill="#11161d" rx="1"/>
+      <g class="santa-hat">
+        <path d="M18 3C21 -7 33 -8 41 1L36 4C30 -2 24 -2 22 4Z" fill="#dc2626" stroke="#991b1b" stroke-width=".9" stroke-linejoin="round"/>
+        <ellipse cx="27" cy="4" rx="11" ry="3.2" fill="#fff" stroke="#dfe5ee" stroke-width=".8"/>
+        <circle cx="41.5" cy="1.5" r="3" fill="#fff" stroke="#dfe5ee" stroke-width=".8"/>
+      </g>
     </svg>
     <span>SFV TSV Hungen<small>Sportförderverein des TSV 1848 Hungen</small></span>
   </a>
@@ -316,14 +355,14 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
     <a href="#intern" class="intern-link" id="navIntern"><span class="dot"></span><span id="navInternLabel">Intern</span></a>
     <a class="cart" href="#shop">Förder-Shop <b id="cc">0</b></a>
   </nav>
-</div></header>
+</div><div class="season-lights" id="seasonLights" aria-hidden="true"></div></header>
 
 <main>
 <!-- ==================== START ==================== -->
 <section class="page" id="p-start">
-  <div class="band hero"><div class="in">
+  <div class="band hero"><div class="season-snow" id="seasonSnow" aria-hidden="true"></div><div class="in">
     <div>
-      <div class="pill-live"><i></i> Aktuelle Hauptaktion · Sportförderverein TSV Hungen</div>
+      <div class="pill-live"><i></i> <span id="heroPillText">Aktuelle Hauptaktion · Sportförderverein TSV Hungen</span></div>
       <h1 id="heroTitle">Gemeinsam bauen: unser neues Vereinsheim</h1>
       <p class="lead" id="heroLead">Der Sportförderverein (SFV) sammelt für die Projekte unseres TSV 1848 Hungen. Stifte jetzt Bauteile vom Ziegel bis zur Theke, punkte für deine Abteilung und sichere dir deine Plakette an der Spenderwand.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
@@ -600,6 +639,7 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
             <button type="button" class="admin-nav-btn" data-ap="events"><span>🛠️ Arbeitseinsätze</span></button>
             <button type="button" class="admin-nav-btn" data-ap="twingle"><span>💳 twingle &amp; Spenden</span></button>
             <button type="button" class="admin-nav-btn" data-ap="contacts"><span>✉️ Kontaktanfragen</span><span class="admin-nav-badge" id="badgeContacts" style="display:none">0</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="theme"><span>🎨 Design &amp; Saison</span></button>
           </aside>
 
           <div class="admin-panels">
@@ -830,6 +870,23 @@ footer a{display:block;text-decoration:none;padding:3px 0}footer a:hover{color:#
                 <div id="contactMsgsList"><p class="note">Keine Anfragen vorhanden.</p></div>
               </div>
             </div>
+
+            <!-- Panel 7: Design & Saison -->
+            <div class="admin-panel" id="ap-theme">
+              <div class="card">
+                <h3 style="margin-bottom:6px">Erscheinungsbild &amp; Saison-Themen</h3>
+                <p class="note" style="margin:0 0 10px">Schalte hier mit einem Klick dezente saisonale Design-Akzente über eurem TSV-Blau ein oder zurück auf das neutrale Standard-Design. Klick auf eine Kachel zeigt sofort eine Vorschau – erst mit „Speichern“ wird sie für alle Besucher übernommen.</p>
+                <form id="seasonForm">
+                  <div class="season-grid" id="seasonGrid"></div>
+                  <label for="seasonGreetingInput">Eigener Saison-Gruß im Kopfbereich (optional)</label>
+                  <input id="seasonGreetingInput" type="text" maxlength="160" placeholder="z. B. Frohe Weihnachten &amp; guten Rutsch wünscht der SFV!">
+                  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                    <button type="submit" class="btn green" id="seasonSaveBtn">Design speichern &amp; live schalten →</button>
+                    <span class="note" id="seasonSaveNote" style="margin:0"></span>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -979,12 +1036,115 @@ const raised=()=>ITEMS.reduce((s,it,i)=>s+sold[i]*it[1],0)+offlineTotal;
 const houseSVG=p=>{
   const top=40,bot=222,lvl=bot-(bot-top)*Math.min(p,1);
   const shape=`<path d="M40 222V96h150V60l120-34 170 0v196z"/>`;
+  const xmas=activeSeason==='christmas'
+    ? `<g pointer-events="none">
+        <path d="M36 96h154V60l120-34h174" fill="none" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M36 96h154V60l120-34h174" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,3)"/>
+        <rect x="19" y="209" width="6" height="13" fill="#78350f"/>
+        <polygon points="22,163 6,193 38,193" fill="#15803d"/>
+        <polygon points="22,175 4,210 40,210" fill="#166534"/>
+        <circle cx="16" cy="197" r="2.2" fill="#f59e0b"/>
+        <circle cx="28" cy="202" r="2.2" fill="#ef4444"/>
+        <circle cx="23" cy="184" r="2" fill="#fde68a"/>
+        <path d="M22 155l1.6 3.5 3.8.4-2.8 2.6.8 3.7-3.4-1.9-3.4 1.9.8-3.7-2.8-2.6 3.8-.4z" fill="#f59e0b"/>
+      </g>`
+    : '';
   return `<defs><clipPath id="hc">${shape}</clipPath><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6fe2"/><stop offset="1" stop-color="#0d4ea6"/></linearGradient></defs>
   <g clip-path="url(#hc)"><rect x="0" y="0" width="520" height="250" fill="#edf2f8"/><rect x="0" y="${lvl}" width="520" height="${250-lvl}" fill="url(#fill)"/><path class="wave" d="M-260 ${lvl}q65 -8 130 0t130 0t130 0t130 0t130 0t130 0t130 0" fill="none" stroke="#93c5fd" stroke-width="2.5"/><path class="wave w2" d="M-260 ${lvl+6}q65 6 130 0t130 0t130 0t130 0t130 0t130 0t130 0" fill="none" stroke="#93c5fd" stroke-width="1.2" opacity=".5"/></g>
   <g fill="none" stroke="#0e131a" stroke-width="2.5" stroke-linejoin="round">${shape}<path d="M190 96v126M310 26v196"/></g>
   <g fill="none" stroke="#0e131a" stroke-width="1.5" opacity=".8"><rect x="62" y="122" width="48" height="44"/><rect x="124" y="122" width="48" height="44"/><path d="M210 222V120h80v102M250 120v102"/>${[330,370,410,450].map(x=>`<path d="M${x} 60v162"/>`).join('')}<path d="M310 140h170"/></g>
+  ${xmas}
   <path d="M20 222h470" stroke="#0e131a" stroke-width="3"/>
   <g font-family="Archivo" font-size="13" fill="#525d6b">${["Fundament","Rohbau","Dach","Innenausbau"].map((t,i)=>{const y=bot-(bot-top)*[.1,.4,.7,.95][i];return `<path d="M488 ${y}h12" stroke="#94a3b8"/><text x="506" y="${y+4}"${p>=[.1,.4,.7,.95][i]?' fill="#0d4ea6" font-weight="700"':''}>${t}</text>`}).join('')}</g>`;
+};
+
+/* ---- SEASONAL THEMES ---- */
+let activeSeason='default';
+let activeSeasonGreeting='';
+let selectedAdminSeason='default';
+let savedSeason='default';
+let savedSeasonGreeting='';
+
+const SEASON_THEMES=[
+  {id:'default',icon:'🔵',name:'Standard (TSV-Blau)',desc:'Neutraler, klassischer Vereinsauftritt ohne Saison-Akzente.',ready:true},
+  {id:'christmas',icon:'🎄',name:'Weihnachten',desc:'Sanfter Schneefall im Hero, Wappen-Mütze, Lichterkette, Winter-Vereinsheim & Festtagsgruß.',ready:true},
+  {id:'carnival',icon:'🎭',name:'Karneval',desc:'Dezente Konfetti-Akzente & närrischer Gruß zur 5. Jahreszeit.',ready:false},
+  {id:'easter',icon:'🐣',name:'Ostern',desc:'Frühlingshafte Akzente & Ostergrüße auf der Startseite.',ready:false},
+  {id:'summer',icon:'☀️',name:'Sommerferien',desc:'Sonnige Sommer-Details für Ferien- & Festzeit.',ready:false},
+  {id:'halloween',icon:'🎃',name:'Halloween',desc:'Dezente Herbst- & Kürbis-Akzente rund um Ende Oktober.',ready:false}
+];
+
+function ensureSeasonDecor(){
+  const snow=$('seasonSnow');
+  if(snow && !snow.childElementCount){
+    let html='';
+    for(let i=0;i<26;i++){
+      const left=((i*37)%100);
+      const size=3+(i%4);
+      const dur=7.5+(i%6)*1.4;
+      const delay=-((i*1.3)%11);
+      const drift=(i%2===0?1:-1)*(16+(i%3)*12);
+      html+=`<i style="left:${left}%;width:${size}px;height:${size}px;--sd:${dur.toFixed(1)}s;--sdl:${delay.toFixed(1)}s;--sx:${drift}px"></i>`;
+    }
+    snow.innerHTML=html;
+  }
+  const lights=$('seasonLights');
+  if(lights && !lights.childElementCount){
+    let html='';
+    for(let i=0;i<28;i++){
+      const delay=((i*0.37)%2.4).toFixed(2);
+      html+=`<i style="--tl:${delay}s"></i>`;
+    }
+    lights.innerHTML=html;
+  }
+}
+
+function applySeasonTheme(theme,greeting){
+  const allowed=new Set(['default','christmas']);
+  const next=allowed.has(theme)?theme:'default';
+  activeSeason=next;
+  activeSeasonGreeting=String(greeting||'').trim();
+  if(next==='default'){
+    document.documentElement.removeAttribute('data-season');
+  }else{
+    ensureSeasonDecor();
+    document.documentElement.dataset.season=next;
+  }
+  const pill=$('heroPillText');
+  if(pill){
+    if(next==='christmas'){
+      pill.textContent=activeSeasonGreeting||'🎄 Frohe Weihnachten & guten Rutsch · Sportförderverein TSV Hungen';
+    }else{
+      pill.textContent=activeSeasonGreeting||'Aktuelle Hauptaktion · Sportförderverein TSV Hungen';
+    }
+  }
+  if(typeof renderBoard==='function')renderBoard();
+}
+
+function renderAdminTheme(){
+  const grid=$('seasonGrid');
+  if(!grid)return;
+  grid.innerHTML=SEASON_THEMES.map(t=>{
+    const isOn=selectedAdminSeason===t.id;
+    const tag=isOn?'Aktiv':(t.ready?'Verfügbar':'Demnächst');
+    return `<button type="button" class="season-card${isOn?' on':''}" ${t.ready?'':'disabled'} onclick="selectSeasonCard('${t.id}')">
+      <span class="s-tag">${tag}</span>
+      <span class="s-ico">${t.icon}</span>
+      <span class="s-name">${esc(t.name)}</span>
+      <span class="s-desc">${esc(t.desc)}</span>
+    </button>`;
+  }).join('');
+  const note=$('seasonSaveNote');
+  if(note){
+    const dirty=(selectedAdminSeason!==savedSeason)||(String($('seasonGreetingInput').value||'').trim()!==savedSeasonGreeting);
+    note.textContent=dirty?'Vorschau aktiv – noch nicht für alle Besucher gespeichert.':'';
+  }
+}
+
+window.selectSeasonCard=id=>{
+  selectedAdminSeason=id;
+  applySeasonTheme(id,$('seasonGreetingInput').value||'');
+  renderAdminTheme();
 };
 
 /* ---- RENDERERS ---- */
@@ -1337,6 +1497,7 @@ function updateAuthUI(){
         renderAdminCampaigns();
         renderAdminItems();
         renderAdminNews();
+        renderAdminTheme();
       }
     } else {
       renderShifts();
@@ -2550,18 +2711,57 @@ async function loadLiveData(){
         :'<b>● Live aus MySQL-Datenbank</b> · twingle.de bereit';
     }
 
+    if(data.site_settings && typeof data.site_settings==='object'){
+      savedSeason=data.site_settings.seasonal_theme||'default';
+      savedSeasonGreeting=data.site_settings.seasonal_greeting||'';
+      selectedAdminSeason=savedSeason;
+      const gi=$('seasonGreetingInput');
+      if(gi && document.activeElement!==gi)gi.value=savedSeasonGreeting;
+      applySeasonTheme(savedSeason,savedSeasonGreeting);
+    }
+
     syncShopHeader();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();
     if(currentUser && currentUser.role==='admin'){
       renderAdminCampaigns();
       renderAdminItems();
       renderAdminNews();
+      renderAdminTheme();
     }
   }catch(_e){
     // Fallback: Built-in Demo-Daten bleiben aktiv (z. B. GitHub Pages / file://)
   }
 }
 
-syncShopHeader();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();initAuth();
+$('seasonGreetingInput').addEventListener('input',()=>{
+  applySeasonTheme(selectedAdminSeason,$('seasonGreetingInput').value||'');
+  renderAdminTheme();
+});
+
+$('seasonForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!authBackendActive){toast('Demo-Modus: Vorschau aktiv (im Live-Backend dauerhaft gespeichert).');return;}
+  const btn=$('seasonSaveBtn');
+  btn.disabled=true;
+  try{
+    const greeting=($('seasonGreetingInput').value||'').trim();
+    const res=await fetch('./api/admin_content.php?action=update_site_settings',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({seasonal_theme:selectedAdminSeason,seasonal_greeting:greeting})
+    });
+    const data=await res.json();
+    if(!res.ok){toast(data.error||'Speichern fehlgeschlagen.');return;}
+    savedSeason=data.site_settings.seasonal_theme||'default';
+    savedSeasonGreeting=data.site_settings.seasonal_greeting||'';
+    selectedAdminSeason=savedSeason;
+    applySeasonTheme(savedSeason,savedSeasonGreeting);
+    renderAdminTheme();
+    toast('Design für alle Besucher gespeichert!');
+  }catch(_e){toast('Verbindungsfehler.');}
+  finally{btn.disabled=false;}
+});
+
+syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();route();loadLiveData();initAuth();
 </script>
 </body>
 </html>

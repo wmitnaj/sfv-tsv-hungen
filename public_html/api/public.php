@@ -273,9 +273,30 @@ try {
         ];
     }
 
+    // Öffentliche Seiteneinstellungen (z. B. Saison-Theme)
+    $siteSettings = [
+        'seasonal_theme' => 'default',
+        'seasonal_greeting' => '',
+    ];
+    try {
+        $stStmt = $pdo->query(
+            'SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ("seasonal_theme", "seasonal_greeting")'
+        );
+        foreach ($stStmt->fetchAll() as $sr) {
+            $k = (string) $sr['setting_key'];
+            $v = (string) $sr['setting_value'];
+            if (array_key_exists($k, $siteSettings)) {
+                $siteSettings[$k] = $v;
+            }
+        }
+    } catch (Throwable $_ignore) {
+        // Tabelle site_settings wird erst beim ersten Speichern im Admin-Bereich angelegt
+    }
+
     sfv_json([
         'source' => 'mysql',
         'generated_at' => date(DATE_ATOM),
+        'site_settings' => $siteSettings,
         'featured_campaign' => $featured,
         'campaigns' => $campaigns,
         'items' => $items,
