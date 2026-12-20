@@ -73,6 +73,149 @@ function sfv_hash_password(string $password): string
     return password_hash($password, $algo);
 }
 
+function sfv_role_label(string $role): string
+{
+    return match ($role) {
+        'admin' => 'Vorstand / Admin',
+        'guest' => 'Gast / Helfer',
+        default => 'SFV-Mitglied',
+    };
+}
+
+/**
+ * Stellt sicher, dass users.role die Rolle 'guest' enthält und site_settings.setting_value TEXT ist.
+ */
+function sfv_ensure_roles_schema(PDO $pdo): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+
+    $col = $pdo->query("SHOW COLUMNS FROM users LIKE 'role'")->fetch();
+    if ($col && !str_contains(strtolower((string) ($col['Type'] ?? '')), "'guest'")) {
+        $pdo->exec("ALTER TABLE users MODIFY COLUMN role ENUM('guest', 'member', 'admin') NOT NULL DEFAULT 'member'");
+    }
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS site_settings (
+            setting_key VARCHAR(80) NOT NULL PRIMARY KEY,
+            setting_value TEXT NOT NULL,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+    );
+
+    $valCol = $pdo->query("SHOW COLUMNS FROM site_settings LIKE 'setting_value'")->fetch();
+    if ($valCol && stripos((string) ($valCol['Type'] ?? ''), 'varchar') !== false) {
+        $pdo->exec('ALTER TABLE site_settings MODIFY COLUMN setting_value TEXT NOT NULL');
+    }
+
+    $checked = true;
+}
+
+function sfv_default_role_permissions(): array
+{
+    return [
+        'guest' => [
+            'view_shifts' => true,
+            'join_shifts' => true,
+            'view_shift_helpers' => false,
+            'view_donors' => false,
+            'export_donors_csv' => false,
+        ],
+        'member' => [
+            'view_shifts' => true,
+            'join_shifts' => true,
+            'view_shift_helpers' => true,
+            'view_donors' => true,
+            'export_donors_csv' => true,
+        ],
+        'admin' => [
+            'view_shifts' => true,
+            'join_shifts' => true,
+            'view_shift_helpers' => true,
+            'view_donors' => true,
+            'export_donors_csv' => true,
+        ],
+    ];
+}
+
+function sfv_normalize_role_permissions(array $raw): array
+{
+    $defaults = sfv_default_role_permissions();
+    $keys = ['view_shifts', 'join_shifts', 'view_shift_helpers', 'view_donors', 'export_donors_csv'];
+    $out = $defaults;
+
+    foreach (['guest', 'member'] as $role) {
+        if (isset($raw[$role]) && is_array($raw[$role])) {
+            foreach ($keys as $k) {
+                if (array_key_exists($k, $raw[$role])) {
+                    $out[$role][$k] = filter_var($raw[$role][$k], FILTER_VALIDATE_BOOLEAN);
+                }
+            }
+        }
+        if (!$out[$role]['view_shifts']) {
+            $out[$role]['join_shifts'] = false;
+            $out[$role]['view_shift_helpers'] = false;
+        }
+        if (!$out[$role]['view_donors']) {
+            $out[$role]['export_donors_csv'] = false;
+        }
+    }
+
+    $out['admin'] = array_fill_keys($keys, true);
+    return $out;
+}
+
+function sfv_get_role_permissions(?PDO $pdo = null): array
+{
+    try {
+        $conn = $pdo ?? sfv_db();
+        $stmt = $conn->prepare('SELECT setting_value FROM site_settings WHERE setting_key = "role_permissions" LIMIT 1');
+        $stmt->execute();
+        $val = $stmt->fetchColumn();
+        if (is_string($val) && $val !== '') {
+            $decoded = json_decode($val, true);
+            if (is_array($decoded)) {
+                return sfv_normalize_role_permissions($decoded);
+            }
+        }
+    } catch (Throwable $_e) {
+        // Fallback auf Standardwerte, falls Tabelle/Zeile noch fehlt
+    }
+
+    return sfv_default_role_permissions();
+}
+
+function sfv_save_role_permissions(PDO $pdo, array $input): array
+{
+    sfv_ensure_roles_schema($pdo);
+    $normalized = sfv_normalize_role_permissions($input);
+    $json = json_encode($normalized, JSON_UNESCAPED_UNICODE);
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO site_settings (setting_key, setting_value)
+         VALUES ("role_permissions", :v)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+    );
+    $stmt->execute(['v' => $json]);
+
+    return $normalized;
+}
+
+function sfv_user_permissions(array $user, ?PDO $pdo = null): array
+{
+    $role = (string) ($user['role'] ?? 'guest');
+    $all = sfv_get_role_permissions($pdo);
+    return $all[$role] ?? sfv_default_role_permissions()['guest'];
+}
+
+function sfv_user_can(array $user, string $perm, ?PDO $pdo = null): bool
+{
+    $perms = sfv_user_permissions($user, $pdo);
+    return !empty($perms[$perm]);
+}
+
 function sfv_current_user(): ?array
 {
     $uid = (int) ($_SESSION['user_id'] ?? 0);
@@ -80,7 +223,8 @@ function sfv_current_user(): ?array
         return null;
     }
 
-    $stmt = sfv_db()->prepare(
+    $pdo = sfv_db();
+    $stmt = $pdo->prepare(
         'SELECT id, name, email, department, role, status, created_at
          FROM users
          WHERE id = :id
@@ -94,7 +238,7 @@ function sfv_current_user(): ?array
         return null;
     }
 
-    return [
+    $safe = [
         'id' => (int) $user['id'],
         'name' => (string) $user['name'],
         'email' => (string) $user['email'],
@@ -103,6 +247,8 @@ function sfv_current_user(): ?array
         'status' => (string) $user['status'],
         'created_at' => (string) $user['created_at'],
     ];
+    $safe['permissions'] = sfv_user_permissions($safe, $pdo);
+    return $safe;
 }
 
 function sfv_require_auth(): array
@@ -216,7 +362,7 @@ function sfv_send_password_link_mail(string $to, string $name, string $role, str
 
     $base = sfv_base_url();
     $link = sfv_build_password_link($rawToken);
-    $roleLabel = $role === 'admin' ? 'Vorstand / Admin' : 'SFV-Mitglied';
+    $roleLabel = sfv_role_label($role);
 
     if ($purpose === 'invite') {
         $subject = 'Einladung zum internen Bereich – SFV TSV 1848 Hungen e.V.';

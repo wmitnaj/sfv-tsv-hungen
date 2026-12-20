@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(190) NOT NULL UNIQUE,
   department VARCHAR(120) DEFAULT NULL,
   password_hash VARCHAR(255) NOT NULL,
-  role ENUM('member', 'admin') NOT NULL DEFAULT 'member',
+  role ENUM('guest', 'member', 'admin') NOT NULL DEFAULT 'member',
   status ENUM('pending', 'active', 'blocked') NOT NULL DEFAULT 'pending',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS donation_intents (
 
 CREATE TABLE IF NOT EXISTS site_settings (
   setting_key VARCHAR(80) NOT NULL PRIMARY KEY,
-  setting_value VARCHAR(255) NOT NULL DEFAULT '',
+  setting_value TEXT NOT NULL,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

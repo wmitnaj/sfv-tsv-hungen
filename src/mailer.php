@@ -29,6 +29,10 @@ function sfv_send_mail(string $to, string $subject, string $body, ?string $reply
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
         return false;
     }
+    // RFC 2606 reservierte Test-Domain: niemals echte SMTP-Mails / Bounces erzeugen
+    if (str_ends_with(strtolower($to), '.invalid')) {
+        return false;
+    }
 
     $ctx = stream_context_create([
         'ssl' => [

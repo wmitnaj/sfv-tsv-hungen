@@ -617,10 +617,15 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
 
       <form class="card" id="regForm">
         <h3 style="font-size:26px">Neu registrieren</h3>
-        <p class="note" style="margin-top:4px">Nach der Registrierung prüft der Vorstand deinen Zugang und schaltet dich frei (DSGVO-Schutz).</p>
+        <p class="note" style="margin-top:4px">Nur für Mitglieder &amp; Helfer (zum Spenden ist kein Konto nötig). Nach der Registrierung prüft der Vorstand deinen Zugang (DSGVO-Schutz).</p>
         <label for="rName">Vor- und Nachname</label><input id="rName" type="text" autocomplete="name" placeholder="z. B. Thomas Jung" required>
         <label for="rEmail">E-Mail</label><input id="rEmail" type="email" autocomplete="email" placeholder="thomas@beispiel.de" required>
-        <label for="rDept">Abteilung / Bezug zum TSV</label><input id="rDept" type="text" placeholder="z. B. Handball / Fördermitglied">
+        <label for="rDept">Abteilung / Bezug zum TSV</label><input id="rDept" type="text" placeholder="z. B. Handball / Fördermitglied / Eltern">
+        <label for="rRole">Zugangsart</label>
+        <select id="rRole">
+          <option value="member">SFV-Mitglied / TSV-Mitglied</option>
+          <option value="guest">Gast / Helfer (kein Mitglied)</option>
+        </select>
         <label for="rPass">Passwort (mind. 8 Zeichen)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
         <div style="margin-top:18px"><button class="btn soft" id="regBtn" style="width:100%">Zugang anfragen</button></div>
         <p class="note" id="regOut" style="font-weight:600"></p>
@@ -658,10 +663,11 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
       </div>
 
       <div class="tabs" id="internTabs">
-        <button type="button" class="tab on" data-t="shifts">🛠️ Arbeitseinsätze planen</button>
-        <button type="button" class="tab" data-t="donors">📋 Interne Spenderliste</button>
+        <button type="button" class="tab on" data-t="shifts" id="shiftsTabBtn">🛠️ Arbeitseinsätze planen</button>
+        <button type="button" class="tab" data-t="donors" id="donorsTabBtn">📋 Interne Spenderliste</button>
         <button type="button" class="tab" data-t="admin" id="adminTabBtn" style="display:none">⚙️ Vorstand / Admin</button>
       </div>
+      <div class="card" id="noPermNotice" style="display:none"><p class="note" style="margin:0">Für deine Rolle sind aktuell keine internen Bereiche freigeschaltet. Bitte wende dich bei Bedarf an den Vorstand.</p></div>
 
       <!-- Tab 1: Arbeitseinsätze -->
       <div id="tab-shifts"></div>
@@ -670,7 +676,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
       <div id="tab-donors" style="display:none">
         <div class="filter-row">
           <input id="donorSearch" type="text" placeholder="Nach Name, Abteilung oder Bauteil suchen..." style="max-width:340px">
-          <button type="button" class="btn sm green" onclick="exportCSV()">CSV-Liste exportieren</button>
+          <button type="button" class="btn sm green" id="exportCsvBtn" onclick="exportCSV()">CSV-Liste exportieren</button>
         </div>
         <div class="tblwrap">
           <table>
@@ -686,6 +692,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
           <aside class="admin-nav" id="adminSubNav" aria-label="Vorstands-Menü">
             <div class="admin-nav-title">Vorstand / Admin</div>
             <button type="button" class="admin-nav-btn on" data-ap="users"><span>👥 Mitglieder</span><span class="admin-nav-badge" id="badgePending" style="display:none">0</span></button>
+            <button type="button" class="admin-nav-btn" data-ap="roles"><span>🔐 Rollen &amp; Rechte</span></button>
             <button type="button" class="admin-nav-btn" data-ap="campaigns"><span>🎯 Förderaktionen</span></button>
             <button type="button" class="admin-nav-btn" data-ap="news"><span>📰 News verwalten</span></button>
             <button type="button" class="admin-nav-btn" data-ap="events"><span>🛠️ Arbeitseinsätze</span></button>
@@ -722,7 +729,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                       <div><label for="cuDept">Abteilung / Funktion</label><input id="cuDept" type="text" placeholder="z. B. Vorstand / Handball"></div>
                       <div>
                         <label for="cuRole">Rolle</label>
-                        <select id="cuRole"><option value="member">SFV-Mitglied</option><option value="admin">Vorstand / Admin</option></select>
+                        <select id="cuRole"><option value="member">SFV-Mitglied</option><option value="guest">Gast / Helfer</option><option value="admin">Vorstand / Admin</option></select>
                       </div>
                       <div id="cuPassWrap" style="display:none">
                         <label for="cuPass">Start-Passwort (mind. 8 Zeichen)</label>
@@ -738,6 +745,48 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
                   </form>
                   <div id="cuFallbackBox" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:#fffbeb;border:1px solid #fde68a"></div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Panel 1b: Rollen & Rechte -->
+            <div class="admin-panel" id="ap-roles">
+              <div class="card">
+                <h3 style="margin-bottom:6px">Rollen &amp; Berechtigungen verwalten</h3>
+                <p class="note" style="margin:0 0 16px">Hier legst du genau fest, was <b>Gast / Helfer</b> und <b>SFV-Mitglieder</b> im internen Bereich sehen und tun dürfen. Alle Einschränkungen werden auch direkt im Backend (API) durchgesetzt.</p>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+                  <div style="border:1px solid var(--edge);border-radius:16px;padding:18px;background:#f8fafc">
+                    <h4 style="margin:0 0 4px;font-size:17px">👤 Gast / Helfer</h4>
+                    <p class="note" style="margin:0 0 12px">Für Nicht-Mitglieder, Eltern oder Unterstützer, die gezielt mithelfen.</p>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-guest-view_shifts" data-role="guest" data-perm="view_shifts" onchange="syncPermDeps('guest')" style="width:auto;margin:2px 0 0"> Arbeitseinsätze ansehen</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-join_shifts" data-role="guest" data-perm="join_shifts" style="width:auto;margin:2px 0 0"> Für Schichten eintragen &amp; austragen</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-view_shift_helpers" data-role="guest" data-perm="view_shift_helpers" style="width:auto;margin:2px 0 0"> Namen anderer Helfer sehen</label>
+                    <div style="border-top:1px solid var(--edge);margin:12px 0"></div>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-guest-view_donors" data-role="guest" data-perm="view_donors" onchange="syncPermDeps('guest')" style="width:auto;margin:2px 0 0"> Interne Spenderliste sehen (DSGVO!)</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-guest-export_donors_csv" data-role="guest" data-perm="export_donors_csv" style="width:auto;margin:2px 0 0"> Spenderliste als CSV exportieren</label>
+                  </div>
+
+                  <div style="border:1px solid var(--edge);border-radius:16px;padding:18px;background:#f8fafc">
+                    <h4 style="margin:0 0 4px;font-size:17px">🏅 SFV-Mitglied</h4>
+                    <p class="note" style="margin:0 0 12px">Reguläre Mitglieder des Sportfördervereins.</p>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-member-view_shifts" data-role="member" data-perm="view_shifts" onchange="syncPermDeps('member')" style="width:auto;margin:2px 0 0"> Arbeitseinsätze ansehen</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-member-join_shifts" data-role="member" data-perm="join_shifts" style="width:auto;margin:2px 0 0"> Für Schichten eintragen &amp; austragen</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-member-view_shift_helpers" data-role="member" data-perm="view_shift_helpers" style="width:auto;margin:2px 0 0"> Namen anderer Helfer sehen</label>
+                    <div style="border-top:1px solid var(--edge);margin:12px 0"></div>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-weight:600;cursor:pointer;font-size:14px"><input type="checkbox" id="perm-member-view_donors" data-role="member" data-perm="view_donors" onchange="syncPermDeps('member')" style="width:auto;margin:2px 0 0"> Interne Spenderliste sehen</label>
+                    <label style="display:flex;align-items:flex-start;gap:8px;margin:8px 0 8px 20px;font-weight:500;cursor:pointer;font-size:13.5px"><input type="checkbox" id="perm-member-export_donors_csv" data-role="member" data-perm="export_donors_csv" style="width:auto;margin:2px 0 0"> Spenderliste als CSV exportieren</label>
+                  </div>
+                </div>
+
+                <div style="margin-top:16px;padding:12px 14px;border-radius:12px;background:#e8f1fc;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13.5px">
+                  <strong>⚙️ Vorstand / Admin:</strong> Vorstandsmitglieder haben immer vollen Zugriff auf alle internen Bereiche und Verwaltungseinstellungen (nicht einschränkbar).
+                </div>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+                  <button type="button" class="btn green" id="saveRolesBtn" onclick="saveRolePermissions()">Rechte speichern</button>
+                  <button type="button" class="btn sm soft" onclick="resetRolePermissionDefaults()">Standardwerte laden</button>
+                </div>
+                <p class="note" id="rolesOut" style="font-weight:600;margin-top:10px"></p>
               </div>
             </div>
 
@@ -1085,6 +1134,19 @@ let authBackendActive=false;
 let mailConfigured=false;
 let activeResetToken='';
 let authInitPromise=null;
+let rolePermissionsState=null;
+const DEFAULT_ROLE_PERMS={
+  guest:{view_shifts:true,join_shifts:true,view_shift_helpers:false,view_donors:false,export_donors_csv:false},
+  member:{view_shifts:true,join_shifts:true,view_shift_helpers:true,view_donors:true,export_donors_csv:true},
+  admin:{view_shifts:true,join_shifts:true,view_shift_helpers:true,view_donors:true,export_donors_csv:true}
+};
+const roleLabel=r=>r==='admin'?'Vorstand / Admin':r==='guest'?'Gast / Helfer':'SFV-Mitglied';
+const userCan=perm=>{
+  if(!currentUser)return false;
+  if(currentUser.role==='admin')return true;
+  if(authBackendActive&&currentUser.permissions)return !!currentUser.permissions[perm];
+  return !!((DEFAULT_ROLE_PERMS[currentUser.role]||DEFAULT_ROLE_PERMS.guest)[perm]);
+};
 let csrfToken='';
 let adminUsersCache=[];
 
@@ -1724,12 +1786,28 @@ function updateAuthUI(){
   if(db)db.style.display=authBackendActive?'none':'block';
   if(logged){
     $('loggedUser').textContent=`Angemeldet als: ${currentUser.name}`;
-    $('loggedRole').textContent=currentUser.role==='admin'?'[Vorstand / Admin]':'[SFV-Mitglied]';
-    $('adminTabBtn').style.display=currentUser.role==='admin'?'inline-flex':'none';
+    $('loggedRole').textContent=`[${roleLabel(currentUser.role)}]`;
+    const isAdmin=currentUser.role==='admin';
+    const canShifts=userCan('view_shifts');
+    const canDonors=userCan('view_donors');
+    const canCsv=canDonors&&userCan('export_donors_csv');
+    if($('shiftsTabBtn'))$('shiftsTabBtn').style.display=canShifts?'inline-flex':'none';
+    if($('donorsTabBtn'))$('donorsTabBtn').style.display=canDonors?'inline-flex':'none';
+    $('adminTabBtn').style.display=isAdmin?'inline-flex':'none';
+    if($('exportCsvBtn'))$('exportCsvBtn').style.display=canCsv?'inline-flex':'none';
+
+    const firstTab=canShifts?'shifts':canDonors?'donors':isAdmin?'admin':'';
+    if($('noPermNotice'))$('noPermNotice').style.display=firstTab?'none':'block';
+    if(firstTab){
+      openInternTab(firstTab);
+    } else {
+      ['shifts','donors','admin'].forEach(k=>{if($('tab-'+k))$('tab-'+k).style.display='none';});
+    }
+
     if(authBackendActive){
-      loadInternalShifts();
-      loadInternalDonors();
-      if(currentUser.role==='admin'){
+      if(canShifts)loadInternalShifts();
+      if(canDonors)loadInternalDonors();
+      if(isAdmin){
         loadAdminUsers();
         loadContactMessages();
         renderAdminCampaigns();
@@ -1738,10 +1816,11 @@ function updateAuthUI(){
         renderAdminTheme();
       }
     } else {
-      renderShifts();
-      renderInternalDonors();
+      if(canShifts)renderShifts();
+      if(canDonors)renderInternalDonors();
       renderPending();
       renderAllUsers();
+      renderRolePermissions();
     }
   }
 }
@@ -1771,10 +1850,75 @@ async function loadAdminUsers(){
     const data=await res.json();
     PENDING_USERS=Array.isArray(data.pending)?data.pending:[];
     adminUsersCache=Array.isArray(data.users)?data.users:[];
+    if(data.role_permissions)rolePermissionsState=data.role_permissions;
     renderPending();
     renderAllUsers();
+    renderRolePermissions();
   }catch(_e){}
 }
+
+window.syncPermDeps=role=>{
+  const vs=$(`perm-${role}-view_shifts`),js=$(`perm-${role}-join_shifts`),vh=$(`perm-${role}-view_shift_helpers`);
+  if(vs&&js&&vh){
+    const on=vs.checked;
+    js.disabled=!on;vh.disabled=!on;
+    if(!on){js.checked=false;vh.checked=false;}
+  }
+  const vd=$(`perm-${role}-view_donors`),ec=$(`perm-${role}-export_donors_csv`);
+  if(vd&&ec){
+    const on=vd.checked;
+    ec.disabled=!on;
+    if(!on)ec.checked=false;
+  }
+};
+
+function renderRolePermissions(){
+  const src=rolePermissionsState||DEFAULT_ROLE_PERMS;
+  ['guest','member'].forEach(role=>{
+    const rp=src[role]||DEFAULT_ROLE_PERMS[role];
+    ['view_shifts','join_shifts','view_shift_helpers','view_donors','export_donors_csv'].forEach(k=>{
+      const el=$(`perm-${role}-${k}`);
+      if(el)el.checked=!!rp[k];
+    });
+    syncPermDeps(role);
+  });
+}
+
+window.resetRolePermissionDefaults=()=>{
+  rolePermissionsState=JSON.parse(JSON.stringify(DEFAULT_ROLE_PERMS));
+  renderRolePermissions();
+  if($('rolesOut')){$('rolesOut').style.color='var(--mut)';$('rolesOut').textContent='Standardwerte geladen – klicke auf „Rechte speichern“, um sie zu übernehmen.';}
+};
+
+window.saveRolePermissions=async()=>{
+  if(!authBackendActive){toast('Nur im Live-Backend verfügbar.');return;}
+  const out=$('rolesOut'),btn=$('saveRolesBtn');
+  if(btn)btn.disabled=true;
+  if(out)out.textContent='';
+  const perms={};
+  ['guest','member'].forEach(role=>{
+    perms[role]={};
+    ['view_shifts','join_shifts','view_shift_helpers','view_donors','export_donors_csv'].forEach(k=>{
+      const el=$(`perm-${role}-${k}`);
+      perms[role][k]=el?!!el.checked:false;
+    });
+  });
+  try{
+    const res=await fetch('./api/admin_users.php',{
+      method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':csrfToken},
+      body:JSON.stringify({action:'update_role_permissions',permissions:perms})
+    });
+    const data=await res.json();
+    if(!res.ok){if(out){out.style.color='#991b1b';out.textContent=data.error||'Rechte konnten nicht gespeichert werden.';}return;}
+    rolePermissionsState=data.role_permissions||perms;
+    renderRolePermissions();
+    if(out){out.style.color='var(--g)';out.textContent='Rollenrechte wurden gespeichert und sind sofort aktiv.';}
+    toast('Rollenrechte gespeichert!');
+  }catch(_e){
+    if(out){out.style.color='#991b1b';out.textContent='Verbindungsfehler.';}
+  }finally{if(btn)btn.disabled=false;}
+};
 
 async function adminUserAction(payload,okMsg){
   try{
@@ -1818,20 +1962,23 @@ function renderAllUsers(){
       actions.push(`<button type="button" class="btn sm green" onclick="adminToggleBlock(${u.id},'unblock')">Aktivieren</button>`);
     }
     if(u.status==='active' && !isSelf){
-      const nextRole=u.role==='admin'?'member':'admin';
-      const lbl=u.role==='admin'?'→ Mitglied':'→ Admin';
-      actions.push(`<button type="button" class="btn sm soft" onclick="adminSetRole(${u.id},'${nextRole}')">${lbl}</button>`);
+      actions.push(`<select aria-label="Rolle ändern" onchange="adminSetRole(${u.id},this.value)" style="min-height:36px;padding:4px 8px;border-radius:10px;border:1px solid var(--edge);font:600 12.5px Archivo,sans-serif;background:#fff;width:auto">
+        <option value="guest"${u.role==='guest'?' selected':''}>Gast / Helfer</option>
+        <option value="member"${u.role==='member'?' selected':''}>SFV-Mitglied</option>
+        <option value="admin"${u.role==='admin'?' selected':''}>Admin</option>
+      </select>`);
       actions.push(`<button type="button" class="btn sm soft" onclick="adminResendInvite(${u.id})">✉️ Link senden</button>`);
     }
     if(!isSelf){
       actions.push(`<button type="button" class="btn sm soft" onclick="adminDeleteUser(${u.id})">Löschen</button>`);
     }
-    return `<tr><td><b>${esc(u.name)}</b>${isSelf?' <span class="note" style="margin:0">(Du)</span>':''}</td><td>${esc(u.email)}</td><td>${esc(u.department||'—')}</td><td>${u.role==='admin'?'<b>Admin</b>':'Mitglied'}</td><td><span class="badge-vis ${sc}">${sl}</span></td><td style="display:flex;gap:6px;flex-wrap:wrap">${actions.join('')}</td></tr>`;
+    const rBadge=u.role==='admin'?'<b>Admin</b>':u.role==='guest'?'Gast':'Mitglied';
+    return `<tr><td><b>${esc(u.name)}</b>${isSelf?' <span class="note" style="margin:0">(Du)</span>':''}</td><td>${esc(u.email)}</td><td>${esc(u.department||'—')}</td><td>${rBadge}</td><td><span class="badge-vis ${sc}">${sl}</span></td><td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${actions.join('')}</td></tr>`;
   }).join(''):'<tr><td colspan="6" class="note">Keine Benutzer vorhanden.</td></tr>';
 }
 
 window.adminToggleBlock=(id,act)=>adminUserAction({action:act,user_id:id},act==='block'?'Zugang gesperrt.':'Zugang wieder aktiviert.');
-window.adminSetRole=(id,role)=>adminUserAction({action:'set_role',user_id:id,role},role==='admin'?'Als Admin berechtigt.':'Auf Mitglied zurückgestuft.');
+window.adminSetRole=(id,role)=>adminUserAction({action:'set_role',user_id:id,role},`Rolle geändert: ${roleLabel(role)}.`);
 window.adminResendInvite=async id=>{
   const u=adminUsersCache.find(x=>Number(x.id)===Number(id));
   if(!u)return;
@@ -1972,6 +2119,8 @@ window.addShiftInline=async(e,evId)=>{
 function renderShifts(){
   if(!currentUser)return;
   const isAdmin=currentUser.role==='admin';
+  const canJoin=userCan('join_shifts');
+  const canSeeHelpers=userCan('view_shift_helpers');
   const sourceEvents=internalEventsLive!==null?internalEventsLive:EVENTS;
   if(!sourceEvents.length){
     $('tab-shifts').innerHTML='<div class="card"><p class="note">Aktuell sind keine Arbeitseinsätze geplant.</p></div>';
@@ -1993,26 +2142,34 @@ function renderShifts(){
         ${(ev.shifts||[]).map(sh=>{
           const isLive=internalEventsLive!==null;
           const helpers=sh.helpers||[];
+          const count=typeof sh.helpers_count==='number'?sh.helpers_count:helpers.length;
           const needed=isLive?sh.slots_needed:sh.needed;
           const timeLbl=isLive?sh.time_range:sh.time;
           const joined=isLive?!!sh.joined:helpers.includes(currentUser.name);
-          const full=helpers.length>=needed;
+          const full=count>=needed;
+          const hideNames=!!sh.helpers_hidden||!canSeeHelpers;
+          const helpersHtml=hideNames
+            ? (joined
+                ? `<span class="helper-chip me">Du (eingetragen)</span><span class="note" style="margin:0">${count} / ${needed} belegt</span>`
+                : `<span class="note" style="margin:0">${count} von ${needed} Plätzen belegt</span>`)
+            : (helpers.length?helpers.map(h=>{
+                const hName=typeof h==='string'?h:h.name;
+                const isMe=typeof h==='string'?(h===currentUser.name):(Number(h.user_id)===Number(currentUser.id));
+                return `<span class="helper-chip ${isMe?'me':''}">${esc(hName)}</span>`;
+              }).join(''):'<span class="note" style="margin:0">Noch keine Helfer eingetragen</span>');
+          const actionHtml=canJoin
+            ? (joined
+                ? `<button type="button" class="btn sm soft" style="width:100%" onclick="toggleShift('${ev.id}','${sh.id}')">Austragen</button>`
+                : `<button type="button" class="btn sm green" style="width:100%" ${full?'disabled':''} onclick="toggleShift('${ev.id}','${sh.id}')">${full?'Schicht voll':'Für Schicht eintragen'}</button>`)
+            : `<span class="note" style="margin:0;display:block;text-align:center">Nur Leseansicht</span>`;
           return `<div class="shift">
-            <div class="shift-top"><strong>${esc(sh.title)}</strong><span class="shift-slots ${full?'full':''}">${helpers.length} / ${needed} Helfer</span></div>
+            <div class="shift-top"><strong>${esc(sh.title)}</strong><span class="shift-slots ${full?'full':''}">${count} / ${needed} Helfer</span></div>
             <div style="font-size:13px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:8px">
               <span>🕒 ${esc(timeLbl)}</span>
               ${(isAdmin&&authBackendActive)?`<button type="button" class="btn sm soft" style="min-height:28px;padding:0 10px;font-size:12px" onclick="deleteShift(${sh.id})">Löschen</button>`:''}
             </div>
-            <div class="helpers">${helpers.length?helpers.map(h=>{
-              const hName=typeof h==='string'?h:h.name;
-              const isMe=typeof h==='string'?(h===currentUser.name):(Number(h.user_id)===Number(currentUser.id));
-              return `<span class="helper-chip ${isMe?'me':''}">${esc(hName)}</span>`;
-            }).join(''):'<span class="note" style="margin:0">Noch keine Helfer eingetragen</span>'}</div>
-            <div style="margin-top:auto">
-              ${joined
-                ? `<button type="button" class="btn sm soft" style="width:100%" onclick="toggleShift('${ev.id}','${sh.id}')">Austragen</button>`
-                : `<button type="button" class="btn sm green" style="width:100%" ${full?'disabled':''} onclick="toggleShift('${ev.id}','${sh.id}')">${full?'Schicht voll':'Für Schicht eintragen'}</button>`}
-            </div>
+            <div class="helpers">${helpersHtml}</div>
+            <div style="margin-top:auto">${actionHtml}</div>
           </div>`;
         }).join('')}
       </div>
@@ -2067,17 +2224,20 @@ function renderPending(){
   if(bp){bp.style.display=PENDING_USERS.length?'inline-grid':'none';bp.textContent=String(PENDING_USERS.length);}
   $('pendingList').innerHTML=PENDING_USERS.length?PENDING_USERS.map(u=>`
     <div class="pending-row">
-      <div><b>${esc(u.name)}</b><div class="note" style="margin:0">${esc(u.email)} · ${esc(u.dept)}</div></div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn sm green" onclick="approveUser('${u.id}',true)">Freischalten</button>
+      <div><b>${esc(u.name)}</b><div class="note" style="margin:0">${esc(u.email)} · ${esc(u.department||u.dept||'—')} · Wunsch: <b>${esc(roleLabel(u.role||'member'))}</b></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn sm green" onclick="approveUser('${u.id}',true,'member')">Als Mitglied</button>
+        <button type="button" class="btn sm soft" onclick="approveUser('${u.id}',true,'guest')">Als Gast</button>
         <button type="button" class="btn sm soft" onclick="approveUser('${u.id}',false)">Ablehnen</button>
       </div>
     </div>`).join(''):'<p class="note">Aktuell keine offenen Registrierungen.</p>';
 }
 
-window.approveUser=(id,ok)=>{
+window.approveUser=(id,ok,role)=>{
   if(authBackendActive){
-    adminUserAction({action:ok?'approve':'reject',user_id:Number(id)},ok?'Mitglied wurde freigeschaltet!':'Registrierung abgelehnt.');
+    const p={action:ok?'approve':'reject',user_id:Number(id)};
+    if(ok&&role)p.role=role;
+    adminUserAction(p,ok?`Als ${roleLabel(role||'member')} freigeschaltet!`:'Registrierung abgelehnt.');
     return;
   }
   const u=PENDING_USERS.find(x=>String(x.id)===String(id));
@@ -2362,6 +2522,7 @@ $('regForm').addEventListener('submit',async e=>{
         name:$('rName').value.trim(),
         email:$('rEmail').value.trim(),
         department:$('rDept').value.trim(),
+        requested_role:$('rRole')?$('rRole').value:'member',
         password:$('rPass').value
       })
     });

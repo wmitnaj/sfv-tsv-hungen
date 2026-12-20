@@ -40,11 +40,16 @@ function sfv_list_users_payload(PDO $pdo): array
         }
     }
 
-    return ['pending' => $pending, 'users' => $users];
+    return [
+        'pending' => $pending,
+        'users' => $users,
+        'role_permissions' => sfv_get_role_permissions($pdo),
+    ];
 }
 
 try {
     $pdo = sfv_db();
+    sfv_ensure_roles_schema($pdo);
     $method = (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
     if ($method === 'GET') {
@@ -55,6 +60,15 @@ try {
         sfv_require_csrf();
         $data = sfv_read_json();
         $action = (string) ($data['action'] ?? '');
+
+        if ($action === 'update_role_permissions') {
+            $perms = is_array($data['permissions'] ?? null) ? $data['permissions'] : [];
+            $saved = sfv_save_role_permissions($pdo, $perms);
+            sfv_json([
+                'ok' => true,
+                'role_permissions' => $saved,
+            ]);
+        }
 
         if ($action === 'create_user') {
             $name = trim((string) ($data['name'] ?? ''));
@@ -72,7 +86,7 @@ try {
             if (mb_strlen($department) > 120) {
                 $department = mb_substr($department, 0, 120);
             }
-            if (!in_array($role, ['member', 'admin'], true)) {
+            if (!in_array($role, ['guest', 'member', 'admin'], true)) {
                 $role = 'member';
             }
 
@@ -112,7 +126,7 @@ try {
                 $mailSent = sfv_send_mail(
                     $email,
                     'Dein SFV-Zugang wurde angelegt',
-                    "Hallo {$name},\n\nfür dich wurde ein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. eingerichtet.\nRolle: " . ($role === 'admin' ? 'Vorstand / Admin' : 'SFV-Mitglied') . "\n\nDu kannst dich unter " . sfv_base_url() . "/#intern mit deinem Start-Passwort anmelden und es dort jederzeit ändern."
+                    "Hallo {$name},\n\nfür dich wurde ein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. eingerichtet.\nRolle: " . sfv_role_label($role) . "\n\nDu kannst dich unter " . sfv_base_url() . "/#intern mit deinem Start-Passwort anmelden und es dort jederzeit ändern."
                 );
             }
 
@@ -143,11 +157,18 @@ try {
         $targetEmail = null;
 
         if ($action === 'approve') {
-            $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
+            $approveRole = (string) ($data['role'] ?? '');
+            if (in_array($approveRole, ['guest', 'member', 'admin'], true)) {
+                $pdo->prepare('UPDATE users SET status = "active", role = :role WHERE id = :id')->execute(['role' => $approveRole, 'id' => $userId]);
+                $finalRole = $approveRole;
+            } else {
+                $pdo->prepare('UPDATE users SET status = "active" WHERE id = :id')->execute(['id' => $userId]);
+                $finalRole = (string) $target['role'];
+            }
             $mailSent = sfv_send_mail(
                 (string) $target['email'],
                 'Dein SFV-Zugang wurde freigeschaltet',
-                "Hallo {$target['name']},\n\ndein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. wurde soeben durch den Vorstand freigeschaltet.\n\nDu kannst dich ab sofort unter " . sfv_base_url() . "/#intern anmelden."
+                "Hallo {$target['name']},\n\ndein Zugang zum internen Bereich des Sportfördervereins TSV 1848 Hungen e.V. wurde soeben durch den Vorstand freigeschaltet (Rolle: " . sfv_role_label($finalRole) . ").\n\nDu kannst dich ab sofort unter " . sfv_base_url() . "/#intern anmelden."
             );
         } elseif ($action === 'resend_invite') {
             if ($target['status'] !== 'active') {
@@ -184,7 +205,7 @@ try {
             $pdo->prepare('DELETE FROM users WHERE id = :id')->execute(['id' => $userId]);
         } elseif ($action === 'set_role') {
             $role = (string) ($data['role'] ?? '');
-            if (!in_array($role, ['member', 'admin'], true)) {
+            if (!in_array($role, ['guest', 'member', 'admin'], true)) {
                 sfv_error('Ungültige Rolle.', 400);
             }
             if ($userId === $admin['id'] && $role !== 'admin') {

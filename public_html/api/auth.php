@@ -51,6 +51,11 @@ try {
         }
 
         $pdo = sfv_db();
+        sfv_ensure_roles_schema($pdo);
+        $requestedRole = (string) ($data['requested_role'] ?? 'member');
+        if (!in_array($requestedRole, ['member', 'guest'], true)) {
+            $requestedRole = 'member';
+        }
         $check = $pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
         $check->execute(['email' => $email]);
         if ($check->fetch()) {
@@ -59,13 +64,14 @@ try {
 
         $insert = $pdo->prepare(
             'INSERT INTO users (name, email, department, password_hash, role, status)
-             VALUES (:name, :email, :department, :hash, "member", "pending")'
+             VALUES (:name, :email, :department, :hash, :role, "pending")'
         );
         $insert->execute([
             'name' => $name,
             'email' => $email,
             'department' => $department !== '' ? $department : null,
             'hash' => sfv_hash_password($password),
+            'role' => $requestedRole,
         ]);
 
         $adminNotify = (string) sfv_config('mail.admin_notify', '');
@@ -73,7 +79,7 @@ try {
             sfv_send_mail(
                 $adminNotify,
                 'Neue SFV-Registrierung wartet auf Freischaltung',
-                "Hallo SFV-Vorstand,\n\neine neue Person hat sich für den internen Bereich registriert:\nName: {$name}\nE-Mail: {$email}\nAbteilung: " . ($department !== '' ? $department : '—') . "\n\nBitte prüfe den Zugang im Vorstand/Admin-Bereich."
+                "Hallo SFV-Vorstand,\n\neine neue Person hat sich für den internen Bereich registriert:\nName: {$name}\nE-Mail: {$email}\nAbteilung: " . ($department !== '' ? $department : '—') . "\nAngefragte Rolle: " . sfv_role_label($requestedRole) . "\n\nBitte prüfe den Zugang im Vorstand/Admin-Bereich."
             );
         }
 
@@ -128,6 +134,7 @@ try {
             'status' => (string) $row['status'],
             'created_at' => (string) $row['created_at'],
         ];
+        $safeUser['permissions'] = sfv_user_permissions($safeUser, sfv_db());
 
         sfv_json([
             'ok' => true,
@@ -303,6 +310,7 @@ try {
             'status' => (string) $row['status'],
             'created_at' => (string) $row['created_at'],
         ];
+        $safeUser['permissions'] = sfv_user_permissions($safeUser, $pdo);
 
         sfv_json([
             'ok' => true,

@@ -13,7 +13,7 @@ sfv_require_preview_gate();
 sfv_start_auth_session();
 $user = sfv_require_auth();
 
-function sfv_fetch_events_with_shifts(PDO $pdo, int $currentUserId): array
+function sfv_fetch_events_with_shifts(PDO $pdo, int $currentUserId, bool $showHelperNames = true): array
 {
     $eventsRows = $pdo->query(
         'SELECT id, title, event_date, location, description
@@ -53,10 +53,13 @@ function sfv_fetch_events_with_shifts(PDO $pdo, int $currentUserId): array
         $sid = (int) $sh['id'];
         $eid = (int) $sh['event_id'];
         $helpers = $signupsByShift[$sid] ?? [];
+        $helpersCount = count($helpers);
         $joined = false;
+        $ownEntry = [];
         foreach ($helpers as $h) {
             if ($h['user_id'] === $currentUserId) {
                 $joined = true;
+                $ownEntry[] = $h;
                 break;
             }
         }
@@ -65,7 +68,9 @@ function sfv_fetch_events_with_shifts(PDO $pdo, int $currentUserId): array
             'title' => (string) $sh['title'],
             'time_range' => (string) $sh['time_range'],
             'slots_needed' => (int) $sh['slots_needed'],
-            'helpers' => $helpers,
+            'helpers' => $showHelperNames ? $helpers : $ownEntry,
+            'helpers_count' => $helpersCount,
+            'helpers_hidden' => !$showHelperNames,
             'joined' => $joined,
         ];
     }
@@ -140,13 +145,20 @@ try {
     $pdo = sfv_db();
 
     if ($action === 'shifts' && $method === 'GET') {
+        if (!sfv_user_can($user, 'view_shifts', $pdo)) {
+            sfv_error('Deine Rolle hat keinen Zugriff auf Arbeitseinsätze.', 403);
+        }
+        $showHelpers = sfv_user_can($user, 'view_shift_helpers', $pdo);
         sfv_json([
-            'events' => sfv_fetch_events_with_shifts($pdo, $user['id']),
+            'events' => sfv_fetch_events_with_shifts($pdo, $user['id'], $showHelpers),
         ]);
     }
 
     if ($action === 'toggle_shift' && $method === 'POST') {
         sfv_require_csrf();
+        if (!sfv_user_can($user, 'view_shifts', $pdo) || !sfv_user_can($user, 'join_shifts', $pdo)) {
+            sfv_error('Deine Rolle darf sich nicht für Arbeitseinsätze eintragen.', 403);
+        }
         $data = sfv_read_json();
         $shiftId = (int) ($data['shift_id'] ?? 0);
         $note = trim((string) ($data['note'] ?? ''));
@@ -206,15 +218,19 @@ try {
             throw $txErr;
         }
 
+        $showHelpers = sfv_user_can($user, 'view_shift_helpers', $pdo);
         sfv_json([
             'ok' => true,
             'joined' => $joined,
             'message' => $msg,
-            'events' => sfv_fetch_events_with_shifts($pdo, $user['id']),
+            'events' => sfv_fetch_events_with_shifts($pdo, $user['id'], $showHelpers),
         ]);
     }
 
     if ($action === 'donors' && $method === 'GET') {
+        if (!sfv_user_can($user, 'view_donors', $pdo)) {
+            sfv_error('Deine Rolle hat keinen Zugriff auf die interne Spenderliste.', 403);
+        }
         $q = (string) ($_GET['q'] ?? '');
         sfv_json([
             'donors' => sfv_fetch_internal_donors($pdo, $q),
@@ -222,6 +238,9 @@ try {
     }
 
     if ($action === 'donors_csv' && $method === 'GET') {
+        if (!sfv_user_can($user, 'view_donors', $pdo) || !sfv_user_can($user, 'export_donors_csv', $pdo)) {
+            sfv_error('Deine Rolle darf die Spenderliste nicht exportieren.', 403);
+        }
         $donors = sfv_fetch_internal_donors($pdo, '');
         $filename = 'SFV_Spenderliste_' . date('Y-m-d') . '.csv';
 
