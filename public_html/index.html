@@ -5,9 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SFV TSV Hungen – Sportförderverein | Förder-Shop &amp; Interner Bereich</title>
 <link rel="icon" type="image/png" href="./assets/sfv-logo-c.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icon-180.png">
+<meta name="theme-color" id="metaThemeColor" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SFV Hungen">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
-<script>(function(){try{var t=localStorage.getItem('sfv_theme');document.documentElement.setAttribute('data-theme',(t==='dark'||t==='light')?t:'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<script>(function(){try{var t=localStorage.getItem('sfv_theme');var m=(t==='dark'||t==='light')?t:'light';document.documentElement.setAttribute('data-theme',m);var mc=document.getElementById('metaThemeColor');if(mc)mc.setAttribute('content',m==='dark'?'#0b0f17':'#ffffff');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <style>
 /* SFV TSV Hungen – Basis: Entwurf 3 „Bauteil-Shop“
    TSV-Blau #0d4ea6, Schwarz #11161d, Archivo Variable Font
@@ -1174,7 +1181,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
   <div><strong>Sportförderverein TSV 1848 Hungen e.V.</strong>Geschäftsstelle: Markus Kellner<br>Hartigstraße 6 · 35410 Hungen<br>Tel. 06402-3184 · info@sfv-tsv-hungen.de</div>
   <div><strong>Förderverein</strong><a href="#shop">Spendenaktionen</a><a href="#aktuelles">Aktuelles &amp; Events</a><a href="#verein">Team &amp; Kontakt</a></div>
   <div><strong>Mitglieder</strong><a href="#intern">Interner Login</a><a href="#intern">Arbeitseinsätze</a><a href="#intern">Spenderlisten</a></div>
-  <div><strong>Rechtliches &amp; TSV</strong><a href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Haupt-Website TSV ↗</a><a href="#impressum" onclick="event.preventDefault();openLegalModal('impressum')">Impressum</a><a href="#datenschutz" onclick="event.preventDefault();openLegalModal('datenschutz')">Datenschutz (DSGVO)</a></div>
+  <div><strong>Rechtliches &amp; TSV</strong><a href="https://tsv-1848-hungen.de/" target="_blank" rel="noopener">Haupt-Website TSV ↗</a><a href="#impressum" onclick="event.preventDefault();openLegalModal('impressum')">Impressum</a><a href="#datenschutz" onclick="event.preventDefault();openLegalModal('datenschutz')">Datenschutz (DSGVO)</a><a href="#install" id="pwaInstallLink" style="display:none;color:#93c5fd;font-weight:700" onclick="event.preventDefault();installPwaApp()">📲 Als App installieren</a></div>
   <div class="legal">Amtsgericht Gießen · Vereinsregister-Nr. 102246 · Sportförderverein TSV 1848 Hungen e.V. (Förder-Shop &amp; Interner Bereich)</div>
 </div></footer>
 
@@ -3536,8 +3543,10 @@ $('seasonForm').addEventListener('submit',async e=>{
 
 function syncThemeBtn(){
   const btn=$('themeToggle');
-  if(!btn)return;
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  const mc=$('metaThemeColor');
+  if(mc)mc.setAttribute('content',dark?'#0b0f17':'#ffffff');
+  if(!btn)return;
   const lbl=dark?'In den Light Mode wechseln':'In den Dark Mode wechseln';
   btn.setAttribute('aria-label',lbl);
   btn.setAttribute('title',lbl);
@@ -3552,6 +3561,30 @@ window.toggleTheme=()=>{
   toast(next==='dark'?'Dark Mode aktiviert':'Light Mode aktiviert');
 };
 syncThemeBtn();syncShopHeader();renderAdminTheme();renderNews();renderShop();renderCart();renderTable();renderWall();renderBoard();renderTicker();authInitPromise=initAuth();route();loadLiveData();
+let deferredPwaPrompt=null;
+addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPwaPrompt=e;
+  const el=$('pwaInstallLink');
+  if(el)el.style.display='block';
+});
+addEventListener('appinstalled',()=>{
+  deferredPwaPrompt=null;
+  const el=$('pwaInstallLink');
+  if(el)el.style.display='none';
+  toast('SFV Hungen wurde als App installiert!');
+});
+window.installPwaApp=async()=>{
+  if(!deferredPwaPrompt)return;
+  deferredPwaPrompt.prompt();
+  try{await deferredPwaPrompt.userChoice;}catch(_e){}
+  deferredPwaPrompt=null;
+  const el=$('pwaInstallLink');
+  if(el)el.style.display='none';
+};
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{});});
+}
 let activeInfoTipBtn=null;
 function closeInfoPopover(){
   const pop=$('infoPopover');
