@@ -229,6 +229,10 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .demo-box strong{display:block;font-size:13.5px;color:var(--g);margin-bottom:8px}
 .demo-btns{display:flex;flex-wrap:wrap;gap:8px}
 .intern-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;background:var(--soft);border:1px solid var(--edge);border-radius:18px;padding:16px 20px;margin-bottom:24px}
+.intern-bar-user{display:flex;flex-direction:column;gap:5px}
+.intern-greet{font-weight:800;font-stretch:72%;font-size:clamp(20px,2.2vw,24px);line-height:1.15;color:var(--ink)}
+.intern-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--mut)}
+.intern-role-pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:light-dark(#dce9fb,#132847);color:light-dark(#0d4ea6,#93c5fd);border:1px solid light-dark(#b7d0f6,#1e3a5f)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
 .tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--mut);font:700 14.5px Archivo,sans-serif;cursor:pointer;line-height:1.1}
 .tab.on{background:var(--g);border-color:var(--g);color:#fff}
@@ -697,9 +701,12 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
     <!-- Logged-in View -->
     <div id="memberView" style="display:none">
       <div class="intern-bar">
-        <div>
-          <strong id="loggedUser">Angemeldet</strong>
-          <span id="loggedRole" style="margin-left:8px;font-size:13px;color:var(--g);font-weight:700"></span>
+        <div class="intern-bar-user">
+          <div class="intern-greet" id="loggedGreeting">Willkommen zurück</div>
+          <div class="intern-sub">
+            <span id="loggedRole" class="intern-role-pill"></span>
+            <span id="loggedUser">Angemeldet</span>
+          </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn sm soft" id="togglePwBtn" style="display:none" onclick="toggleChangePw()">🔑 Passwort ändern</button>
@@ -1995,6 +2002,21 @@ async function logout(){
   toast('Erfolgreich abgemeldet.');
 }
 
+function timeGreeting(name){
+  const h=new Date().getHours();
+  const sal=h>=5&&h<11?'Guten Morgen':h>=11&&h<18?'Guten Tag':h>=18?'Guten Abend':'Hallo';
+  const clean=String(name||'').trim();
+  return clean?`${sal}, ${clean}!`:`${sal}!`;
+}
+function refreshInternGreeting(){
+  if(!currentUser)return;
+  const g=$('loggedGreeting');
+  if(g)g.textContent=timeGreeting(currentUser.name);
+  const r=$('loggedRole');
+  if(r)r.textContent=roleLabel(currentUser.role);
+  const u=$('loggedUser');
+  if(u)u.textContent=currentUser.email?`Angemeldet mit ${currentUser.email}`:'Offline-Demo-Modus';
+}
 function updateAuthUI(){
   const logged=!!currentUser;
   const resetOpen=!!activeResetToken;
@@ -2011,8 +2033,7 @@ function updateAuthUI(){
   const db=$('demoBox');
   if(db)db.style.display=authBackendActive?'none':'block';
   if(logged){
-    $('loggedUser').textContent=`Angemeldet als: ${currentUser.name}`;
-    $('loggedRole').textContent=`[${roleLabel(currentUser.role)}]`;
+    refreshInternGreeting();
     const isAdmin=currentUser.role==='admin';
     const canShifts=userCan('view_shifts');
     const canDonors=userCan('view_donors');
@@ -3315,6 +3336,7 @@ const show=pg=>{
   document.querySelectorAll('section.page').forEach(s=>{const on=s.id==='p-'+pg;s.classList.toggle('on',on);if(on){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter')}});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+pg&&!a.classList.contains('cart')));
   $('nav').classList.remove('open');
+  if(pg==='intern'&&currentUser)refreshInternGreeting();
   updateCartFab();
 };
 const route=()=>{
