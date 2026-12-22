@@ -19,7 +19,7 @@
 /* SFV TSV Hungen – Basis: Entwurf 3 „Bauteil-Shop“
    TSV-Blau #0d4ea6, Schwarz #11161d, Archivo Variable Font
    Neuaufbau für den eigenständigen Sportförderverein (SFV) inkl. Spenden-API, News, Team & Interner Bereich */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f17);--ink:light-dark(#0e131a,#eef2f8);--mut:light-dark(#525d6b,#9aa7b8);--soft:light-dark(#f3f6fa,#141b26);--edge:light-dark(#dfe5ee,#263142);--g:#0d4ea6;--g2:#093b80;--acc:#11161d;--acc2:#242d3a;--acc-ink:light-dark(#11161d,#93c5fd);--btn-bd:light-dark(transparent,rgba(255,255,255,.22));--ok:#1d6fe2;--warn:#334155}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f17);--ink:light-dark(#0e131a,#eef2f8);--mut:light-dark(#525d6b,#9aa7b8);--soft:light-dark(#eef3f9,#141b26);--edge:light-dark(#c0ccdc,#263142);--g:#0d4ea6;--g2:#093b80;--acc:#11161d;--acc2:#242d3a;--acc-ink:light-dark(#11161d,#93c5fd);--btn-bd:light-dark(transparent,rgba(255,255,255,.28));--ok:#1d6fe2;--warn:#334155}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,sans-serif;font-stretch:100%;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -53,7 +53,7 @@ nav a.cart,nav a.cart:hover{background:var(--acc);color:#fff;border:1px solid va
 .btn.green{background:var(--g);border-color:transparent;color:#fff}.btn.green:hover{background:var(--g2)}
 .btn.line{background:transparent;border-color:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .btn.line:hover{background:rgba(255,255,255,.1)}
-.btn.soft{background:var(--soft);color:var(--ink);border:1px solid var(--edge);box-shadow:none}.btn.soft:hover{background:var(--edge)}
+.btn.soft{background:light-dark(#e5edf7,#141b26);color:var(--ink);border:1.5px solid light-dark(#9cb0ca,#2e3b4e);box-shadow:none}.btn.soft:hover{background:light-dark(#d5e2f2,#263142);border-color:light-dark(#7893b5,#475569)}
 .btn.sm{min-height:40px;padding:0 16px;font-size:14px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s;z-index:-1;pointer-events:none}
@@ -150,8 +150,10 @@ section.page.on.enter{animation:pageIn .45s cubic-bezier(.2,.8,.2,1)}
 .sum{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 4px}
 .sum b{font-weight:800;font-stretch:72%;font-size:34px}
 label{display:block;font-size:13.5px;font-weight:700;margin:14px 0 6px}
-input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;font:15.5px Archivo,sans-serif;padding:11px 13px;border-radius:12px;border:1px solid var(--edge);background:var(--bg);color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g)}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;font:15.5px Archivo,sans-serif;padding:11px 13px;border-radius:12px;border:1.5px solid light-dark(#aebfd4,#334155);background:light-dark(#f8fafd,var(--bg));color:var(--ink);transition:border-color .18s,box-shadow .18s,background .18s}
+input::placeholder,textarea::placeholder{color:light-dark(#64748b,#7d8da3);opacity:1}
+input:hover,select:hover,textarea:hover{border-color:light-dark(#89a0be,#475569)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--g);background:var(--bg);box-shadow:0 0 0 3px color-mix(in srgb,var(--g) 18%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font:600 13.5px Archivo,sans-serif;cursor:pointer;transition:transform .18s,background .2s}
 .chips button:hover{transform:translateY(-1px)}
@@ -214,7 +216,7 @@ tr.me td{background:color-mix(in srgb,var(--g) 11%,transparent)}
 .person .role{color:var(--acc-ink);font-size:13px;font-weight:700;margin:4px 0 8px}
 .person p{font-size:13.5px;color:var(--mut)}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;align-items:start}
-.card{border:1px solid var(--edge);border-radius:22px;padding:26px;background:var(--bg)}
+.card{border:1px solid var(--edge);border-radius:22px;padding:26px;background:var(--bg);box-shadow:light-dark(0 10px 28px -16px rgba(15,23,42,.24),none)}
 
 /* Internal Area */
 .intern-cta{background:linear-gradient(135deg,#090d14 0%,#0d3a7a 100%);color:#fff;border-radius:24px;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -686,7 +688,7 @@ html[data-season="carnival"] .shop-camp-stats{border-top:3px solid #ec4899}
             <option value="guest">Gast / Helfer (kein Mitglied)</option>
           </select>
           <label for="rPass">Passwort (mind. 8 Zeichen)</label><input id="rPass" type="password" autocomplete="new-password" minlength="8" placeholder="Mindestens 8 Zeichen" required>
-          <div style="margin-top:18px"><button class="btn soft" id="regBtn" style="width:100%">Zugang anfragen</button></div>
+          <div style="margin-top:18px"><button class="btn" id="regBtn" style="width:100%">Zugang anfragen</button></div>
           <p class="note" id="regOut" style="font-weight:600"></p>
         </form>
       </div>
