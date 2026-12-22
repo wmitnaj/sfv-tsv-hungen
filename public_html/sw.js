@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sfv-static-v1';
+const CACHE_NAME = 'sfv-static-v2';
 const STATIC_ASSETS = [
   './manifest.webmanifest',
   './assets/sfv-logo-c.png',
@@ -71,7 +71,20 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.includes('/assets/') || url.pathname.endsWith('.webmanifest')) {
+  if (url.pathname.endsWith('.webmanifest')) {
+    event.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  if (url.pathname.includes('/assets/')) {
     event.respondWith(
       caches.match(req).then(cached => {
         if (cached) return cached;
